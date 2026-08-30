@@ -37,38 +37,33 @@ export const CapacitySlide: React.FC<SlideProps> = ({ isActive }) => {
     if (!isActive) return;
 
     const ctx = gsap.context(() => {
-      // Header Animation
       gsap.fromTo(
         headerRef.current,
-        { y: -20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }
+        { x: -70, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.5, ease: "expo.out" }
       );
 
-      // Grid Cards Stagger
       gsap.fromTo(
         gridRef.current?.children || [],
-        { y: 30, opacity: 0, scale: 0.95 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.7, stagger: 0.08, ease: "back.out(1.2)" }
+        { x: -60, opacity: 0, scale: 0.96 },
+        { x: 0, opacity: 1, scale: 1, duration: 0.45, stagger: 0.05, ease: "expo.out" }
       );
 
-      // Machinery Section Slide Up
       gsap.fromTo(
         machineryRef.current,
-        { y: 25, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, delay: 0.3, ease: "power2.out" }
+        { x: -50, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.5, delay: 0.1, ease: "expo.out" }
       );
 
-      // Counter Animations
       const countObj = { pieces: 0, space: 0, turnover: 0, manpower: 0, machines: 0 };
-
       gsap.to(countObj, {
         pieces: 300000,
         space: 38000,
         turnover: 10.0,
         manpower: 700,
         machines: 250,
-        duration: 1.8,
-        ease: "power2.out",
+        duration: 1.2,
+        ease: "power3.out",
         onUpdate: () => {
           setCounterPieces(Math.round(countObj.pieces));
           setCounterSpace(Math.round(countObj.space));
@@ -87,7 +82,6 @@ export const CapacitySlide: React.FC<SlideProps> = ({ isActive }) => {
       "Plain Machine",
       "Overlock",
       "Interlock",
-      "Interlock Machine",
       "Flat Lock",
       "Bartag Machine",
     ],
@@ -97,206 +91,212 @@ export const CapacitySlide: React.FC<SlideProps> = ({ isActive }) => {
       "Feed Of The Arm",
       "Cylinder Bed",
       "Pmd Kansai",
-      "Smooking Machine",
-      "Peaquoting & Zigzag",
     ],
     finishing: [
       "Button Hole",
       "Button Attach",
-      "Snap Button Machine",
+      "Snap Button",
       "Fusing Machine",
-      "Heat Seal Machine",
-      "Pull Test Machine",
       "Needle Detector",
     ],
   };
 
   return (
-    <AspectWrapper className="bg-slate-50 text-slate-900">
+    <AspectWrapper className="bg-[#050811] text-white">
       <div
         ref={containerRef}
-        className="relative w-full h-full p-4 sm:p-6 md:p-10 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-white via-slate-50 to-slate-100/90"
+        className="relative w-full h-full p-4 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-between gap-4 sm:gap-6 overflow-hidden bg-gradient-to-br from-[#080d1a] via-[#050811] to-[#04060d]"
       >
-        {/* Subtle decorative background patterns */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#69b23f]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-72 md:w-[500px] h-72 md:h-[500px] bg-[#55c538]/10 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Header Ribbon */}
-        <div ref={headerRef} className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 bg-[#69b23f] rounded-full" />
+        {/* Header */}
+        <div ref={headerRef} className="shrink-0 flex items-center justify-between">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-2 md:w-2.5 h-8 md:h-12 bg-[#55c538] rounded-full glow-bar" />
             <div>
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#69b23f]">
+              <div className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
                 Operational Benchmark
               </div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight">
                 FACTORY CAPACITY & SCALE
               </h2>
             </div>
           </div>
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-slate-200 shadow-sm text-xs text-slate-600">
-            <Sparkles className="w-3.5 h-3.5 text-[#69b23f]" />
+          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
+            <Sparkles className="w-4 h-4 text-[#55c538]" />
             <span>Industrial Strength</span>
           </div>
         </div>
 
-        {/* 4-5 Stats Bento Grid */}
+        {/* 4 Stats Grid (Expands to Fill Screen Boldly) */}
         <div
           ref={gridRef}
-          className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4 my-2 sm:my-3"
+          className="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 min-h-0"
         >
           {/* Card 1: Production Capacity */}
-          <div className="p-3 sm:p-4 rounded-xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all hover:border-[#69b23f]/50">
-            <div className="flex items-center justify-between mb-1 sm:mb-2">
-              <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Monthly Capacity
+          <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card flex flex-col justify-between h-full group">
+            <div className="flex items-center justify-between">
+              <span className="text-xs sm:text-sm font-extrabold text-slate-400 uppercase tracking-wider">
+                Monthly Output
               </span>
-              <div className="p-1.5 rounded-lg bg-[#69b23f]/10 text-[#69b23f]">
-                <Layers className="w-4 h-4" />
+              <div className="p-2 sm:p-2.5 rounded-xl bg-[#55c538]/20 text-[#72e055]">
+                <Layers className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
-            <div className="text-lg sm:text-2xl md:text-3xl font-black text-slate-900 font-mono tracking-tight">
-              {counterPieces.toLocaleString()}
+            <div className="my-auto py-1">
+              <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
+                {counterPieces.toLocaleString()}
+              </div>
+              <div className="text-xs sm:text-base md:text-lg font-extrabold text-[#72e055] mt-1">
+                Pieces / Month
+              </div>
             </div>
-            <div className="text-[11px] sm:text-xs font-medium text-[#69b23f] mt-0.5">
-              Pieces Per Month
-            </div>
+            <div className="text-[10px] sm:text-xs text-slate-400 font-medium">High Volume Output Ready</div>
           </div>
 
           {/* Card 2: Factory Space */}
-          <div className="p-3 sm:p-4 rounded-xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all hover:border-[#69b23f]/50">
-            <div className="flex items-center justify-between mb-1 sm:mb-2">
-              <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card flex flex-col justify-between h-full group">
+            <div className="flex items-center justify-between">
+              <span className="text-xs sm:text-sm font-extrabold text-slate-400 uppercase tracking-wider">
                 Factory Space
               </span>
-              <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
-                <Maximize2 className="w-4 h-4" />
+              <div className="p-2 sm:p-2.5 rounded-xl bg-blue-500/20 text-blue-400">
+                <Maximize2 className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
-            <div className="text-lg sm:text-2xl md:text-3xl font-black text-slate-900 font-mono tracking-tight">
-              {counterSpace.toLocaleString()}{" "}
-              <span className="text-xs sm:text-sm font-semibold text-slate-500">SQ. FT</span>
+            <div className="my-auto py-1">
+              <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
+                {counterSpace.toLocaleString()}{" "}
+                <span className="text-sm sm:text-xl font-bold text-slate-400">SQ. FT</span>
+              </div>
+              <div className="text-xs sm:text-base md:text-lg text-slate-300 font-bold mt-1">
+                320,000 SFT Total Campus
+              </div>
             </div>
-            <div className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-              320,000 SFT Total Campus
-            </div>
+            <div className="text-[10px] sm:text-xs text-slate-400 font-medium">Modern Multi-Story Complex</div>
           </div>
 
           {/* Card 3: Annual Turnover */}
-          <div className="p-3 sm:p-4 rounded-xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all hover:border-[#69b23f]/50">
-            <div className="flex items-center justify-between mb-1 sm:mb-2">
-              <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card flex flex-col justify-between h-full group">
+            <div className="flex items-center justify-between">
+              <span className="text-xs sm:text-sm font-extrabold text-slate-400 uppercase tracking-wider">
                 Annual Turnover
               </span>
-              <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                <TrendingUp className="w-4 h-4" />
+              <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400">
+                <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
-            <div className="text-lg sm:text-2xl md:text-3xl font-black text-slate-900 font-mono tracking-tight">
-              ${counterTurnover.toFixed(2)}M
+            <div className="my-auto py-1">
+              <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
+                ${counterTurnover.toFixed(2)}M
+              </div>
+              <div className="text-xs sm:text-base md:text-lg text-emerald-400 font-extrabold mt-1">
+                USD / Annual Revenue
+              </div>
             </div>
-            <div className="text-[11px] sm:text-xs text-emerald-600 font-medium mt-0.5">
-              USD / Annual Revenue
-            </div>
+            <div className="text-[10px] sm:text-xs text-slate-400 font-medium">Consistent Fiscal Growth</div>
           </div>
 
-          {/* Card 4: Workforce */}
-          <div className="p-3 sm:p-4 rounded-xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md transition-all hover:border-[#69b23f]/50">
-            <div className="flex items-center justify-between mb-1 sm:mb-2">
-              <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Total Manpower
+          {/* Card 4: Total Manpower */}
+          <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card flex flex-col justify-between h-full group">
+            <div className="flex items-center justify-between">
+              <span className="text-xs sm:text-sm font-extrabold text-slate-400 uppercase tracking-wider">
+                Total Workforce
               </span>
-              <div className="p-1.5 rounded-lg bg-purple-50 text-purple-600">
-                <Users className="w-4 h-4" />
+              <div className="p-2 sm:p-2.5 rounded-xl bg-purple-500/20 text-purple-400">
+                <Users className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
-            <div className="text-lg sm:text-2xl md:text-3xl font-black text-slate-900 font-mono tracking-tight">
-              {counterManpower}
+            <div className="my-auto py-1">
+              <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
+                {counterManpower}
+              </div>
+              <div className="text-xs sm:text-base md:text-lg text-slate-300 font-bold mt-1">
+                + 35 Key Management Staff
+              </div>
             </div>
-            <div className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-              + 35 Key Management Staff
-            </div>
+            <div className="text-[10px] sm:text-xs text-slate-400 font-medium">Skilled RMG Artisans</div>
           </div>
         </div>
 
-        {/* Machinery Summary Fleet Bar & Breakdown */}
+        {/* Machinery Fleet Section (Fills Bottom Space Fluidly) */}
         <div
           ref={machineryRef}
-          className="relative z-10 p-3.5 sm:p-4 rounded-xl bg-white/90 border border-slate-200 shadow-sm flex flex-col justify-between"
+          className="shrink-0 p-4 sm:p-6 md:p-7 rounded-2xl cyber-card"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3 pb-2 border-b border-slate-100">
-            <div className="flex items-center gap-3">
-              <div className="px-3 py-1.5 rounded-lg bg-[#69b23f] text-white flex items-center gap-2 shadow-md shadow-[#69b23f]/25">
-                <Cpu className="w-4 h-4" />
-                <span className="text-sm sm:text-base font-bold font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-800">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#55c538] text-slate-950 flex items-center gap-2 glow-emerald font-black">
+                <Cpu className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="text-sm sm:text-lg md:text-xl font-black">
                   {counterMachines} SETS
                 </span>
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-slate-800">
+                <h4 className="text-sm sm:text-lg md:text-xl font-bold text-white">
                   Knit & Woven Modern Machinery Fleet
                 </h4>
-                <p className="text-[10px] sm:text-xs text-slate-500">
-                  State-of-the-art Japanese & European sewing and finishing lines
+                <p className="text-xs sm:text-sm text-slate-400 hidden sm:block">
+                  Japanese & European high-precision stitching lines
                 </p>
               </div>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 text-xs">
+            {/* Filter Tabs */}
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
               <button
                 onClick={() => setActiveMachineryTab("all")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
                   activeMachineryTab === "all"
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-[#55c538] text-slate-950 shadow-md font-bold"
+                    : "cyber-pill text-slate-300 hover:text-white"
                 }`}
               >
-                All Machinery
+                All
               </button>
               <button
                 onClick={() => setActiveMachineryTab("sewing")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
                   activeMachineryTab === "sewing"
-                    ? "bg-[#69b23f] text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-[#55c538] text-slate-950 shadow-md font-bold"
+                    : "cyber-pill text-slate-300 hover:text-white"
                 }`}
               >
                 Sewing
               </button>
               <button
                 onClick={() => setActiveMachineryTab("specialty")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
                   activeMachineryTab === "specialty"
-                    ? "bg-[#69b23f] text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-[#55c538] text-slate-950 shadow-md font-bold"
+                    : "cyber-pill text-slate-300 hover:text-white"
                 }`}
               >
                 Specialty
               </button>
               <button
                 onClick={() => setActiveMachineryTab("finishing")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
                   activeMachineryTab === "finishing"
-                    ? "bg-[#69b23f] text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-[#55c538] text-slate-950 shadow-md font-bold"
+                    : "cyber-pill text-slate-300 hover:text-white"
                 }`}
               >
-                Finishing & QA
+                Finishing
               </button>
             </div>
           </div>
 
-          {/* Machinery Tag Cloud / Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 sm:gap-2 max-h-24 sm:max-h-28 overflow-y-auto pr-1">
+          {/* Machinery Tags Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 max-h-28 sm:max-h-36 overflow-hidden">
             {(activeMachineryTab === "all" || activeMachineryTab === "sewing") &&
               machineryCategories.sewing.map((m, i) => (
                 <div
                   key={`sew-${i}`}
-                  className="flex items-center gap-1.5 p-1.5 px-2 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] text-slate-700 hover:bg-white transition-colors"
+                  className="flex items-center gap-2 p-2 px-3 rounded-lg bg-slate-900/70 border border-slate-800 text-xs sm:text-sm text-slate-200 font-semibold"
                 >
-                  <Scissors className="w-3 h-3 text-[#69b23f] shrink-0" />
-                  <span className="truncate font-medium">{m}</span>
+                  <Scissors className="w-3.5 h-3.5 text-[#55c538] shrink-0" />
+                  <span className="truncate">{m}</span>
                 </div>
               ))}
 
@@ -304,10 +304,10 @@ export const CapacitySlide: React.FC<SlideProps> = ({ isActive }) => {
               machineryCategories.specialty.map((m, i) => (
                 <div
                   key={`spec-${i}`}
-                  className="flex items-center gap-1.5 p-1.5 px-2 rounded-lg bg-emerald-50/50 border border-emerald-200/60 text-[11px] text-slate-700 hover:bg-white transition-colors"
+                  className="flex items-center gap-2 p-2 px-3 rounded-lg bg-emerald-950/50 border border-emerald-800/50 text-xs sm:text-sm text-slate-200 font-semibold"
                 >
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                  <span className="truncate font-medium">{m}</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">{m}</span>
                 </div>
               ))}
 
@@ -315,19 +315,13 @@ export const CapacitySlide: React.FC<SlideProps> = ({ isActive }) => {
               machineryCategories.finishing.map((m, i) => (
                 <div
                   key={`fin-${i}`}
-                  className="flex items-center gap-1.5 p-1.5 px-2 rounded-lg bg-blue-50/50 border border-blue-200/60 text-[11px] text-slate-700 hover:bg-white transition-colors"
+                  className="flex items-center gap-2 p-2 px-3 rounded-lg bg-blue-950/50 border border-blue-800/50 text-xs sm:text-sm text-slate-200 font-semibold"
                 >
-                  <Cpu className="w-3 h-3 text-blue-600 shrink-0" />
-                  <span className="truncate font-medium">{m}</span>
+                  <Cpu className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <span className="truncate">{m}</span>
                 </div>
               ))}
           </div>
-        </div>
-
-        {/* Footer Slide Metadata */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 pt-1">
-          <span>Byzid Apparels (Pvt) Ltd. — Operational Fleet & Production Statistics</span>
-          <span className="font-mono font-semibold text-[#69b23f]">Slide 02 / 06</span>
         </div>
       </div>
     </AspectWrapper>

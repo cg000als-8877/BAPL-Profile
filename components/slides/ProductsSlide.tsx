@@ -3,12 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AspectWrapper } from "../AspectWrapper";
 import gsap from "gsap";
-import {
-  Tag,
-  Sparkles,
-  Layers,
-  CheckCircle2,
-} from "lucide-react";
+import { Layers, CheckCircle2 } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -17,6 +12,7 @@ interface SlideProps {
 export const ProductsSlide: React.FC<SlideProps> = ({ isActive }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   const [activeCategory, setActiveCategory] = useState<"all" | "denim" | "knit" | "woven" | "kids">("all");
@@ -27,20 +23,26 @@ export const ProductsSlide: React.FC<SlideProps> = ({ isActive }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headerRef.current,
-        { y: -20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }
+        { x: -70, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.5, ease: "expo.out" }
+      );
+
+      gsap.fromTo(
+        filterRef.current,
+        { x: -50, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.45, delay: 0.05, ease: "expo.out" }
       );
 
       gsap.fromTo(
         gridRef.current?.children || [],
-        { y: 25, opacity: 0, scale: 0.96 },
+        { x: -60, opacity: 0, scale: 0.96 },
         {
-          y: 0,
+          x: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.6,
-          stagger: 0.06,
-          ease: "power2.out",
+          duration: 0.45,
+          stagger: 0.04,
+          ease: "expo.out",
         }
       );
     }, containerRef);
@@ -51,63 +53,57 @@ export const ProductsSlide: React.FC<SlideProps> = ({ isActive }) => {
   const productCards = [
     {
       id: 1,
-      title: "Denim Wear & Basic 5 Pocket",
+      title: "Denim & 5 Pocket",
       category: "denim",
-      tags: ["Denim Jeans", "Shorts", "Cargo & Jogger", "Chino & Capri"],
+      tags: ["Jeans", "Shorts", "Cargo & Jogger"],
       description: "Rigid & stretch denim with advanced enzyme, stone, and tint wash finishes.",
-      badge: "Flagship Line",
-      color: "border-blue-200 bg-gradient-to-br from-blue-50/80 to-white",
-      iconColor: "text-blue-600 bg-blue-100/80",
+      badge: "Flagship",
+      iconColor: "text-blue-400 bg-blue-500/20",
     },
     {
       id: 2,
-      title: "T-Shirts, Polos & Graphic Tees",
+      title: "T-Shirts & Polos",
       category: "knit",
-      tags: ["Polo Shirts", "Drop Needle", "Printed Jersey", "Camo Tops"],
-      description: "High-comfort 100% combed cotton, CVC, TC single jersey & pique fabrics.",
-      badge: "High Volume",
-      color: "border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white",
-      iconColor: "text-emerald-600 bg-emerald-100/80",
+      tags: ["Polo Shirts", "Jersey", "Camo Tops"],
+      description: "Combed cotton, CVC, TC single jersey & pique fabrics.",
+      badge: "Volume",
+      iconColor: "text-[#72e055] bg-[#55c538]/20",
     },
     {
       id: 3,
-      title: "Jackets, Hoodies & Fleece Trousers",
+      title: "Jackets & Hoodies",
       category: "knit",
-      tags: ["Jogger Pants", "Hoodies", "Sportswear", "Tracksuits"],
-      description: "Brushed fleece, French terry, and heavyweight activewear silhouettes.",
-      badge: "Winter & Athletic",
-      color: "border-purple-200 bg-gradient-to-br from-purple-50/80 to-white",
-      iconColor: "text-purple-600 bg-purple-100/80",
+      tags: ["Jogger Pants", "Hoodies", "Tracksuits"],
+      description: "Brushed fleece, French terry, and athletic silhouettes.",
+      badge: "Winter",
+      iconColor: "text-purple-400 bg-purple-500/20",
     },
     {
       id: 4,
-      title: "Woven Shirts & Casual Tops",
+      title: "Woven Shirts & Tops",
       category: "woven",
-      tags: ["Flannel Plaid", "Casual Shirts", "Ladies Blouse", "Maxi Dress"],
-      description: "Precision yarn-dyed checks, poplin, twill, and intricate smocked styling.",
-      badge: "Specialty Woven",
-      color: "border-amber-200 bg-gradient-to-br from-amber-50/80 to-white",
-      iconColor: "text-amber-600 bg-amber-100/80",
+      tags: ["Flannel Plaid", "Casual Shirts", "Blouse"],
+      description: "Precision yarn-dyed checks, poplin, and smocked styling.",
+      badge: "Woven",
+      iconColor: "text-amber-400 bg-amber-500/20",
     },
     {
       id: 5,
-      title: "Swimwear, Board Shorts & Trunks",
+      title: "Swimwear & Shorts",
       category: "woven",
-      tags: ["Quick-dry Shorts", "Board Shorts", "Beachwear", "Athletic Trunks"],
-      description: "Hydrophobic quick-dry fabrics, contrast drawstrings, and mesh lining.",
-      badge: "Summer Active",
-      color: "border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white",
-      iconColor: "text-cyan-600 bg-cyan-100/80",
+      tags: ["Board Shorts", "Trunks", "Beachwear"],
+      description: "Hydrophobic quick-dry fabrics and contrast drawstrings.",
+      badge: "Active",
+      iconColor: "text-cyan-400 bg-cyan-500/20",
     },
     {
       id: 6,
-      title: "Infant, Toddler & Newborn",
+      title: "Infant & Kids",
       category: "kids",
-      tags: ["Onesies", "Frocks", "Dungarees", "Jump Suits", "Undergarments"],
-      description: "Ultra-soft, OEKO-TEX certified skin-safe fabrics with safety-tested snap buttons.",
-      badge: "Safety Certified",
-      color: "border-rose-200 bg-gradient-to-br from-rose-50/80 to-white",
-      iconColor: "text-rose-600 bg-rose-100/80",
+      tags: ["Onesies", "Frocks", "Dungarees", "Jump Suits"],
+      description: "Skin-safe OEKO-TEX fabrics with safety snap buttons.",
+      badge: "Safety",
+      iconColor: "text-rose-400 bg-rose-500/20",
     },
   ];
 
@@ -117,52 +113,48 @@ export const ProductsSlide: React.FC<SlideProps> = ({ isActive }) => {
       : productCards.filter((c) => c.category === activeCategory);
 
   return (
-    <AspectWrapper className="bg-slate-50 text-slate-900">
+    <AspectWrapper className="bg-[#050811] text-white">
       <div
         ref={containerRef}
-        className="relative w-full h-full p-4 sm:p-6 md:p-10 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-white via-slate-50 to-slate-100"
+        className="relative w-full h-full p-4 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-between gap-3 sm:gap-5 overflow-hidden bg-gradient-to-br from-[#080d1a] via-[#050811] to-[#04060d]"
       >
-        {/* Background Decorative Blob */}
-        <div className="absolute top-1/4 right-0 w-80 h-80 bg-[#69b23f]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 right-0 w-72 md:w-[500px] h-72 md:h-[500px] bg-[#55c538]/10 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Header Ribbon & Filter Selector */}
-        <div ref={headerRef} className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 bg-[#69b23f] rounded-full" />
+        {/* Header */}
+        <div ref={headerRef} className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-2 md:w-2.5 h-8 md:h-12 bg-[#55c538] rounded-full glow-bar" />
             <div>
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#69b23f]">
+              <div className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
                 Manufacturing Scope
               </div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight">
                 PRODUCT VERTICALS
               </h2>
             </div>
           </div>
 
-          {/* Demographic Breadcrumb */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs">
-            <div className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200 whitespace-nowrap text-[11px]">
-              Demographics: Mens • Ladies • Boys • Girls • Infant • Toddler • Newborn
-            </div>
+          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full cyber-pill text-slate-200 font-bold shadow-sm text-xs sm:text-sm">
+            Mens • Ladies • Boys • Girls • Kids
           </div>
         </div>
 
-        {/* Category Pills Bar */}
-        <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 my-1 sm:my-2 overflow-x-auto pb-1">
+        {/* Filter Pills */}
+        <div ref={filterRef} className="shrink-0 flex items-center gap-2 my-1 overflow-x-auto pb-0.5">
           {[
-            { id: "all", label: "All Product Lines" },
+            { id: "all", label: "All Lines" },
             { id: "denim", label: "Denim & Bottoms" },
-            { id: "knit", label: "Knitwear & Fleece" },
-            { id: "woven", label: "Woven & Shirts" },
-            { id: "kids", label: "Infant & Kids" },
+            { id: "knit", label: "Knit & Fleece" },
+            { id: "woven", label: "Woven Shirts" },
+            { id: "kids", label: "Kids & Infant" },
           ].map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id as any)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+              className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm md:text-base font-bold transition-all whitespace-nowrap ${
                 activeCategory === cat.id
-                  ? "bg-[#69b23f] text-white shadow-md shadow-[#69b23f]/30 font-semibold"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                  ? "bg-[#55c538] text-slate-950 shadow-md shadow-[#55c538]/30 font-black"
+                  : "cyber-pill text-slate-300 hover:text-white"
               }`}
             >
               {cat.label}
@@ -170,54 +162,48 @@ export const ProductsSlide: React.FC<SlideProps> = ({ isActive }) => {
           ))}
         </div>
 
-        {/* Product Cards Responsive Grid */}
+        {/* 6 Cards Grid (Large, Bold, Space-Filling) */}
         <div
           ref={gridRef}
-          className="relative z-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5 my-auto max-h-[62vh] overflow-y-auto sm:overflow-visible py-1"
+          className="flex-1 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 min-h-0"
         >
           {filteredCards.map((p) => (
             <div
               key={p.id}
-              className={`p-3 sm:p-4 rounded-xl border ${p.color} shadow-sm hover:shadow-md transition-all hover:scale-[1.01] flex flex-col justify-between`}
+              className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card flex flex-col justify-between h-full"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/90 text-slate-700 border border-slate-200 shadow-2xs">
+                  <span className="text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-md bg-white/10 text-slate-200 border border-white/10">
                     {p.badge}
                   </span>
-                  <div className={`p-1.5 rounded-lg ${p.iconColor}`}>
-                    <Layers className="w-3.5 h-3.5" />
+                  <div className={`p-2 rounded-xl ${p.iconColor}`}>
+                    <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
 
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900 mb-1 leading-snug">
+                <h3 className="text-sm sm:text-lg md:text-xl font-bold text-white mb-1.5 leading-snug">
                   {p.title}
                 </h3>
-                <p className="text-[11px] text-slate-600 leading-tight mb-2.5 font-normal">
+                <p className="text-xs sm:text-sm md:text-base text-slate-200 leading-relaxed mb-3">
                   {p.description}
                 </p>
               </div>
 
               {/* Tags Cloud */}
-              <div className="flex flex-wrap gap-1 pt-2 border-t border-slate-200/60">
+              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-800">
                 {p.tags.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200"
+                    className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 text-slate-200 border border-white/10"
                   >
-                    <CheckCircle2 className="w-2.5 h-2.5 text-[#69b23f]" />
+                    <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#55c538]" />
                     {tag}
                   </span>
                 ))}
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Footer */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-200">
-          <span>Complete Woven & Knit Apparel Production Solutions</span>
-          <span className="font-mono font-semibold text-[#69b23f]">Slide 04 / 06</span>
         </div>
       </div>
     </AspectWrapper>

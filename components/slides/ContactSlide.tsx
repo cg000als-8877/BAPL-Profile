@@ -4,16 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { AspectWrapper } from "../AspectWrapper";
 import gsap from "gsap";
 import {
-  Building2,
   Phone,
-  Mail,
   UserCheck,
-  CreditCard,
-  FileCheck2,
+  MapPin,
   Copy,
   Check,
+  Mail,
+  Sparkles,
+  Briefcase,
   ExternalLink,
-  MapPin,
 } from "lucide-react";
 
 interface SlideProps {
@@ -23,8 +22,8 @@ interface SlideProps {
 export const ContactSlide: React.FC<SlideProps> = ({ isActive }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const leftColRef = useRef<HTMLDivElement>(null);
-  const rightColRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const addressRef = useRef<HTMLDivElement>(null);
 
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
 
@@ -40,20 +39,28 @@ export const ContactSlide: React.FC<SlideProps> = ({ isActive }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headerRef.current,
-        { y: -20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }
+        { x: -60, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }
       );
 
       gsap.fromTo(
-        leftColRef.current,
-        { x: -30, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.7, ease: "power2.out", delay: 0.1 }
+        cardsRef.current?.children || [],
+        { y: 30, opacity: 0, scale: 0.96 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.45,
+          stagger: 0.08,
+          ease: "expo.out",
+          delay: 0.05,
+        }
       );
 
       gsap.fromTo(
-        rightColRef.current,
-        { x: 30, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.7, ease: "power2.out", delay: 0.1 }
+        addressRef.current,
+        { y: 25, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, delay: 0.15, ease: "expo.out" }
       );
     }, containerRef);
 
@@ -61,185 +68,191 @@ export const ContactSlide: React.FC<SlideProps> = ({ isActive }) => {
   }, [isActive]);
 
   return (
-    <AspectWrapper className="bg-slate-50 text-slate-900">
+    <AspectWrapper className="bg-[#050811] text-white">
       <div
         ref={containerRef}
-        className="relative w-full h-full p-4 sm:p-6 md:p-10 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-white via-slate-50 to-slate-100"
+        className="relative w-full h-full p-4 sm:p-8 md:p-12 lg:p-16 flex flex-col justify-between gap-3 sm:gap-5 overflow-hidden bg-gradient-to-br from-[#080d1a] via-[#050811] to-[#04060d]"
       >
-        {/* Decorative Glow */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#69b23f]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-72 md:w-[500px] h-72 md:h-[500px] bg-[#55c538]/10 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Header */}
-        <div ref={headerRef} className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 bg-[#69b23f] rounded-full" />
+        {/* 1. Header */}
+        <div ref={headerRef} className="shrink-0 flex items-center justify-between">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-2 md:w-2.5 h-7 md:h-11 bg-[#55c538] rounded-full glow-bar" />
             <div>
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#69b23f]">
-                Get In Touch
+              <div className="text-[10px] sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
+                Direct Communication
               </div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                CONTACT & OPERATIONS
+              <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-tight">
+                CONTACT US
               </h2>
             </div>
           </div>
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-slate-200 shadow-sm text-xs text-slate-600">
-            <UserCheck className="w-3.5 h-3.5 text-[#69b23f]" />
-            <span>Direct Executive Channels</span>
+
+          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
+            <UserCheck className="w-4 h-4 text-[#55c538]" />
+            <span>Executive Leadership</span>
           </div>
         </div>
 
-        {/* Split Screen 2-Column Layout */}
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 my-auto max-h-[70vh] overflow-y-auto md:overflow-visible py-1">
-          {/* Left Column: Factory Location & Regulatory */}
-          <div ref={leftColRef} className="flex flex-col gap-3">
-            {/* Factory Address Card */}
-            <div className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200/90 shadow-sm hover:border-[#69b23f]/50 transition-all">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#69b23f] uppercase tracking-wider mb-2">
-                <MapPin className="w-4 h-4" />
-                <span>Factory & Registered Office</span>
-              </div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
-                Byzid Apparels (Pvt) Ltd.
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                <a
-                  href="tel:008802334451856"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5 text-[#88cb5c]" />
-                  <span>0088-02334451856</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Regulatory & Trade License */}
-            <div className="p-3 sm:p-3.5 rounded-xl bg-white border border-slate-200/90 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                <FileCheck2 className="w-4 h-4 text-[#69b23f]" />
-                <span>Regulatory Credentials</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <span className="text-slate-400 block text-[10px]">BIN</span>
-                  <span className="font-mono font-bold text-slate-800">001287924-0505</span>
-                </div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <span className="text-slate-400 block text-[10px]">BGMEA Reg.</span>
-                  <span className="font-mono font-bold text-slate-800">No. 2673</span>
-                </div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <span className="text-slate-400 block text-[10px]">IRC / ERC</span>
-                  <span className="font-mono font-medium text-slate-800 truncate block">
-                    260315120087920
-                  </span>
-                </div>
-                <div className="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                  <span className="text-slate-400 block text-[10px]">Fire License</span>
-                  <span className="font-mono font-medium text-slate-800">C HATTA-6961/97-98</span>
-                </div>
-              </div>
-            </div>
+        {/* 2. KEY CONTACT PERSONS: Executive Profile Cards (Side-by-Side on Desktop, One Under Another on Mobile) */}
+        <div className="flex-1 flex flex-col justify-center min-h-0">
+          <div className="text-[10px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-2 sm:mb-3 flex items-center gap-2">
+            <UserCheck className="w-3.5 h-3.5 text-[#55c538]" />
+            <span>KEY CONTACT PERSONS</span>
           </div>
 
-          {/* Right Column: Direct Executives & Banking */}
-          <div ref={rightColRef} className="flex flex-col gap-3">
-            {/* Key Executives */}
-            <div className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200/90 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#69b23f] uppercase tracking-wider mb-2.5">
-                <UserCheck className="w-4 h-4" />
-                <span>Executive Leadership</span>
-              </div>
+          <div
+            ref={cardsRef}
+            className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6"
+          >
+            {/* Profile Card 1: Mr. Abdur Rahaman */}
+            <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card border border-emerald-500/35 bg-gradient-to-br from-[#09162a]/95 to-[#060c18]/95 flex flex-col justify-between shadow-xl relative overflow-hidden group hover:border-[#55c538] transition-all">
+              {/* Subtle top ambient glow */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[#55c538]/10 rounded-full blur-2xl pointer-events-none" />
 
-              {/* MD */}
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 mb-2 flex items-center justify-between">
-                <div>
-                  <div className="text-xs sm:text-sm font-bold text-slate-900">
-                    Mr. Abdur Rahaman
+              <div>
+                {/* Monogram Badge & Role Tag */}
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#55c538]/30 to-[#55c538]/10 border border-[#55c538]/40 flex items-center justify-center text-sm sm:text-base font-black text-[#72e055] shadow-md">
+                    AR
                   </div>
-                  <div className="text-[11px] text-[#4e8c2c] font-medium">
-                    Managing Director
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-mono">
-                    info@byzidapparels.com
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full cyber-pill text-[10px] sm:text-xs font-bold text-[#72e055] border border-[#55c538]/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#55c538] animate-pulse" />
+                    <span>Executive Leadership</span>
                   </div>
                 </div>
+
+                {/* Name & Title */}
+                <h3 className="text-lg sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-snug">
+                  Mr. Abdur Rahaman
+                </h3>
+                <p className="text-xs sm:text-sm md:text-base font-extrabold text-[#72e055] mt-0.5">
+                  Managing Director
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
+                  Byzid Apparels (Pvt) Ltd.
+                </p>
+              </div>
+
+              {/* Email Contact Action Box */}
+              <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <a
+                  href="mailto:info@byzidapparels.com"
+                  className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-200 hover:text-white transition-colors truncate"
+                >
+                  <Mail className="w-4 h-4 text-[#55c538] shrink-0" />
+                  <span className="truncate">info@byzidapparels.com</span>
+                </a>
+
                 <button
                   onClick={() => handleCopy("info@byzidapparels.com", "md")}
-                  className="p-2 rounded-lg bg-white border border-slate-200 hover:border-[#69b23f] text-slate-600 hover:text-[#69b23f] transition-all shadow-2xs"
-                  title="Copy MD Email"
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-slate-300 hover:text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 shrink-0"
+                  title="Copy Email"
                 >
                   {copiedEmail === "md" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#55c538]" />
+                      <span className="text-[#55c538]">Copied</span>
+                    </>
                   ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              </div>
-
-              {/* Director Operations */}
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <div className="text-xs sm:text-sm font-bold text-slate-900">
-                    Mrs. Susan Rebeiro
-                  </div>
-                  <div className="text-[11px] text-[#4e8c2c] font-medium">
-                    Director of Operations
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-mono">
-                    susan@byzidapparels.com
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleCopy("susan@byzidapparels.com", "ops")}
-                  className="p-2 rounded-lg bg-white border border-slate-200 hover:border-[#69b23f] text-slate-600 hover:text-[#69b23f] transition-all shadow-2xs"
-                  title="Copy Ops Director Email"
-                >
-                  {copiedEmail === "ops" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
+                    </>
                   )}
                 </button>
               </div>
             </div>
 
-            {/* Banking Details */}
-            <div className="p-3 sm:p-3.5 rounded-xl bg-slate-900 text-white shadow-sm border border-slate-800">
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#88cb5c] uppercase tracking-wider">
-                  <CreditCard className="w-4 h-4" />
-                  <span>Banking Information</span>
+            {/* Profile Card 2: Mrs. Susan Rebeiro */}
+            <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card border border-blue-500/35 bg-gradient-to-br from-[#09162a]/95 to-[#060c18]/95 flex flex-col justify-between shadow-xl relative overflow-hidden group hover:border-blue-400 transition-all">
+              {/* Subtle top ambient glow */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
+
+              <div>
+                {/* Monogram Badge & Role Tag */}
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-500/10 border border-blue-500/40 flex items-center justify-center text-sm sm:text-base font-black text-blue-400 shadow-md">
+                    SR
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full cyber-pill text-[10px] sm:text-xs font-bold text-blue-400 border border-blue-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                    <span>Plant & Operations</span>
+                  </div>
                 </div>
-                <span className="text-[10px] text-slate-400">Rupali Bank Ltd.</span>
+
+                {/* Name & Title */}
+                <h3 className="text-lg sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-snug">
+                  Mrs. Susan Rebeiro
+                </h3>
+                <p className="text-xs sm:text-sm md:text-base font-extrabold text-blue-400 mt-0.5">
+                  Director of Operations
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
+                  Byzid Apparels (Pvt) Ltd.
+                </p>
               </div>
-              <div className="text-[11px] text-slate-300 space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Branch:</span>
-                  <span className="font-medium text-right text-slate-200">
-                    RUPALI SADAN CORP. BRANCH, CHATTOGRAM
-                  </span>
-                </div>
-                <div className="flex justify-between font-mono">
-                  <span className="text-slate-400">A/C No:</span>
-                  <span className="font-bold text-[#88cb5c]">1271020012021</span>
-                </div>
-                <div className="flex justify-between font-mono">
-                  <span className="text-slate-400">SWIFT:</span>
-                  <span className="font-bold text-white">RUPBBDDHRSC</span>
-                </div>
+
+              {/* Email Contact Action Box */}
+              <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <a
+                  href="mailto:susan@byzidapparels.com"
+                  className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-200 hover:text-white transition-colors truncate"
+                >
+                  <Mail className="w-4 h-4 text-blue-400 shrink-0" />
+                  <span className="truncate">susan@byzidapparels.com</span>
+                </a>
+
+                <button
+                  onClick={() => handleCopy("susan@byzidapparels.com", "ops")}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-slate-300 hover:text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 shrink-0"
+                  title="Copy Email"
+                >
+                  {copiedEmail === "ops" ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#55c538]" />
+                      <span className="text-[#55c538]">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-200">
-          <span>Byzid Apparels (Pvt) Ltd. — Global Export Enquiries & Operations</span>
-          <span className="font-mono font-semibold text-[#69b23f]">Slide 06 / 06</span>
+        {/* 3. Registered Office & Mailing Address (Bottom Section) */}
+        <div
+          ref={addressRef}
+          className="shrink-0 p-3.5 sm:p-5 rounded-2xl cyber-card border border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-950/90"
+        >
+          <div>
+            <div className="flex items-center gap-2 text-[10px] sm:text-xs font-extrabold text-[#72e055] uppercase tracking-wider mb-0.5">
+              <MapPin className="w-3.5 h-3.5 text-[#55c538]" />
+              <span>REGISTERED OFFICE & MAILING ADDRESS</span>
+            </div>
+            <h3 className="text-sm sm:text-lg font-black text-white">
+              BYZID APPARELS (PVT.) LTD
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-200 font-medium">
+              ABMTOWER, 671/1 Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
+            </p>
+          </div>
+
+          <div className="shrink-0 pt-2 md:pt-0 border-t md:border-t-0 md:border-l border-slate-800 md:pl-5">
+            <a
+              href="tel:008802334451856"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl bg-[#55c538] text-slate-950 font-black text-xs sm:text-sm shadow-md shadow-[#55c538]/30 hover:bg-[#72e055] transition-all"
+            >
+              <Phone className="w-3.5 h-3.5 text-slate-950" />
+              <span>TEL # 0088-02334451856</span>
+            </a>
+          </div>
         </div>
       </div>
     </AspectWrapper>

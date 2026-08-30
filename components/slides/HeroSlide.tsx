@@ -1,57 +1,59 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
 import gsap from "gsap";
-import { ArrowDown, Building2, Globe2, ShieldCheck, Sparkles, Award } from "lucide-react";
+import { Building2, Globe2, ShieldCheck, Sparkles, Award } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
 }
 
-export const HeroSlide: React.FC<SlideProps> = ({ isActive, onNext }) => {
+export const HeroSlide: React.FC<SlideProps> = ({ isActive }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const descRef = useRef<HTMLParagraphElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isActive) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
 
       tl.fromTo(
         badgeRef.current,
-        { y: -30, opacity: 0, scale: 0.9 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.8 }
+        { y: -30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5 }
       )
         .fromTo(
-          titleRef.current?.children || [],
-          { y: 40, opacity: 0, skewY: 2 },
-          { y: 0, opacity: 1, skewY: 0, duration: 0.9, stagger: 0.1 },
-          "-=0.5"
+          titleRef.current,
+          { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5 },
+          "-=0.2"
         )
         .fromTo(
           subtitleRef.current,
+          { y: 25, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45 },
+          "-=0.3"
+        )
+        .fromTo(
+          descRef.current,
           { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7 },
-          "-=0.4"
+          { y: 0, opacity: 1, duration: 0.4 },
+          "-=0.3"
         )
         .fromTo(
           cardsRef.current?.children || [],
-          { y: 30, opacity: 0, scale: 0.95 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.8, stagger: 0.12 },
-          "-=0.4"
-        )
-        .fromTo(
-          ctaRef.current,
-          { opacity: 0, y: 15 },
-          { opacity: 1, y: 0, duration: 0.6 },
-          "-=0.2"
+          { y: 30, opacity: 0, scale: 0.96 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.45, stagger: 0.05 },
+          "-=0.25"
         );
     }, containerRef);
 
@@ -59,120 +61,136 @@ export const HeroSlide: React.FC<SlideProps> = ({ isActive, onNext }) => {
   }, [isActive]);
 
   return (
-    <AspectWrapper className="bg-gradient-to-br from-[#0a0f1d] via-[#0f172a] to-[#080d1a] text-white">
+    <AspectWrapper className="relative bg-[#050811] text-white overflow-hidden">
+      {/* High-Visibility Clean Background Image */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        {/* Mobile View Image */}
+        <div className="block md:hidden absolute inset-0 w-full h-full">
+          <Image
+            src="/mobile-view.webp"
+            alt="Byzid Apparels Mobile View"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center brightness-100 contrast-105"
+          />
+        </div>
+        {/* Desktop View Image */}
+        <div className="hidden md:block absolute inset-0 w-full h-full">
+          <Image
+            src="/baplprofile.webp"
+            alt="Byzid Apparels Headquarters & Production Building"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center brightness-100 contrast-105"
+          />
+        </div>
+
+        {/* Bottom subtle gradient for text contrast */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050811] via-[#050811]/60 to-transparent" />
+      </div>
+
+      {/* Main Content Layout - Bottom-Pinned for full scenic visibility */}
       <div
         ref={containerRef}
-        className="relative w-full h-full p-6 md:p-12 flex flex-col justify-between overflow-hidden"
+        className="relative z-10 w-full h-full p-4 sm:p-8 md:p-12 lg:p-14 flex flex-col justify-between overflow-hidden"
       >
-        {/* Background Visual Effects */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(105,178,63,0.2),rgba(255,255,255,0))] pointer-events-none" />
-        <div className="absolute right-0 bottom-0 w-96 h-96 bg-[#69b23f]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute left-0 top-1/3 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-        
-        {/* Subtle Grid Pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-
-        {/* Top Bar: Company Badge & Year */}
-        <div className="relative z-10 flex items-center justify-between">
+        {/* Top: Aesthetic & Modern 'Since 1995' Pill Badge */}
+        <div className="shrink-0 flex items-center justify-end">
           <div
             ref={badgeRef}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-[#69b23f]/40 backdrop-blur-md shadow-lg shadow-black/40"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full cyber-pill border border-[#55c538]/40 shadow-xl bg-[#050811]/70 backdrop-blur-md"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-[#69b23f] animate-pulse" />
-            <span className="text-xs md:text-sm font-semibold tracking-wider text-slate-200 uppercase">
-              Company Profile
+            <span className="w-2 h-2 rounded-full bg-[#55c538] animate-pulse glow-bar" />
+            <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538]" />
+            <span className="text-xs sm:text-sm font-black tracking-widest text-white uppercase">
+              Since 1995
             </span>
-          </div>
-
-          <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-800/60 border border-slate-700/60 text-xs text-slate-300">
-            <Award className="w-3.5 h-3.5 text-[#69b23f]" />
-            <span className="font-semibold text-white">Since 1995</span>
-            <span className="text-slate-400">• 30+ Yrs Legacy</span>
+            <span className="hidden sm:inline text-xs text-slate-300 font-semibold">
+              • 30+ Yrs Legacy
+            </span>
           </div>
         </div>
 
-        {/* Main Hero Typography & Brand Name */}
-        <div className="relative z-10 my-auto py-2">
-          <p
-            ref={subtitleRef}
-            className="text-sm md:text-xl font-medium tracking-widest text-[#88cb5c] uppercase mb-2 flex items-center gap-2"
-          >
-            <Sparkles className="w-4 h-4" />
-            Delivering Quality Apparel Worldwide
-          </p>
-
+        {/* Bottom Group: Title, Subtitle, Paragraph & Cards Stack */}
+        <div ref={contentRef} className="shrink-0 flex flex-col gap-2 sm:gap-3 max-w-6xl">
+          {/* 1. Title (Bigger for Mobile, Full Length Single Line) */}
           <h1
             ref={titleRef}
-            className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-none mb-4"
+            className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight text-white leading-none drop-shadow-xl whitespace-nowrap overflow-hidden text-ellipsis flex items-center gap-2 sm:gap-4"
           >
-            <div className="flex items-center gap-3">
-              <span className="w-3 md:w-4 h-12 md:h-20 bg-[#69b23f] rounded-sm inline-block shadow-lg shadow-[#69b23f]/50" />
-              <span>BYZID APPARELS</span>
-            </div>
-            <div className="text-slate-400 font-light text-2xl sm:text-3xl md:text-5xl ml-6 md:ml-8 mt-1">
-              (PVT) LTD.
-            </div>
+            <span className="w-2 sm:w-3 h-7 sm:h-10 md:h-12 lg:h-14 bg-[#55c538] rounded-sm inline-block glow-bar shrink-0" />
+            <span>BYZID APPARELS PVT LTD</span>
           </h1>
 
-          <p className="text-xs md:text-base text-slate-300 max-w-2xl leading-relaxed ml-6 md:ml-8 font-light">
+          {/* 2. Subtitle (Bigger for Mobile, Title Case) */}
+          <p
+            ref={subtitleRef}
+            className="text-sm sm:text-base md:text-xl lg:text-2xl font-extrabold text-[#72e055] flex items-center gap-2 drop-shadow-md ml-4 sm:ml-7"
+          >
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <span>Delivering Quality Apparel Worldwide</span>
+          </p>
+
+          {/* 3. Paragraph (Hidden on Mobile, Visible on Tablet/Desktop) */}
+          <p
+            ref={descRef}
+            className="hidden sm:block text-sm md:text-base lg:text-lg text-slate-200 leading-relaxed max-w-4xl font-normal drop-shadow-md ml-4 sm:ml-7"
+          >
             Premier ready-made garments (RMG) manufacturing powerhouse delivering knit & woven excellence to iconic global fashion brands.
           </p>
 
-          {/* Quick Highlight Feature Pills */}
+          {/* 4. Three Cards Stack: 2 Above, 1 Below on Mobile; 3-Col on Desktop */}
           <div
             ref={cardsRef}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mt-6 md:mt-8 ml-0 md:ml-8"
+            className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 ml-0 sm:ml-7 mt-1 sm:mt-2"
           >
-            <div className="p-3 md:p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md flex items-center gap-3 hover:border-[#69b23f]/50 transition-colors">
-              <div className="p-2 rounded-lg bg-[#69b23f]/15 text-[#88cb5c]">
-                <Building2 className="w-5 h-5" />
+            {/* Card 1 (Top Left on Mobile) */}
+            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl cyber-card flex items-center gap-2.5 sm:gap-3 text-left bg-[#070e1e]/90">
+              <div className="p-2 sm:p-2.5 rounded-lg bg-[#55c538]/20 text-[#72e055] shrink-0">
+                <Building2 className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <div className="text-xs text-slate-400">Headquarters & Unit</div>
-                <div className="text-xs md:text-sm font-semibold text-white">Chattogram, Bangladesh</div>
-              </div>
-            </div>
-
-            <div className="p-3 md:p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md flex items-center gap-3 hover:border-[#69b23f]/50 transition-colors">
-              <div className="p-2 rounded-lg bg-[#69b23f]/15 text-[#88cb5c]">
-                <Globe2 className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs text-slate-400">Global Reach</div>
-                <div className="text-xs md:text-sm font-semibold text-white">USA, EU & Global Markets</div>
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-xs text-slate-400 font-medium truncate">
+                  Headquarters & Unit
+                </div>
+                <div className="text-xs sm:text-sm md:text-base font-bold text-white truncate">
+                  Chattogram, Bangladesh
+                </div>
               </div>
             </div>
 
-            <div className="p-3 md:p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md flex items-center gap-3 hover:border-[#69b23f]/50 transition-colors">
-              <div className="p-2 rounded-lg bg-[#69b23f]/15 text-[#88cb5c]">
-                <ShieldCheck className="w-5 h-5" />
+            {/* Card 2 (Top Right on Mobile) */}
+            <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl cyber-card flex items-center gap-2.5 sm:gap-3 text-left bg-[#070e1e]/90">
+              <div className="p-2 sm:p-2.5 rounded-lg bg-[#55c538]/20 text-[#72e055] shrink-0">
+                <Globe2 className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <div className="text-xs text-slate-400">Compliance & Ethics</div>
-                <div className="text-xs md:text-sm font-semibold text-white">BSCI & OEKO-TEX Certified</div>
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-xs text-slate-400 font-medium truncate">
+                  Global Exports
+                </div>
+                <div className="text-xs sm:text-sm md:text-base font-bold text-white truncate">
+                  USA, EU & Global
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3 (Bottom Full Width '1 Below' on Mobile, 3rd Col on Desktop) */}
+            <div className="col-span-2 sm:col-span-1 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl cyber-card flex items-center gap-2.5 sm:gap-3 text-left bg-[#070e1e]/90">
+              <div className="p-2 sm:p-2.5 rounded-lg bg-[#55c538]/20 text-[#72e055] shrink-0">
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-xs text-slate-400 font-medium truncate">
+                  Compliance & Ethics
+                </div>
+                <div className="text-xs sm:text-sm md:text-base font-bold text-white truncate">
+                  BSCI & OEKO-TEX Standard 100
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Bottom CTA / Scroll cue */}
-        <div
-          ref={ctaRef}
-          className="relative z-10 flex items-center justify-between pt-2 border-t border-slate-800/60 text-xs md:text-sm text-slate-400"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-[#69b23f] font-mono font-bold">01</span>
-            <span className="text-slate-500">/</span>
-            <span>06 Slide Overview</span>
-          </div>
-
-          <button
-            onClick={onNext}
-            className="group flex items-center gap-2 px-4 py-2 rounded-full bg-[#69b23f] hover:bg-[#5aa034] text-white font-medium shadow-lg shadow-[#69b23f]/30 transition-all hover:scale-105 active:scale-95"
-          >
-            <span>Explore Deck</span>
-            <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-          </button>
         </div>
       </div>
     </AspectWrapper>
