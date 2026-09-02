@@ -161,7 +161,7 @@ export const TrustSlide: React.FC<SlideProps> = ({ isActive }) => {
             {buyerLogos.map((buyer) => (
               <div
                 key={buyer.id}
-                className="group relative bg-white/95 hover:bg-white rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 shadow-md border border-white/80 transition-all hover:scale-[1.03] flex items-center justify-center h-full min-h-[36px] sm:min-h-[52px] overflow-hidden"
+                className="group relative bg-white/95 hover:bg-white rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 shadow-none sm:shadow-md border border-white/80 transition-all hover:scale-[1.03] flex items-center justify-center h-full min-h-[36px] sm:min-h-[52px] overflow-hidden"
               >
                 <div className="relative w-full h-full">
                   <Image
