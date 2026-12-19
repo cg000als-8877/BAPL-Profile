@@ -39,13 +39,12 @@ export const DeckContainer: React.FC = () => {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.defaults({ ease: "expo.out", duration: 1.2 });
+    });
 
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({
-        lerp: 0.085,
+        lerp: 0.1,
         smoothWheel: true,
-        syncTouch: true,
-        syncTouchLerp: 0.085,
-        touchInertiaExponent: 1.4,
         anchors: true,
       });
       lenisRef.current = lenis;
