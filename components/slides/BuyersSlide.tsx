@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { usePinnedDualRowScroll } from "@/hooks/usePinnedDualRowScroll";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type FlagCode = "us" | "uk" | "fr" | "ca" | "eu";
 
@@ -110,7 +109,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
   const lastAutoIdRef = useRef<number | null>(null);
 
   useMobileReveal(containerRef);
-  const { stepPinnedScroll } = usePinnedDualRowScroll(
+  usePinnedDualRowScroll(
     containerRef,
     rowViewportRefs,
     rowTrackRefs,
@@ -344,49 +343,29 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-6 md:px-12 lg:px-16 xl:px-24">
-            <div className="flex items-center gap-4">
-              <div className="tonal-well h-1.5 w-44 lg:w-56 shrink-0 rounded-full overflow-hidden">
-                <div
-                  ref={progressFillRef}
-                  className="accent-bg h-full w-full origin-left"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </div>
-              <span className="type-meta ink-muted whitespace-nowrap">
-                Scroll to glide through all 16 partners
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => stepPinnedScroll(-1)}
-                aria-label="Scroll buyers backward"
-                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepPinnedScroll(1)}
-                aria-label="Scroll buyers forward"
-                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
-              </button>
+          <div className="flex items-center justify-center pt-1 md:px-12 lg:px-16 xl:px-24">
+            <div className="progress-track-clear h-2.5 w-72 lg:w-96 rounded-full p-[1.5px] overflow-hidden">
+              <div
+                ref={progressFillRef}
+                className="progress-fill-depth h-full w-full origin-left rounded-full"
+                style={{ transform: "scaleX(0)" }}
+              />
             </div>
           </div>
         </div>
 
-        {/* Mobile Quiet Export Summary Line (100% Untouched) */}
-        <p
+        {/* Mobile Export Summary Block */}
+        <div
           data-reveal
-          className="block md:hidden text-xs ink-secondary leading-relaxed text-center max-w-4xl"
+          className="flex md:hidden flex-col items-center text-center gap-1.5 max-w-sm mx-auto"
         >
-          <span className="ink-primary font-semibold">30+ years of export manufacturing:</span>{" "}
-          Supplying retail houses across North America and Europe with fabric sourcing, BSCI &amp; OEKO-TEX® compliance, and scheduled container shipments.
-        </p>
+          <h3 className="ink-primary text-sm font-semibold tracking-tight">
+            30+ years of export manufacturing
+          </h3>
+          <p className="text-xs ink-secondary leading-relaxed">
+            Supplying retail houses across North America and Europe with fabric sourcing, BSCI &amp; OEKO-TEX® compliance, and scheduled container shipments.
+          </p>
+        </div>
 
         {/* Desktop Structured Export Capability Strip */}
         <div className="hidden md:block w-full md:px-12 lg:px-16 xl:px-24">

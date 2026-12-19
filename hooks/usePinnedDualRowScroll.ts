@@ -6,16 +6,19 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+type ScrollDirection = "left" | "right";
+
 interface PinnedDualRowOptions {
   distanceMultiplier?: number;
   minDistance?: number;
   maxDistance?: number;
   stepFraction?: number;
+  rowDirections?: ScrollDirection[];
 }
 
 /**
  * Pins a desktop (>= 768px) showcase section in place while vertical scrolling
- * drives two horizontal tracks across their full overflow before releasing.
+ * drives multiple horizontal tracks across their full overflow before releasing.
  */
 export function usePinnedDualRowScroll(
   containerRef: RefObject<HTMLElement | null>,
@@ -29,31 +32,51 @@ export function usePinnedDualRowScroll(
     minDistance = 960,
     maxDistance = Number.POSITIVE_INFINITY,
     stepFraction = 0.34,
+    rowDirections,
   } = options;
 
+  const directionsKey = rowDirections ? rowDirections.join(",") : "";
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
+    const parsedDirections: ScrollDirection[] = directionsKey
+      ? (directionsKey.split(",") as ScrollDirection[])
+      : [];
+
     const mm = gsap.matchMedia();
 
     mm.add(
       "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
       () => {
-        const vp1 = rowViewportRefs.current[0];
-        const vp2 = rowViewportRefs.current[1];
-        const track1 = rowTrackRefs.current[0];
-        const track2 = rowTrackRefs.current[1];
-        if (!vp1 || !vp2 || !track1 || !track2) return;
+        const rows = rowViewportRefs.current
+          .map((viewport, idx) => ({
+            viewport,
+            track: rowTrackRefs.current[idx] ?? null,
+            direction:
+              parsedDirections[idx] ?? (idx % 2 === 0 ? "left" : "right"),
+          }))
+          .filter(
+            (
+              row
+            ): row is {
+              viewport: HTMLDivElement;
+              track: HTMLDivElement;
+              direction: ScrollDirection;
+            } => Boolean(row.viewport && row.track)
+          );
 
-        const getOverflow1 = () =>
-          Math.max(0, track1.scrollWidth - vp1.clientWidth);
-        const getOverflow2 = () =>
-          Math.max(0, track2.scrollWidth - vp2.clientWidth);
+        if (rows.length === 0) return;
+
+        const getOverflow = (row: {
+          viewport: HTMLDivElement;
+          track: HTMLDivElement;
+        }) => Math.max(0, row.track.scrollWidth - row.viewport.clientWidth);
+
         const getPinDistance = () => {
-          const maxOverflow = Math.max(getOverflow1(), getOverflow2());
+          const maxOverflow = Math.max(0, ...rows.map(getOverflow));
           const raw = Math.round(maxOverflow * distanceMultiplier);
           return Math.min(maxDistance, Math.max(minDistance, raw));
         };
@@ -78,17 +101,23 @@ export function usePinnedDualRowScroll(
           },
         });
 
-        tl.fromTo(
-          track1,
-          { x: 0 },
-          { x: () => -getOverflow1(), ease: "none", duration: 1 },
-          0
-        ).fromTo(
-          track2,
-          { x: () => -getOverflow2() },
-          { x: 0, ease: "none", duration: 1 },
-          0
-        );
+        rows.forEach((row) => {
+          if (row.direction === "right") {
+            tl.fromTo(
+              row.track,
+              { x: () => -getOverflow(row) },
+              { x: 0, ease: "none", duration: 1 },
+              0
+            );
+          } else {
+            tl.fromTo(
+              row.track,
+              { x: 0 },
+              { x: () => -getOverflow(row), ease: "none", duration: 1 },
+              0
+            );
+          }
+        });
 
         scrollTriggerRef.current = tl.scrollTrigger ?? null;
 
@@ -101,7 +130,10 @@ export function usePinnedDualRowScroll(
           scrollTriggerRef.current = null;
           tl.scrollTrigger?.kill();
           tl.kill();
-          gsap.set([track1, track2], { clearProps: "transform" });
+          gsap.set(
+            rows.map((r) => r.track),
+            { clearProps: "transform" }
+          );
         };
       }
     );
@@ -115,6 +147,7 @@ export function usePinnedDualRowScroll(
     distanceMultiplier,
     minDistance,
     maxDistance,
+    directionsKey,
   ]);
 
   const stepPinnedScroll = useCallback(

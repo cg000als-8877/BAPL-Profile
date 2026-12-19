@@ -110,6 +110,21 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
               Workforce + 35 staff
             </div>
           </div>
+
+          <div
+            data-reveal
+            className="col-span-2 tonal-card p-4 rounded-2xl flex flex-col justify-start gap-1.5 select-text"
+          >
+            <span className="accent-text text-xs font-semibold">
+              Production unit address
+            </span>
+            <div className="ink-primary text-sm font-bold tracking-tight leading-snug">
+              Byzid Apparels (Pvt.) Ltd.
+            </div>
+            <p className="ink-muted text-xs leading-snug">
+              ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
+            </p>
+          </div>
         </div>
 
         {/* Desktop Full-Width Architectural Spread (Drafting Plate Left + Unified Spec Sheet Right) */}
@@ -137,74 +152,12 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 type-meta ink-muted tabular-nums">
-              <span>ABM Tower, 671/1, Sholakbahar, Bahaddarhat</span>
-              <span>Knit, Woven &amp; Denim Production</span>
-            </div>
-          </div>
-
-          {/* Unified Facility Specifications & Direct Line */}
-          <div className="md:col-span-5 xl:col-span-4 tonal-card p-7 lg:p-8 xl:p-9 rounded-3xl flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="accent-tint p-5 lg:p-6 rounded-2xl">
-                <div className="accent-text type-meta">
-                  Monthly output capacity
-                </div>
-                <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
-                  <span className="ink-primary type-kpi leading-none">
-                    <MobileCounter target={300000} />
-                  </span>
-                  <span className="ink-secondary type-body">
-                    pcs / mo
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-2.5 tabular-nums">
-                <div className="tonal-well px-5 py-4 rounded-2xl flex items-center justify-between gap-4">
-                  <div>
-                    <div className="ink-primary type-body font-medium">Floor space</div>
-                    <div className="ink-muted type-meta mt-0.5">
-                      Production area
-                    </div>
-                  </div>
-                  <div className="ink-primary type-card-title text-right">
-                    <MobileCounter target={38000} suffix=" sq. ft." />
-                  </div>
-                </div>
-
-                <div className="tonal-well px-5 py-4 rounded-2xl flex items-center justify-between gap-4">
-                  <div>
-                    <div className="ink-primary type-body font-medium">Annual turnover</div>
-                    <div className="ink-muted type-meta mt-0.5">
-                      Export volume USD
-                    </div>
-                  </div>
-                  <div className="ink-primary type-card-title text-right">
-                    <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
-                  </div>
-                </div>
-
-                <div className="tonal-well px-5 py-4 rounded-2xl flex items-center justify-between gap-4">
-                  <div>
-                    <div className="ink-primary type-body font-medium">Manpower</div>
-                    <div className="ink-muted type-meta mt-0.5">
-                      Workforce + 35 staff
-                    </div>
-                  </div>
-                  <div className="ink-primary type-card-title text-right">
-                    <MobileCounter target={700} suffix="+" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="tonal-well p-5 rounded-2xl flex flex-col gap-3.5 select-text">
+            <div className="tonal-well p-5 lg:p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 select-text">
               <div>
-                <div className="eyebrow-text type-meta">
+                <div className="accent-text type-meta">
                   Production unit address
                 </div>
-                <div className="ink-primary type-card-title mt-1">
+                <div className="ink-primary type-card-title mt-0.5">
                   Byzid Apparels (Pvt.) Ltd.
                 </div>
                 <p className="ink-secondary type-body mt-0.5">
@@ -214,29 +167,66 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
 
               <a
                 href="tel:008802334451856"
-                className="accent-bg inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl type-body font-medium active:scale-[0.98] transition-all tabular-nums w-full whitespace-nowrap"
+                className="accent-bg inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl type-body font-medium active:scale-[0.98] transition-all tabular-nums whitespace-nowrap shrink-0"
               >
-                <Phone className="w-4 h-4" strokeWidth={1.5} />
+                <Phone className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                 <span>+880-02334451856</span>
               </a>
             </div>
           </div>
-        </div>
 
-        {/* Mobile Plain Address */}
-        <div
-          data-reveal
-          className="block md:hidden text-center pt-1 space-y-1 w-full select-text"
-        >
-          <div className="eyebrow-text text-[11px] font-semibold">
-            Production unit address
+          {/* Unified Facility Specifications */}
+          <div className="md:col-span-5 xl:col-span-4 tonal-card p-6 lg:p-8 rounded-3xl grid grid-rows-4 gap-3 lg:gap-4">
+            <div className="accent-tint px-5 py-4 lg:px-6 lg:py-5 rounded-2xl flex flex-col justify-center">
+              <div className="accent-text type-meta">
+                Monthly output capacity
+              </div>
+              <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
+                <span className="ink-primary type-kpi leading-none">
+                  <MobileCounter target={300000} />
+                </span>
+                <span className="ink-secondary type-body">
+                  pcs / mo
+                </span>
+              </div>
+            </div>
+
+            <div className="tonal-well px-5 py-4 lg:px-6 rounded-2xl flex items-center justify-between gap-4 tabular-nums">
+              <div>
+                <div className="ink-primary type-body font-medium">Floor space</div>
+                <div className="ink-muted type-meta mt-0.5">
+                  Production area
+                </div>
+              </div>
+              <div className="ink-primary type-card-title text-right">
+                <MobileCounter target={38000} suffix=" sq. ft." />
+              </div>
+            </div>
+
+            <div className="tonal-well px-5 py-4 lg:px-6 rounded-2xl flex items-center justify-between gap-4 tabular-nums">
+              <div>
+                <div className="ink-primary type-body font-medium">Annual turnover</div>
+                <div className="ink-muted type-meta mt-0.5">
+                  Export volume USD
+                </div>
+              </div>
+              <div className="ink-primary type-card-title text-right">
+                <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
+              </div>
+            </div>
+
+            <div className="tonal-well px-5 py-4 lg:px-6 rounded-2xl flex items-center justify-between gap-4 tabular-nums">
+              <div>
+                <div className="ink-primary type-body font-medium">Manpower</div>
+                <div className="ink-muted type-meta mt-0.5">
+                  Workforce + 35 staff
+                </div>
+              </div>
+              <div className="ink-primary type-card-title text-right">
+                <MobileCounter target={700} suffix="+" />
+              </div>
+            </div>
           </div>
-          <div className="ink-primary text-sm font-semibold">
-            Byzid Apparels (Pvt.) Ltd.
-          </div>
-          <p className="ink-secondary text-xs leading-snug max-w-xs mx-auto">
-            ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
-          </p>
         </div>
       </div>
     </AspectWrapper>

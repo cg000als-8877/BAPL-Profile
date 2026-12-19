@@ -44,22 +44,22 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
       type="button"
       {...(enableMobileReveal ? { "data-reveal": true } : {})}
       onClick={() => onSelect(id)}
-      className={`tonal-card group relative w-full ${aspectClass} rounded-xl md:rounded-2xl p-1 md:p-2 flex flex-col items-center justify-center overflow-hidden select-none border-0 transition-transform duration-200 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
+      className={`tonal-card group relative block w-full ${aspectClass} rounded-xl md:rounded-2xl overflow-hidden select-none border-0 transition-transform duration-200 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
     >
       {!hasError ? (
-        <div className="relative w-full h-full rounded-lg overflow-hidden flex items-center justify-center">
+        <div className="absolute inset-1.5 md:inset-2.5 rounded-lg overflow-hidden">
           <Image
             src={imgSrc}
             alt={label}
             fill
             unoptimized
             onError={handleError}
-            sizes="(max-width: 768px) 33vw, 12vw"
-            className="object-contain object-center p-1"
+            sizes="(max-width: 768px) 33vw, 15vw"
+            className="object-contain object-center"
           />
         </div>
       ) : (
-        <div className="w-full h-full rounded-lg bg-[#eef1f6] flex flex-col items-center justify-center text-center p-1">
+        <div className="absolute inset-1.5 md:inset-2.5 rounded-lg bg-[#eef1f6] flex flex-col items-center justify-center text-center p-1">
           <ImageIcon className="w-4 h-4 text-slate-400 mb-1" strokeWidth={1.5} />
           <span className="text-[10px] font-medium text-slate-500">
             {label}
@@ -121,16 +121,17 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
   const [selectedLookId, setSelectedLookId] = useState<number | null>(null);
 
   useMobileReveal(containerRef, [visibleCount]);
-  const { stepPinnedScroll } = usePinnedDualRowScroll(
+  usePinnedDualRowScroll(
     containerRef,
     rowViewportRefs,
     rowTrackRefs,
     progressFillRef,
     {
       distanceMultiplier: 0.75,
-      minDistance: 1800,
-      maxDistance: 3600,
+      minDistance: 1600,
+      maxDistance: 3200,
       stepFraction: 0.2,
+      rowDirections: ["right", "left", "right"],
     }
   );
 
@@ -154,8 +155,9 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
   }));
 
   const desktopFrameRows = [
-    totalFrames.slice(0, 40),
-    totalFrames.slice(40, 80),
+    totalFrames.slice(0, 27),
+    totalFrames.slice(27, 54),
+    totalFrames.slice(54, 80),
   ];
 
   const visibleFrames = totalFrames.slice(0, visibleCount);
@@ -199,7 +201,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-0 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-0 md:py-12 xl:py-14 flex flex-col gap-6 md:gap-7 xl:gap-8 overflow-visible"
       >
         {/* Header */}
         <div
@@ -220,16 +222,16 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
           </span>
         </div>
 
-        {/* Desktop 2-Row Compact Scroll-Pinned Lookbook Showcase */}
+        {/* Desktop 3-Row Alternating Scroll-Pinned Lookbook Showcase */}
         <div className="hidden md:flex flex-col gap-4 w-full">
-          <div className="flex flex-col gap-3.5 w-full">
+          <div className="flex flex-col gap-3 w-full">
             {desktopFrameRows.map((rowFrames, rowIdx) => (
               <div
                 key={rowIdx}
                 ref={(el) => {
                   rowViewportRefs.current[rowIdx] = el;
                 }}
-                className="w-full overflow-hidden py-1"
+                className="w-full overflow-hidden py-0.5"
               >
                 <div
                   ref={(el) => {
@@ -240,12 +242,12 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                   {rowFrames.map((frame) => (
                     <div
                       key={frame.id}
-                      className="shrink-0 w-1/6 lg:w-[12.5%] xl:w-[10%] px-2 select-none"
+                      className="catalog-frame-slot px-2 select-none"
                     >
                       <PinterestFrameItem
                         id={frame.id}
                         label={frame.label}
-                        aspectClass="aspect-[3/4]"
+                        aspectClass="catalog-frame-ratio"
                         enableMobileReveal={false}
                         onSelect={setSelectedLookId}
                       />
@@ -256,37 +258,13 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-6 pt-1 md:px-12 lg:px-16 xl:px-24">
-            <div className="flex items-center gap-4">
-              <div className="tonal-well h-1.5 w-44 lg:w-56 shrink-0 rounded-full overflow-hidden">
-                <div
-                  ref={progressFillRef}
-                  className="accent-bg h-full w-full origin-left"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </div>
-              <span className="type-meta ink-muted whitespace-nowrap">
-                Scroll through all 80 looks / Click any frame for lightbox
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => stepPinnedScroll(-1)}
-                aria-label="Scroll looks backward"
-                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepPinnedScroll(1)}
-                aria-label="Scroll looks forward"
-                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
-              </button>
+          <div className="flex items-center justify-center pt-2 md:px-12 lg:px-16 xl:px-24">
+            <div className="progress-track-clear h-2.5 w-72 lg:w-96 rounded-full p-[1.5px] overflow-hidden">
+              <div
+                ref={progressFillRef}
+                className="progress-fill-depth h-full w-full origin-left rounded-full"
+                style={{ transform: "scaleX(0)" }}
+              />
             </div>
           </div>
         </div>
