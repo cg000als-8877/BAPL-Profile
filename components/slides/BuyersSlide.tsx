@@ -327,10 +327,15 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
                                 : "opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto"
                             }`}
                           >
+                            <div className="flex items-center justify-center gap-1.5 mb-2">
+                              {buyer.flags.map((flagCode) => (
+                                <FlagBadge key={flagCode} code={flagCode} />
+                              ))}
+                            </div>
                             <span className="ink-primary type-body font-medium leading-tight truncate max-w-full">
                               {buyer.name}
                             </span>
-                            <span className="accent-text type-meta mt-1 truncate max-w-full">
+                            <span className="accent-text type-meta mt-0.5 truncate max-w-full">
                               {buyer.country}
                             </span>
                           </div>

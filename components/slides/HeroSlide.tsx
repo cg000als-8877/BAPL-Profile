@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
-import { ArrowDownRight } from "lucide-react";
+import { ArrowDownRight, FileDown } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -176,6 +176,17 @@ export const HeroSlide: React.FC<SlideProps> = () => {
                   className="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white inline-flex items-center px-5 py-3 rounded-2xl type-body font-medium active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   Contact leadership
+                </a>
+
+                <a
+                  href="/Byzid%20Profile.pdf"
+                  download="Byzid Profile.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/12 hover:bg-white/22 backdrop-blur-md text-white inline-flex items-center gap-2 px-4 py-3 rounded-2xl type-body font-medium active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <FileDown className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Profile PDF</span>
                 </a>
               </div>
 

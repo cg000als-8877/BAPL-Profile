@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { Navigation, ExternalLink } from "lucide-react";
+import { FileDown } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -12,7 +12,6 @@ interface SlideProps {
 
 export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const googleMapsUrl = "https://maps.app.goo.gl/rmAxTS1NAkbz3sLC7";
 
   useMobileReveal(containerRef);
 
@@ -123,40 +122,63 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
             </div>
           </div>
 
-          {/* Desktop Factory Address & Map Card (Hidden on Mobile; merged into Contact) */}
+          {/* Desktop Export & Commercial Credentials Sheet (PC View Only — replaces duplicate address) */}
           <div className="hidden md:flex md:col-span-2 tonal-card p-8 xl:p-10 rounded-3xl items-center justify-between gap-8 select-text">
-            <div className="space-y-2.5 flex-1">
-              <div className="accent-text type-meta">
-                Factory address &amp; directions
+            <div className="space-y-4 flex-1">
+              <div>
+                <div className="accent-text type-meta">
+                  Commercial terms &amp; factory summary
+                </div>
+                <h3 className="ink-primary type-card-title mt-1">
+                  Export readiness &amp; compliance profile
+                </h3>
               </div>
 
-              <h3 className="ink-primary type-card-title">
-                Byzid Apparels (Pvt.) Ltd.
-              </h3>
-
-              <p className="ink-secondary type-body max-w-3xl">
-                ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1.5 type-meta ink-secondary tabular-nums">
-                <span className="tonal-well px-3.5 py-1.5 rounded-lg">
-                  Port: 12 km to Sea Port
-                </span>
-                <span className="tonal-well px-3.5 py-1.5 rounded-lg">
-                  Airport: 18 km to Shah Amanat Intl
-                </span>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
+                <div className="tonal-well p-4 rounded-2xl">
+                  <div className="ink-muted text-[11px] type-meta font-medium">
+                    Payment terms
+                  </div>
+                  <div className="ink-primary type-body font-semibold mt-1">
+                    Export LC / PI
+                  </div>
+                </div>
+                <div className="tonal-well p-4 rounded-2xl">
+                  <div className="ink-muted text-[11px] type-meta font-medium">
+                    Monthly capacity
+                  </div>
+                  <div className="ink-primary type-body font-semibold mt-1">
+                    300,000 pcs / mo
+                  </div>
+                </div>
+                <div className="tonal-well p-4 rounded-2xl">
+                  <div className="ink-muted text-[11px] type-meta font-medium">
+                    Machinery fleet
+                  </div>
+                  <div className="ink-primary type-body font-semibold mt-1">
+                    380 machine sets
+                  </div>
+                </div>
+                <div className="tonal-well p-4 rounded-2xl">
+                  <div className="ink-muted text-[11px] type-meta font-medium">
+                    Certifications
+                  </div>
+                  <div className="ink-primary type-body font-semibold mt-1">
+                    BSCI &amp; OEKO-TEX®
+                  </div>
+                </div>
               </div>
             </div>
 
             <a
-              href={googleMapsUrl}
+              href="/Byzid%20Profile.pdf"
+              download="Byzid Profile.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="accent-bg px-6 py-3.5 rounded-2xl font-medium type-body inline-flex items-center gap-2.5 shrink-0 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
-              <Navigation className="w-5 h-5" strokeWidth={1.5} />
-              <span>Google Maps</span>
-              <ExternalLink className="w-4 h-4 opacity-80" strokeWidth={1.5} />
+              <FileDown className="w-5 h-5" strokeWidth={1.5} />
+              <span>Save Profile PDF</span>
             </a>
           </div>
         </div>

@@ -3,9 +3,8 @@
 import { useEffect, RefObject } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 
-gsap.registerPlugin(SplitText, DrawSVGPlugin);
+gsap.registerPlugin(SplitText);
 
 function isHiddenInLayout(el: Element): boolean {
   let node: Element | null = el;
@@ -31,61 +30,7 @@ export function useDesktopAnimations(containerRef: RefObject<HTMLElement | null>
       const splitTargets = new Map<Element, Element[]>();
       const splitTweens = new Map<Element, gsap.core.Tween>();
 
-      const drawTargets = new Map<Element, SVGGeometryElement[]>();
-      const drawTweens = new Map<Element, gsap.core.Tween>();
-
       let textObserver: IntersectionObserver | null = null;
-      let drawObserver: IntersectionObserver | null = null;
-
-      // Setup DrawSVG vector path reveals immediately for visible SVGs
-      const drawSvgs = Array.from(
-        root.querySelectorAll<SVGSVGElement>("[data-desktop-draw]")
-      ).filter((svg) => !isHiddenInLayout(svg));
-
-      if (drawSvgs.length > 0) {
-        drawObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const shapes = drawTargets.get(entry.target);
-              if (!shapes || shapes.length === 0) return;
-
-              if (entry.intersectionRatio >= 0.1) {
-                drawTweens.get(entry.target)?.kill();
-                const tween = gsap.fromTo(
-                  shapes,
-                  { drawSVG: 0 },
-                  {
-                    drawSVG: "100%",
-                    duration: 1.0,
-                    stagger: (i) => 0.2 + i * 0.3 + Math.random() * 0.2,
-                    ease: "expo.out",
-                    overwrite: "auto",
-                  }
-                );
-                drawTweens.set(entry.target, tween);
-              } else if (entry.intersectionRatio === 0) {
-                drawTweens.get(entry.target)?.kill();
-                drawTweens.delete(entry.target);
-                gsap.set(shapes, { drawSVG: 0 });
-              }
-            });
-          },
-          { threshold: [0, 0.1] }
-        );
-
-        drawSvgs.forEach((svg) => {
-          const shapes = Array.from(
-            svg.querySelectorAll<SVGGeometryElement>(
-              "path, line, rect, circle, polyline, polygon"
-            )
-          );
-          if (shapes.length === 0) return;
-          gsap.set(shapes, { drawSVG: 0 });
-          svg.setAttribute("data-draw-ready", "true");
-          drawTargets.set(svg, shapes);
-          drawObserver?.observe(svg);
-        });
-      }
 
       // Setup SplitText once webfonts are ready so character/word boxes match metrics
       const initSplitText = async () => {
@@ -156,13 +101,9 @@ export function useDesktopAnimations(containerRef: RefObject<HTMLElement | null>
       return () => {
         isCancelled = true;
         textObserver?.disconnect();
-        drawObserver?.disconnect();
 
         splitTweens.forEach((tw) => tw.kill());
         splitTweens.clear();
-
-        drawTweens.forEach((tw) => tw.kill());
-        drawTweens.clear();
 
         splitTargets.forEach((tokens) => {
           gsap.set(tokens, { clearProps: "opacity,visibility" });
@@ -180,15 +121,6 @@ export function useDesktopAnimations(containerRef: RefObject<HTMLElement | null>
         root
           .querySelectorAll<HTMLElement>("[data-split-ready]")
           .forEach((el) => el.removeAttribute("data-split-ready"));
-
-        drawTargets.forEach((shapes) => {
-          gsap.set(shapes, { drawSVG: "100%", clearProps: "strokeDashoffset,strokeDasharray" });
-        });
-        drawTargets.clear();
-
-        root
-          .querySelectorAll<SVGSVGElement>("[data-draw-ready]")
-          .forEach((svg) => svg.removeAttribute("data-draw-ready"));
       };
     };
 

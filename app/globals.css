@@ -929,3 +929,26 @@ html.dark .hero-logo-night {
     transform: scale(0.92);
   }
 }
+
+/* Print-to-PDF Clean Corporate Sheet Styling */
+@media print {
+  .no-print,
+  .desktop-cursor-layer {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .snap-container {
+    background: #ffffff !important;
+    color: #121417 !important;
+  }
+
+  .tonal-card,
+  .tonal-well,
+  .accent-tint {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

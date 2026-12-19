@@ -341,33 +341,38 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-center gap-4 pt-1">
-                <button
-                  type="button"
-                  aria-label="Previous look"
-                  disabled={selectedLookId <= 1}
-                  onClick={() =>
-                    setSelectedLookId((prev) =>
-                      prev && prev > 1 ? prev - 1 : prev
-                    )
-                  }
-                  className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next look"
-                  disabled={selectedLookId >= lightboxTotalCount}
-                  onClick={() =>
-                    setSelectedLookId((prev) =>
-                      prev && prev < lightboxTotalCount ? prev + 1 : prev
-                    )
-                  }
-                  className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
-                </button>
+              <div className="flex flex-col items-center gap-2 pt-1">
+                <div className="flex items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    aria-label="Previous look"
+                    disabled={selectedLookId <= 1}
+                    onClick={() =>
+                      setSelectedLookId((prev) =>
+                        prev && prev > 1 ? prev - 1 : prev
+                      )
+                    }
+                    className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next look"
+                    disabled={selectedLookId >= lightboxTotalCount}
+                    onClick={() =>
+                      setSelectedLookId((prev) =>
+                        prev && prev < lightboxTotalCount ? prev + 1 : prev
+                      )
+                    }
+                    className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+                  </button>
+                </div>
+                <span className="hidden md:block text-[11px] type-meta ink-muted">
+                  Esc to close / Arrow keys to browse
+                </span>
               </div>
             </div>
           </div>,

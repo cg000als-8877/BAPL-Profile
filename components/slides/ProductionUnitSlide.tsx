@@ -131,15 +131,6 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
         <div className="hidden md:grid md:grid-cols-12 md:gap-7 xl:gap-8 md:items-stretch w-full">
           {/* Architectural Elevation Drafting Sheet */}
           <div className="md:col-span-7 xl:col-span-8 tonal-card rounded-3xl p-7 lg:p-9 xl:p-10 flex flex-col justify-between gap-6">
-            <div className="flex items-center justify-between gap-4">
-              <span className="type-meta ink-primary">
-                Facility Elevation / Multi-Story Garment Complex
-              </span>
-              <span className="type-meta ink-muted tabular-nums">
-                38,000 sq. ft. / Chattogram
-              </span>
-            </div>
-
             <div className="relative w-full aspect-[738/352] my-auto">
               <Image
                 src="/mobile-bp.png"
@@ -177,55 +168,43 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
 
           {/* Unified Facility Specifications */}
           <div className="md:col-span-5 xl:col-span-4 tonal-card p-6 lg:p-8 rounded-3xl grid grid-rows-4 gap-3 lg:gap-4">
-            <div className="accent-tint px-5 py-4 lg:px-6 lg:py-5 rounded-2xl flex flex-col justify-center">
-              <div className="accent-text type-meta">
-                Monthly output capacity
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
-                <span className="ink-primary type-kpi leading-none">
-                  <MobileCounter target={300000} />
-                </span>
-                <span className="ink-secondary type-body">
-                  pcs / mo
-                </span>
-              </div>
-            </div>
-
-            <div className="tonal-well px-5 py-4 lg:px-6 rounded-2xl flex items-center justify-between gap-4 tabular-nums">
-              <div>
-                <div className="ink-primary type-body font-medium">Floor space</div>
-                <div className="ink-muted type-meta mt-0.5">
-                  Production area
+            {[
+              {
+                label: "Monthly output capacity",
+                counter: <MobileCounter target={300000} />,
+                unit: "pcs / mo",
+              },
+              {
+                label: "Floor space",
+                counter: <MobileCounter target={38000} />,
+                unit: "sq. ft. production area",
+              },
+              {
+                label: "Annual turnover",
+                counter: (
+                  <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
+                ),
+                unit: "export volume USD",
+              },
+              {
+                label: "Manpower",
+                counter: <MobileCounter target={700} suffix="+" />,
+                unit: "workforce + 35 staff",
+              },
+            ].map((spec) => (
+              <div
+                key={spec.label}
+                className="accent-tint px-5 py-4 lg:px-6 lg:py-5 rounded-2xl flex flex-col justify-center"
+              >
+                <div className="accent-text type-meta">{spec.label}</div>
+                <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
+                  <span className="ink-primary type-kpi leading-none">
+                    {spec.counter}
+                  </span>
+                  <span className="ink-secondary type-body">{spec.unit}</span>
                 </div>
               </div>
-              <div className="ink-primary type-card-title text-right">
-                <MobileCounter target={38000} suffix=" sq. ft." />
-              </div>
-            </div>
-
-            <div className="tonal-well px-5 py-4 lg:px-6 rounded-2xl flex items-center justify-between gap-4 tabular-nums">
-              <div>
-                <div className="ink-primary type-body font-medium">Annual turnover</div>
-                <div className="ink-muted type-meta mt-0.5">
-                  Export volume USD
-                </div>
-              </div>
-              <div className="ink-primary type-card-title text-right">
-                <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
-              </div>
-            </div>
-
-            <div className="tonal-well px-5 py-4 lg:px-6 rounded-2xl flex items-center justify-between gap-4 tabular-nums">
-              <div>
-                <div className="ink-primary type-body font-medium">Manpower</div>
-                <div className="ink-muted type-meta mt-0.5">
-                  Workforce + 35 staff
-                </div>
-              </div>
-              <div className="ink-primary type-card-title text-right">
-                <MobileCounter target={700} suffix="+" />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

@@ -186,7 +186,7 @@ export const ThemeToggle: React.FC = () => {
         zIndex: 9999,
         touchAction: "none",
       }}
-      className="select-none cursor-grab active:cursor-grabbing"
+      className="no-print select-none cursor-grab active:cursor-grabbing"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

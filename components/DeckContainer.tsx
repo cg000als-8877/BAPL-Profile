@@ -15,17 +15,28 @@ import { ThemeToggle } from "./ThemeToggle";
 import { DesktopCursor } from "./DesktopCursor";
 import { useDesktopAnimations } from "@/hooks/useDesktopAnimations";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, FileDown } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TOTAL_SLIDES = 11;
+const TOTAL_SLIDES = 10;
+
+const DESKTOP_NAV_ITEMS = [
+  { label: "Top", slide: 0 },
+  { label: "Buyers", slide: 1 },
+  { label: "Products", slide: 2 },
+  { label: "Lookbook", slide: 3 },
+  { label: "Facility", slide: 4 },
+  { label: "Certifications", slide: 6 },
+  { label: "Contact", slide: 9 },
+];
 
 export const DeckContainer: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [showStickyNav, setShowStickyNav] = useState(false);
   const containerRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
@@ -123,8 +134,65 @@ export const DeckContainer: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  // Desktop-only sticky minimal header visibility once scrolled past Hero
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.innerWidth < 768) {
+        setShowStickyNav(false);
+        return;
+      }
+      setShowStickyNav(window.scrollY > window.innerHeight * 0.55);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
     <main ref={containerRef} className="snap-container relative overflow-x-hidden">
+      {/* Desktop-Only Floating Minimal Sticky Header on Scroll (Zero Borders, Zero Dots) */}
+      <nav
+        aria-label="Floating section navigation"
+        className={`no-print hidden md:flex fixed top-4 left-1/2 -translate-x-1/2 z-[9970] tonal-card rounded-full p-1.5 items-center gap-1 shadow-xl transition-all duration-300 ${
+          showStickyNav
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-4 pointer-events-none"
+        }`}
+      >
+        {DESKTOP_NAV_ITEMS.map((item) => {
+          const isActive =
+            currentSlide === item.slide ||
+            (item.slide === 4 && currentSlide === 5) ||
+            (item.slide === 6 && (currentSlide === 7 || currentSlide === 8));
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => scrollToSlide(item.slide)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                isActive ? "accent-bg" : "ink-secondary hover:opacity-80"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+
+        <a
+          href="/Byzid%20Profile.pdf"
+          download="Byzid Profile.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="tonal-well px-3 py-1.5 rounded-full text-xs font-medium ink-primary inline-flex items-center gap-1.5 ml-1 hover:opacity-85 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+        >
+          <FileDown className="w-3.5 h-3.5 accent-text shrink-0" strokeWidth={1.6} />
+          <span>PDF</span>
+        </a>
+      </nav>
       {/* Subtle Multi-Color Atmospheric Canvas (Shows gently through frosted cards) */}
       <div
         aria-hidden="true"
@@ -305,6 +373,16 @@ export const DeckContainer: React.FC = () => {
                 >
                   +880-02334451856
                 </a>
+                <a
+                  href="/Byzid%20Profile.pdf"
+                  download="Byzid Profile.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-top-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold mt-2.5 w-fit hover:opacity-85 active:scale-95 transition-all whitespace-nowrap"
+                >
+                  <FileDown className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+                  <span>Profile PDF</span>
+                </a>
               </div>
             </div>
           </div>
@@ -318,6 +396,136 @@ export const DeckContainer: React.FC = () => {
               © {new Date().getFullYear()} Byzid Apparels (Pvt.) Ltd. All rights reserved.
             </p>
           </div>
+        </div>
+      </footer>
+
+      {/* Desktop Editorial Accent Footer (PC View Only — Zero Card, Zero Borders, Zero Dots) */}
+      <footer className="mobile-accent-footer hidden md:block w-full px-12 lg:px-16 xl:px-24 pt-16 pb-10 relative z-10 select-none">
+        <div className="grid grid-cols-12 gap-10 xl:gap-12 items-start">
+          {/* Brand & Compliance Summary */}
+          <div className="col-span-4 flex flex-col items-start gap-4">
+            <div>
+              <div className="text-xl lg:text-2xl font-bold tracking-tight">
+                Byzid Apparels (Pvt.) Ltd.
+              </div>
+              <div className="footer-muted text-sm mt-1">
+                Export Apparel Manufacturer, Chattogram, Bangladesh
+              </div>
+            </div>
+
+            <div className="footer-muted text-xs tracking-wide tabular-nums">
+              Est. 1995 / BGMEA #2673 / amfori BSCI / OEKO-TEX® 100
+            </div>
+
+            <a
+              href="/Byzid%20Profile.pdf"
+              download="Byzid Profile.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-top-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
+            >
+              <FileDown className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+              <span>Save Profile PDF</span>
+            </a>
+          </div>
+
+          {/* Explore Links */}
+          <nav aria-label="Desktop footer explore" className="col-span-2 flex flex-col items-start">
+            <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
+              Explore
+            </div>
+            {[
+              { label: "Top overview", slide: 0 },
+              { label: "Buyers handled", slide: 1 },
+              { label: "Our products", slide: 2 },
+              { label: "Lookbook", slide: 3 },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => scrollToSlide(item.slide)}
+                className="py-1.5 text-sm font-medium text-left hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Manufacturing Links */}
+          <nav aria-label="Desktop footer manufacturing" className="col-span-2 flex flex-col items-start">
+            <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
+              Manufacturing
+            </div>
+            {[
+              { label: "Production unit", slide: 4 },
+              { label: "Machinery", slide: 5 },
+              { label: "Certifications", slide: 6 },
+              { label: "Strategy", slide: 7 },
+              { label: "Company details", slide: 8 },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => scrollToSlide(item.slide)}
+                className="py-1.5 text-sm font-medium text-left hover:opacity-80 transition-opacity cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Headquarters, Trade Desk & Back to Top */}
+          <div className="col-span-4 flex items-start justify-between gap-6">
+            <div className="flex flex-col gap-4">
+              <div>
+                <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-2">
+                  Headquarters &amp; plant
+                </div>
+                <p className="text-sm leading-relaxed opacity-90">
+                  ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh
+                </p>
+              </div>
+
+              <div>
+                <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-2">
+                  Trade desk
+                </div>
+                <a
+                  href="mailto:info@byzidapparels.com"
+                  className="block text-sm font-medium hover:opacity-80 transition-opacity"
+                >
+                  info@byzidapparels.com
+                </a>
+                <a
+                  href="mailto:susan@byzidapparels.com"
+                  className="block text-sm font-medium mt-0.5 hover:opacity-80 transition-opacity"
+                >
+                  susan@byzidapparels.com
+                </a>
+                <a
+                  href="tel:008802334451856"
+                  className="block text-sm opacity-90 tabular-nums mt-1 hover:opacity-80 transition-opacity"
+                >
+                  +880-02334451856
+                </a>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToSlide(0)}
+              aria-label="Back to Top"
+              className="footer-top-btn inline-flex items-center justify-center w-11 h-11 rounded-full active:scale-95 transition-transform cursor-pointer shrink-0"
+            >
+              <ArrowUp className="w-5 h-5" strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+
+        <div className="pt-10 text-center">
+          <p className="footer-muted text-xs mb-0 leading-tight font-normal">
+            © {new Date().getFullYear()} Byzid Apparels (Pvt.) Ltd. All rights reserved.
+          </p>
         </div>
       </footer>
 
