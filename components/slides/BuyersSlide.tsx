@@ -182,7 +182,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-0 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
+        className="relative w-full px-4 py-10 md:px-0 md:pt-14 md:pb-20 lg:pt-16 xl:pt-20 xl:pb-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
       >
         {/* Header */}
         <div
@@ -281,13 +281,13 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
                 ref={(el) => {
                   rowViewportRefs.current[rowIdx] = el;
                 }}
-                className="w-full overflow-hidden py-2"
+                className="w-full overflow-hidden py-2 [contain:layout_style]"
               >
                 <div
                   ref={(el) => {
                     rowTrackRefs.current[rowIdx] = el;
                   }}
-                  className="flex w-full will-change-transform"
+                  className="pinned-row-track flex w-full will-change-transform [backface-visibility:hidden]"
                 >
                   {rowItems.map((buyer) => {
                     const isSelected = activeBuyerId === buyer.id;
@@ -304,7 +304,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
                           className="group relative bg-white rounded-3xl p-5 lg:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.05)] flex items-center justify-center aspect-[2.2/1] w-full overflow-hidden cursor-pointer border-0 transition-transform duration-200 hover:-translate-y-0.5"
                         >
                           <div
-                            className={`relative w-full h-full flex items-center justify-center transition-all duration-200 ${
+                            className={`relative w-full h-full flex items-center justify-center transition-[opacity,transform] duration-200 ${
                               isSelected
                                 ? "opacity-10 scale-95"
                                 : "opacity-100 group-hover:opacity-10 group-hover:scale-95"
@@ -315,13 +315,15 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
                               alt={buyer.name}
                               fill
                               unoptimized
+                              loading="eager"
+                              decoding="async"
                               sizes="22vw"
                               className="object-contain object-center p-1 pointer-events-none select-none"
                             />
                           </div>
 
                           <div
-                            className={`buyer-tap-overlay absolute inset-0 backdrop-blur-sm transition-all duration-200 flex flex-col items-center justify-center p-4 text-center rounded-3xl ${
+                            className={`buyer-tap-overlay absolute inset-0 transition-[opacity,transform] duration-200 flex flex-col items-center justify-center p-4 text-center rounded-3xl ${
                               isSelected
                                 ? "opacity-100 scale-100 pointer-events-auto"
                                 : "opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto"

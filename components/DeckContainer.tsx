@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { HeroSlide } from "./slides/HeroSlide";
+import { HeroSeamPlaque } from "./HeroSeamPlaque";
 import { CertificationsSlide } from "./slides/CertificationsSlide";
 import { BuyersSlide } from "./slides/BuyersSlide";
 import { ProductsSlide } from "./slides/ProductsSlide";
@@ -196,7 +197,7 @@ export const DeckContainer: React.FC = () => {
       {/* Subtle Multi-Color Atmospheric & Craft Canvas (Shows through frosted cards) */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none transform-gpu"
       >
         <div className="ambient-orb-1 top-[20%] -left-24 w-[360px] h-[360px] md:w-[680px] md:h-[680px]" />
         <div className="ambient-orb-2 top-[28%] -right-24 w-[360px] h-[360px] md:w-[640px] md:h-[640px]" />
@@ -216,6 +217,9 @@ export const DeckContainer: React.FC = () => {
       >
         <HeroSlide isActive={currentSlide === 0} onNext={handleNext} />
       </section>
+
+      {/* Desktop-Only Floating Nameplate Straddling Hero & Under-Hero Seam (50/50) */}
+      <HeroSeamPlaque />
 
       {/* 2. Social Proof: Buyers We Handled (16 Global Brands) */}
       <section

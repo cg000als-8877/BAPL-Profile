@@ -33,29 +33,30 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         <div className="absolute bottom-0 left-0 right-0 h-[28%] hero-mobile-gradient pointer-events-none" />
       </div>
 
-      {/* Desktop Full-Bleed Architectural Photograph with Overlaid Editorial Typography */}
+      {/* Desktop Full-Bleed Architectural Photograph with Seamless Bottom Dissolve */}
       <div className="hidden md:block relative z-10 w-full aspect-[1915/821]">
-        <Image
-          src="/baplprofile.webp"
-          alt="Byzid Apparels factory building and export container logistics"
-          width={1915}
-          height={821}
-          priority
-          unoptimized
-          sizes="100vw"
-          className="w-full h-full object-cover object-center select-none pointer-events-none block"
-        />
+        <div className="hero-desktop-media-dissolve absolute inset-0 pointer-events-none">
+          <Image
+            src="/baplprofile.webp"
+            alt="Byzid Apparels factory building and export container logistics"
+            width={1915}
+            height={821}
+            priority
+            unoptimized
+            sizes="100vw"
+            className="w-full h-full object-cover object-center select-none pointer-events-none block"
+          />
 
-        {/* Localized Right Atmospheric Cinema Vignette (Preserves Clean Sky, Building & Truck Clarity) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
-          }}
-        />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b1120]/45 to-transparent pointer-events-none" />
+          {/* Localized Right Atmospheric Cinema Vignette (Preserves Clean Sky, Building & Truck Clarity) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
+            }}
+          />
+        </div>
 
         {/* Overlay Foreground Layer (Vertically Centered Over Open Horizon) */}
         <div className="absolute inset-0 z-10 flex flex-col justify-center px-[3.2vw] py-[2vw]">

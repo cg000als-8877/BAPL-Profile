@@ -91,13 +91,14 @@ export const ContactSlide: React.FC<SlideProps> = () => {
         </div>
 
         {/* Executive Leadership */}
-        <div className="flex flex-col gap-4 md:gap-6 w-full">
-          <div
+        <div className="flex flex-col gap-5 md:gap-7 w-full">
+          <h3
             data-reveal
-            className="text-xs type-meta font-semibold ink-muted text-center"
+            data-desktop-split="words"
+            className="title-text text-sm sm:text-base type-h3 font-semibold tracking-tight text-center"
           >
             Executive contacts
-          </div>
+          </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-7 xl:gap-8 w-full">
             {EXECUTIVE_CONTACTS.map((exec) => (
@@ -190,13 +191,14 @@ export const ContactSlide: React.FC<SlideProps> = () => {
         </div>
 
         {/* Commercial Banking */}
-        <div className="flex flex-col gap-4 md:gap-6 w-full">
-          <div
+        <div className="flex flex-col gap-5 md:gap-7 w-full">
+          <h3
             data-reveal
-            className="text-xs type-meta font-semibold ink-muted text-center"
+            data-desktop-split="words"
+            className="title-text text-sm sm:text-base type-h3 font-semibold tracking-tight text-center"
           >
             Commercial banking
-          </div>
+          </h3>
 
           <div
             data-reveal
@@ -258,13 +260,14 @@ export const ContactSlide: React.FC<SlideProps> = () => {
         </div>
 
         {/* Unified Registered Office, Factory & Google Map Card (Mobile & PC View) */}
-        <div className="flex flex-col gap-4 md:gap-6 w-full">
-          <div
+        <div className="flex flex-col gap-5 md:gap-7 w-full">
+          <h3
             data-reveal
-            className="text-xs type-meta font-semibold ink-muted text-center"
+            data-desktop-split="words"
+            className="title-text text-sm sm:text-base type-h3 font-semibold tracking-tight text-center"
           >
             Office, factory &amp; map
-          </div>
+          </h3>
 
           <div
             data-reveal

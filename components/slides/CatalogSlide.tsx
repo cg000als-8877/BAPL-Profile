@@ -19,6 +19,7 @@ interface FrameProps {
   aspectClass: string;
   onSelect: (id: number) => void;
   enableMobileReveal?: boolean;
+  eager?: boolean;
 }
 
 const PinterestFrameItem: React.FC<FrameProps> = ({
@@ -27,6 +28,7 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
   aspectClass,
   onSelect,
   enableMobileReveal = true,
+  eager = false,
 }) => {
   const [imgSrc, setImgSrc] = useState<string>(`/Product Images/${id}.webp`);
   const [hasError, setHasError] = useState(false);
@@ -44,7 +46,7 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
       type="button"
       {...(enableMobileReveal ? { "data-reveal": true } : {})}
       onClick={() => onSelect(id)}
-      className={`tonal-card group relative block w-full ${aspectClass} rounded-xl md:rounded-2xl overflow-hidden select-none border-0 transition-transform duration-200 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
+      className={`catalog-frame-card group relative block w-full ${aspectClass} rounded-xl md:rounded-2xl overflow-hidden select-none border-0 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
     >
       {!hasError ? (
         <div className="absolute inset-1.5 md:inset-2.5 rounded-lg overflow-hidden">
@@ -53,6 +55,8 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
             alt={label}
             fill
             unoptimized
+            loading={eager ? "eager" : undefined}
+            decoding="async"
             onError={handleError}
             sizes="(max-width: 768px) 33vw, 15vw"
             className="object-contain object-center"
@@ -231,13 +235,13 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                 ref={(el) => {
                   rowViewportRefs.current[rowIdx] = el;
                 }}
-                className="w-full overflow-hidden py-0.5"
+                className="w-full overflow-hidden py-0.5 [contain:layout_style]"
               >
                 <div
                   ref={(el) => {
                     rowTrackRefs.current[rowIdx] = el;
                   }}
-                  className="flex w-full will-change-transform"
+                  className="pinned-row-track flex w-full will-change-transform [backface-visibility:hidden]"
                 >
                   {rowFrames.map((frame) => (
                     <div
@@ -249,6 +253,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                         label={frame.label}
                         aspectClass="catalog-frame-ratio"
                         enableMobileReveal={false}
+                        eager
                         onSelect={setSelectedLookId}
                       />
                     </div>

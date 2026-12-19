@@ -3,6 +3,7 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-calligraphy: var(--font-great-vibes), cursive;
 }
 
 @layer base {
@@ -313,6 +314,7 @@ html.dark .ambient-orb-2 {
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 42%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 42%, transparent 100%);
+  transform: translateZ(0);
 }
 
 html:not([data-theme="day"]) .bg-layer-grid,
@@ -366,6 +368,18 @@ html[data-theme="day"] .tonal-card,
 html.day-mode .tonal-card {
   background-color: var(--surface-day-card-glass) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Lightweight zero-blur studio card for high-density moving lookbook tracks */
+.catalog-frame-card {
+  border: 0 !important;
+  transition: transform 180ms var(--ease-standard);
+}
+
+html[data-theme="day"] .catalog-frame-card,
+html.day-mode .catalog-frame-card {
+  background-color: var(--surface-day-card) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -8px rgba(15, 23, 42, 0.08) !important;
 }
 
 html[data-theme="day"] .tonal-well,
@@ -447,6 +461,13 @@ html.night-mode .tonal-card,
 html.dark .tonal-card {
   background-color: var(--surface-night-card-glass) !important;
   box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.5) !important;
+}
+
+html:not([data-theme="day"]) .catalog-frame-card,
+html.night-mode .catalog-frame-card,
+html.dark .catalog-frame-card {
+  background-color: var(--surface-night-card) !important;
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.52) !important;
 }
 
 html:not([data-theme="day"]) .tonal-well,
@@ -754,6 +775,13 @@ html.dark .hero-logo-night {
     letter-spacing: -0.025em;
   }
 
+  .type-h3 {
+    font-size: clamp(1.25rem, 1.85vw, 2.15rem);
+    line-height: 1.14;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
   .type-kpi {
     font-size: clamp(1.45rem, 2.25vw, 2.85rem);
     line-height: 1.05;
@@ -863,6 +891,124 @@ html.dark .hero-logo-night {
 
   .catalog-frame-ratio {
     aspect-ratio: 5 / 6;
+  }
+
+  /* Avoid repeated hover hit-tests & CSS transitions on passing cards while pinned rows glide */
+  [data-pinned-scrolling="true"] .pinned-row-track button {
+    pointer-events: none !important;
+  }
+
+  /* Desktop Hero Media Seamless Bottom Dissolve (Preserves Truck/Stats, Zero Bottom Edge) */
+  .hero-desktop-media-dissolve {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 80%,
+      rgba(0, 0, 0, 0.62) 88%,
+      rgba(0, 0, 0, 0.16) 94.5%,
+      transparent 99%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 80%,
+      rgba(0, 0, 0, 0.62) 88%,
+      rgba(0, 0, 0, 0.16) 94.5%,
+      transparent 99%
+    );
+  }
+
+  /* Finalized Desktop Hero-Seam Editorial Lockup (Eyebrow + Block Title + Overlapping Calligraphy + Note) */
+  .hero-seam-eyebrow {
+    font-size: clamp(0.625rem, 0.78vw, 0.875rem);
+    will-change: transform, opacity;
+  }
+
+  .hero-seam-title {
+    font-size: clamp(1.65rem, 4.9vw, 5.15rem);
+    letter-spacing: -0.035em;
+    will-change: transform, opacity;
+  }
+
+  .hero-seam-since {
+    font-family: var(--font-calligraphy), cursive;
+    font-size: clamp(2.15rem, 4.75vw, 5.1rem);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    will-change: transform, opacity, clip-path;
+  }
+
+  .hero-seam-note {
+    font-size: clamp(0.72rem, 0.88vw, 0.95rem);
+    will-change: transform, opacity;
+  }
+
+  html[data-theme="day"] .hero-seam-eyebrow,
+  html.day-mode .hero-seam-eyebrow {
+    color: color-mix(in srgb, var(--accent-day) 78%, var(--ink-day-primary));
+  }
+
+  html:not([data-theme="day"]) .hero-seam-eyebrow,
+  html.night-mode .hero-seam-eyebrow,
+  html.dark .hero-seam-eyebrow {
+    color: var(--accent-night-soft);
+  }
+
+  html[data-theme="day"] .hero-seam-title,
+  html.day-mode .hero-seam-title {
+    background: linear-gradient(180deg, #4b70a3 0%, #1b365d 44%, #0f213b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+      drop-shadow(0 10px 18px rgba(27, 54, 93, 0.14))
+      drop-shadow(0 3px 6px rgba(18, 20, 23, 0.08));
+  }
+
+  html:not([data-theme="day"]) .hero-seam-title,
+  html.night-mode .hero-seam-title,
+  html.dark .hero-seam-title {
+    background: linear-gradient(180deg, #ffffff 0%, #d9e4f0 55%, #8da9c4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+      drop-shadow(0 12px 22px rgba(0, 0, 0, 0.52))
+      drop-shadow(0 3px 8px rgba(0, 0, 0, 0.34));
+  }
+
+  html[data-theme="day"] .hero-seam-since,
+  html.day-mode .hero-seam-since {
+    background: linear-gradient(135deg, #e8b85c 0%, #cc8426 52%, #9b5b12 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+      drop-shadow(0 4px 10px rgba(18, 20, 23, 0.18))
+      drop-shadow(0 1px 3px rgba(18, 20, 23, 0.12));
+  }
+
+  html:not([data-theme="day"]) .hero-seam-since,
+  html.night-mode .hero-seam-since,
+  html.dark .hero-seam-since {
+    background: linear-gradient(135deg, #f4cf7a 0%, #d89636 56%, #b36f1c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+      drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55))
+      drop-shadow(0 2px 4px rgba(0, 0, 0, 0.38));
+  }
+
+  html[data-theme="day"] .hero-seam-note,
+  html.day-mode .hero-seam-note {
+    color: var(--ink-day-secondary);
+  }
+
+  html:not([data-theme="day"]) .hero-seam-note,
+  html.night-mode .hero-seam-note,
+  html.dark .hero-seam-note {
+    color: var(--ink-night-secondary);
   }
 }
 

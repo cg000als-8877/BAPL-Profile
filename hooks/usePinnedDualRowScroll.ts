@@ -81,6 +81,20 @@ export function usePinnedDualRowScroll(
           return Math.min(maxDistance, Math.max(minDistance, raw));
         };
 
+        let scrollIdleTimer: number | null = null;
+        let lastProgress = -1;
+
+        const markScrolling = () => {
+          container.setAttribute("data-pinned-scrolling", "true");
+          if (scrollIdleTimer !== null) {
+            window.clearTimeout(scrollIdleTimer);
+          }
+          scrollIdleTimer = window.setTimeout(() => {
+            container.removeAttribute("data-pinned-scrolling");
+            scrollIdleTimer = null;
+          }, 140);
+        };
+
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: container,
@@ -88,14 +102,16 @@ export function usePinnedDualRowScroll(
             end: () => `+=${getPinDistance()}`,
             pin: true,
             pinSpacing: true,
-            scrub: 0.65,
+            scrub: 0.08,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              if (progressFillRef.current) {
+              markScrolling();
+              if (progressFillRef.current && self.progress !== lastProgress) {
+                lastProgress = self.progress;
                 progressFillRef.current.style.transform = `scaleX(${self.progress.toFixed(
                   4
-                )})`;
+                )}) translateZ(0)`;
               }
             },
           },
@@ -105,15 +121,15 @@ export function usePinnedDualRowScroll(
           if (row.direction === "right") {
             tl.fromTo(
               row.track,
-              { x: () => -getOverflow(row) },
-              { x: 0, ease: "none", duration: 1 },
+              { x: () => -getOverflow(row), force3D: true },
+              { x: 0, ease: "none", duration: 1, force3D: true },
               0
             );
           } else {
             tl.fromTo(
               row.track,
-              { x: 0 },
-              { x: () => -getOverflow(row), ease: "none", duration: 1 },
+              { x: 0, force3D: true },
+              { x: () => -getOverflow(row), ease: "none", duration: 1, force3D: true },
               0
             );
           }
@@ -127,6 +143,10 @@ export function usePinnedDualRowScroll(
 
         return () => {
           cancelAnimationFrame(rafId);
+          if (scrollIdleTimer !== null) {
+            window.clearTimeout(scrollIdleTimer);
+          }
+          container.removeAttribute("data-pinned-scrolling");
           scrollTriggerRef.current = null;
           tl.scrollTrigger?.kill();
           tl.kill();
