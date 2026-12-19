@@ -42,17 +42,17 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
           </span>
         </div>
 
-        {/* Mobile Building Elevation (100% Untouched) */}
+        {/* Mobile Building Elevation (Transparent WebP, Mobile View Only) */}
         <div data-reveal className="block md:hidden w-full flex items-center justify-center">
-          <div className="relative w-full aspect-[738/352] max-h-[220px]">
+          <div className="relative w-full aspect-[1080/757] max-h-[300px]">
             <Image
-              src="/mobile-bp.png"
-              alt="Byzid Apparels multi-story manufacturing facility elevation"
+              src="/018877.webp"
+              alt="Byzid Apparels multi-story manufacturing facility"
               fill
               priority
               unoptimized
               sizes="100vw"
-              className="object-contain object-center"
+              className="object-contain object-center drop-shadow-[0_12px_20px_rgba(15,23,42,0.12)]"
             />
           </div>
         </div>
