@@ -44,11 +44,7 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
       type="button"
       {...(enableMobileReveal ? { "data-reveal": true } : {})}
       onClick={() => onSelect(id)}
-      style={{
-        background:
-          "radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f4f6 45%, #e6e8ee 100%)",
-      }}
-      className={`group relative w-full ${aspectClass} rounded-xl md:rounded-2xl p-1 md:p-2 flex flex-col items-center justify-center overflow-hidden select-none border-0 transition-transform duration-200 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
+      className={`tonal-card group relative w-full ${aspectClass} rounded-xl md:rounded-2xl p-1 md:p-2 flex flex-col items-center justify-center overflow-hidden select-none border-0 transition-transform duration-200 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
     >
       {!hasError ? (
         <div className="relative w-full h-full rounded-lg overflow-hidden flex items-center justify-center">
@@ -347,7 +343,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
             >
               <div className="w-full flex items-center justify-between px-1">
                 <span className="ink-primary text-xs md:text-sm font-semibold tabular-nums">
-                  Look {String(selectedLookId).padStart(2, "0")} · {selectedLookId} /{" "}
+                  Look {String(selectedLookId).padStart(2, "0")} / {selectedLookId} of{" "}
                   {lightboxTotalCount}
                 </span>
                 <button
@@ -360,13 +356,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                 </button>
               </div>
 
-              <div
-                className="relative w-full aspect-[3/4] max-h-[68dvh] rounded-2xl overflow-hidden shadow-xl"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f4f6 45%, #e6e8ee 100%)",
-                }}
-              >
+              <div className="tonal-card relative w-full aspect-[3/4] max-h-[68dvh] rounded-2xl overflow-hidden shadow-xl">
                 <LightboxImage
                   id={selectedLookId}
                   label={`Look ${String(selectedLookId).padStart(2, "0")}`}

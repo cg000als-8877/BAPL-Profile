@@ -795,54 +795,15 @@ html.dark .hero-logo-night {
     transition: opacity 0.2s ease;
   }
 
-  .desktop-cursor-trail-svg {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .desktop-cursor-thread-trail {
-    stroke: color-mix(in srgb, var(--accent-day) 55%, transparent);
-    transition: opacity 0.25s ease, stroke 0.25s ease;
-  }
-
-  html:not([data-theme="day"]) .desktop-cursor-thread-trail,
-  html.night-mode .desktop-cursor-thread-trail,
-  html.dark .desktop-cursor-thread-trail {
-    stroke: color-mix(in srgb, var(--accent-night) 65%, transparent);
-  }
-
-  .desktop-cursor-follower-shape {
-    width: 34px;
-    height: 34px;
-    margin-left: -17px;
-    margin-top: -17px;
-    border-radius: 9999px;
-    background-color: color-mix(in srgb, var(--accent-day) 8%, transparent);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.25s ease,
-      border-radius 0.3s ease,
-      width 0.3s ease,
-      margin-left 0.3s ease;
-  }
-
-  html:not([data-theme="day"]) .desktop-cursor-follower-shape,
-  html.night-mode .desktop-cursor-follower-shape,
-  html.dark .desktop-cursor-follower-shape {
-    background-color: color-mix(in srgb, var(--accent-night) 12%, transparent);
-  }
-
   .desktop-cursor-primary-shape {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     margin-left: 10px;
     margin-top: 8px;
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
-    filter: drop-shadow(0 4px 10px rgba(16, 18, 22, 0.16));
+    filter: drop-shadow(0 4px 10px rgba(16, 18, 22, 0.14));
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -893,38 +854,9 @@ html.dark .hero-logo-night {
     stroke: var(--accent-night);
   }
 
-  .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-follower-shape,
-  .desktop-cursor-node[data-hover="image"] .desktop-cursor-follower-shape {
-    transform: scale(1.35);
-    background-color: color-mix(in srgb, var(--accent-day) 15%, transparent);
-  }
-
-  html:not([data-theme="day"]) .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-follower-shape,
-  html:not([data-theme="day"]) .desktop-cursor-node[data-hover="image"] .desktop-cursor-follower-shape {
-    background-color: color-mix(in srgb, var(--accent-night) 20%, transparent);
-  }
-
-  .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-primary-shape {
-    transform: scale(1.08);
-  }
-
-  .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape {
-    width: 60px;
-    margin-left: -30px;
-    border-radius: 9999px;
-    transform: scale(1.06);
-    background-color: color-mix(in srgb, var(--accent-day) 16%, transparent);
-  }
-
-  html:not([data-theme="day"]) .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape,
-  html.night-mode .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape,
-  html.dark .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape {
-    background-color: color-mix(in srgb, var(--accent-night) 20%, transparent);
-  }
-
-  .desktop-cursor-node[data-dragging="true"] .desktop-cursor-follower-shape,
-  .desktop-cursor-node[data-pressed="true"] .desktop-cursor-follower-shape {
-    transform: scale(0.92);
+  .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-primary-shape,
+  .desktop-cursor-node[data-hover="image"] .desktop-cursor-primary-shape {
+    transform: scale(1.1);
   }
 
   .desktop-cursor-node[data-dragging="true"] .desktop-cursor-primary-shape,
