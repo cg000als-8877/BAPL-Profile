@@ -80,7 +80,12 @@ export const ThemeToggle: React.FC = () => {
 
     const handleResize = () => {
       setPosition((prev) => {
-        if (!prev) return { x: window.innerWidth - 64, y: window.innerHeight - 76 };
+        if (!hasDraggedRef.current || !prev) {
+          return {
+            x: Math.max(16, window.innerWidth - 64),
+            y: Math.max(16, window.innerHeight - 76),
+          };
+        }
         return {
           x: Math.min(Math.max(12, prev.x), window.innerWidth - 60),
           y: Math.min(Math.max(12, prev.y), window.innerHeight - 72),
@@ -198,16 +203,16 @@ export const ThemeToggle: React.FC = () => {
             toggleTheme();
           }
         }}
-        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border transition-transform active:scale-95 pointer-events-auto shadow-2xl ${
+        className={`w-11 h-11 rounded-full flex items-center justify-center border-0 backdrop-blur-md transition-transform duration-150 active:scale-95 pointer-events-auto ${
           theme === "day"
-            ? "bg-gradient-to-b from-white via-slate-100 to-slate-200 border-slate-300 shadow-[inset_0_1.5px_1px_rgba(255,255,255,1),_0_8px_18px_-2px_rgba(15,23,42,0.3)] hover:shadow-amber-500/25"
-            : "bg-gradient-to-b from-[#202631] via-[#181c23] to-[#111419] border-slate-600/80 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.15),_0_8px_20px_-2px_rgba(0,0,0,0.8)] hover:shadow-slate-500/20"
+            ? "bg-white/80 text-[#0f172a] shadow-[0_2px_8px_rgba(15,23,42,0.08),_0_8px_20px_-4px_rgba(15,23,42,0.14)]"
+            : "bg-[#202631]/80 text-[#eef1f6] shadow-[0_8px_20px_-4px_rgba(0,0,0,0.6)]"
         }`}
       >
         {theme === "day" ? (
-          <Sun className="w-5 h-5 text-amber-500 drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)] pointer-events-none" />
+          <Sun className="w-5 h-5 pointer-events-none" strokeWidth={1.5} />
         ) : (
-          <Moon className="w-5 h-5 text-[#dbe2ea] drop-shadow-[0_0_6px_rgba(219,226,234,0.4)] pointer-events-none" />
+          <Moon className="w-5 h-5 pointer-events-none" strokeWidth={1.5} />
         )}
       </button>
     </div>

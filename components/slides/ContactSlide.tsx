@@ -1,347 +1,352 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef, useState } from "react";
 import { AspectWrapper } from "../AspectWrapper";
-import gsap from "gsap";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
 import {
   Phone,
-  UserCheck,
-  MapPin,
   Mail,
   Send,
-  CreditCard,
-  Building2,
   Navigation,
   ExternalLink,
-  ArrowUp,
+  Copy,
+  Check,
+  ArrowUpRight,
 } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
 }
 
+interface ExecutiveContact {
+  key: string;
+  initials: string;
+  name: string;
+  role: string;
+  company: string;
+  email: string;
+  subject: string;
+}
+
+const EXECUTIVE_CONTACTS: ExecutiveContact[] = [
+  {
+    key: "ar-email",
+    initials: "AR",
+    name: "Mr. Abdur Rahaman",
+    role: "Managing Director",
+    company: "Byzid Apparels (Pvt.) Ltd.",
+    email: "info@byzidapparels.com",
+    subject: "Business%20Inquiry%20-%20Byzid%20Apparels",
+  },
+  {
+    key: "sr-email",
+    initials: "SR",
+    name: "Mrs. Susan Rebeiro",
+    role: "Director of Operations",
+    company: "Byzid Apparels (Pvt.) Ltd.",
+    email: "susan@byzidapparels.com",
+    subject: "Operational%20Inquiry%20-%20Byzid%20Apparels",
+  },
+];
+
 export const ContactSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const profilesRef = useRef<HTMLDivElement>(null);
-  const bottomGridRef = useRef<HTMLDivElement>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useMobileReveal(containerRef);
+
+  const handleCopy = (key: string, value: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    setCopiedKey(key);
+    window.setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 1800);
+  };
 
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full h-auto min-h-0 md:min-h-full p-4 sm:p-6 md:p-8 lg:p-10 xl:p-12 flex flex-col justify-start md:justify-between gap-4 sm:gap-5 md:gap-6 overflow-visible pb-0 md:pb-6"
+        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-8 md:gap-12 xl:gap-14 overflow-visible"
       >
+        {/* Header */}
+        <div
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5"
+        >
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            Contact us
+          </h2>
+          <span
+            data-desktop-split="words"
+            className="text-xs md:text-base type-meta ink-muted"
+          >
+            Executive &amp; banking directory
+          </span>
+        </div>
 
-        {/* 1. Header */}
-        <div ref={headerRef} className="shrink-0 flex items-center justify-center md:justify-between w-full">
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-1.5 sm:w-2.5 h-6 sm:h-10 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-[11px] sm:text-xs md:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                Direct Communication & Commercials
+        {/* Executive Leadership */}
+        <div className="flex flex-col gap-4 md:gap-6 w-full">
+          <div
+            data-reveal
+            className="text-xs type-meta font-semibold ink-muted text-center"
+          >
+            Executive contacts
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-7 xl:gap-8 w-full">
+            {EXECUTIVE_CONTACTS.map((exec) => (
+              <div
+                key={exec.key}
+                data-reveal
+                className="contact-spotlight-card tonal-card relative overflow-hidden p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col justify-between gap-5 md:gap-7 hover:-translate-y-0.5 transition-transform duration-300"
+              >
+                {/* Soft Top-Right Palette Wash */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full opacity-20 blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, var(--accent-night-soft) 0%, transparent 72%)",
+                  }}
+                />
+
+                {/* Identity Row: Monogram Crest Beside Name & Designation */}
+                <div className="relative flex items-center gap-4 md:gap-5">
+                  <div className="accent-bg w-13 h-13 md:w-16 md:h-16 rounded-2xl flex items-center justify-center text-sm md:text-base font-bold tracking-wider shrink-0 shadow-sm">
+                    {exec.initials}
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="ink-primary text-lg md:text-2xl type-card-title font-bold tracking-tight leading-snug">
+                      {exec.name}
+                    </h3>
+                    <div className="accent-text text-xs md:text-sm type-body font-semibold mt-0.5">
+                      {exec.role}
+                    </div>
+                    <div className="ink-muted text-xs type-meta mt-0.5">
+                      {exec.company}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Email Pill Capsule + Primary Send CTA */}
+                <div className="relative flex flex-col gap-3 md:gap-3.5">
+                  <div className="tonal-well p-2.5 pl-3 md:p-3 md:pl-4 rounded-xl md:rounded-2xl flex items-center justify-between gap-2 min-w-0">
+                    <a
+                      href={`mailto:${exec.email}?subject=${exec.subject}`}
+                      className="flex items-center gap-2.5 text-xs md:text-sm type-body font-medium ink-primary hover:opacity-80 transition-opacity truncate select-text"
+                    >
+                      <Mail className="w-4 h-4 accent-text shrink-0" strokeWidth={1.6} />
+                      <span className="truncate">{exec.email}</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(exec.key, exec.email)}
+                      aria-label={`Copy ${exec.role} email`}
+                      className={`px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-lg md:rounded-xl text-[11px] type-meta font-semibold inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition-all cursor-pointer ${
+                        copiedKey === exec.key
+                          ? "accent-tint"
+                          : "tonal-card ink-secondary hover:opacity-80"
+                      }`}
+                    >
+                      {copiedKey === exec.key ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <a
+                    href={`mailto:${exec.email}?subject=${exec.subject}`}
+                    className="group contact-cta-btn accent-bg w-full px-5 py-3 md:px-6 md:py-3.5 rounded-xl md:rounded-2xl text-xs md:text-sm font-semibold inline-flex items-center justify-between active:scale-[0.985] transition-all whitespace-nowrap"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Send className="w-3.5 h-3.5 md:w-4 md:h-4" strokeWidth={1.6} />
+                      <span>Send email</span>
+                    </span>
+                    <ArrowUpRight
+                      className="w-4 h-4 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                      strokeWidth={1.75}
+                    />
+                  </a>
+                </div>
               </div>
-              <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-normal">
-                CONTACT US
-              </h2>
-              {/* Thin line under title and subtitle on mobile */}
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
+            ))}
+          </div>
+        </div>
+
+        {/* Commercial Banking */}
+        <div className="flex flex-col gap-4 md:gap-6 w-full">
+          <div
+            data-reveal
+            className="text-xs type-meta font-semibold ink-muted text-center"
+          >
+            Commercial banking
+          </div>
+
+          <div
+            data-reveal
+            className="tonal-card p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col gap-4 md:gap-6 w-full"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 className="ink-primary text-sm type-card-title font-semibold">
+                  Commercial banking details
+                </h4>
+                <span className="ink-muted text-xs type-meta">Rupali Bank Ltd.</span>
+              </div>
+
+              <div className="flex items-center gap-3 text-xs type-meta ink-muted tabular-nums">
+                <span className="select-text">+880-02333356130</span>
+                <span className="accent-text font-medium">Export LC compliant</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4 select-text">
+              <div className="tonal-well p-3 md:p-4 rounded-xl md:rounded-2xl">
+                <div className="ink-muted text-[11px] type-meta font-medium">
+                  Account number
+                </div>
+                <div className="accent-text text-xs type-body font-semibold md:font-medium mt-1">
+                  Available on LC / PI
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleCopy("swift", "RUPBBDDHRSC")}
+                className="tonal-well p-3 md:p-4 rounded-xl md:rounded-2xl text-left active:scale-[0.98] transition-transform cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-1 text-[11px] type-meta font-medium ink-muted">
+                  <span>SWIFT code</span>
+                  <span className="accent-text text-[10px] type-meta font-semibold">
+                    {copiedKey === "swift" ? "Copied" : "Copy"}
+                  </span>
+                </div>
+                <div className="ink-primary text-xs type-body font-semibold md:font-medium mt-1 tabular-nums">
+                  RUPBBDDHRSC
+                </div>
+              </button>
+
+              <div className="tonal-well col-span-2 md:col-span-1 p-3 md:p-4 rounded-xl md:rounded-2xl">
+                <div className="ink-muted text-[11px] type-meta font-medium">
+                  Corporate branch &amp; location
+                </div>
+                <div className="ink-primary text-xs type-body font-semibold md:font-medium mt-1">
+                  Rupali Sadan Corporate Branch
+                </div>
+                <div className="ink-secondary text-xs type-meta mt-0.5">
+                  320, Laldighi East, Chattogram, Bangladesh
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* 2. UPPER ROW: EXECUTIVE LEADERSHIP CARDS */}
-        <div className="flex flex-col gap-2.5 w-full">
-          <div className="text-[11px] sm:text-xs font-extrabold text-slate-300 uppercase tracking-widest flex items-center gap-1.5 shrink-0">
-            <UserCheck className="w-3.5 h-3.5 text-[#55c538]" />
-            <span>EXECUTIVE CONTACTS</span>
+        {/* Unified Registered Office, Factory & Google Map Card (Mobile & PC View) */}
+        <div className="flex flex-col gap-4 md:gap-6 w-full">
+          <div
+            data-reveal
+            className="text-xs type-meta font-semibold ink-muted text-center"
+          >
+            Office, factory &amp; map
           </div>
 
           <div
-            ref={profilesRef}
-            className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 md:gap-5 w-full"
+            data-reveal
+            className="tonal-card p-4 sm:p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-stretch w-full"
           >
-            {/* Profile Card 1: Mr. Abdur Rahaman */}
-            <div className="p-4 sm:p-5 md:p-6 rounded-2xl cyber-card border border-emerald-500/35 bg-gradient-to-br from-[#09162a]/95 via-[#060e1c]/95 to-[#040812]/95 flex flex-col justify-between shadow-2xl relative overflow-hidden group hover:border-[#55c538] transition-all">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-[#55c538]/10 rounded-full blur-2xl pointer-events-none" />
-
-              <div>
-                {/* Monogram Badge & Role Tag */}
-                <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-[#55c538]/30 to-[#55c538]/10 border border-[#55c538]/40 flex items-center justify-center text-base sm:text-lg md:text-xl font-black text-[#72e055] shadow-xl shrink-0">
-                      AR
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-xl md:text-xl lg:text-2xl font-black text-white leading-tight">
-                        Mr. Abdur Rahaman
-                      </h3>
-                      <div className="text-xs sm:text-sm md:text-base font-extrabold text-[#72e055] mt-0.5">
-                        Managing Director
-                      </div>
-                      <div className="text-[11px] sm:text-xs md:text-sm font-semibold text-slate-300">
-                        Byzid Apparels (Pvt) Ltd.
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full cyber-pill text-[11px] sm:text-xs font-bold text-[#72e055] border border-[#55c538]/30 shadow-md shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#55c538] animate-pulse" />
-                    <span>Managing Director</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Email Contact Action Box */}
-              <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-col xs:flex-row items-stretch xs:items-center justify-between gap-2.5">
-                <a
-                  href="mailto:info@byzidapparels.com?subject=Business%20Inquiry%20-%20Byzid%20Apparels"
-                  className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-100 hover:text-white transition-colors truncate"
-                  title="Click to Send Email"
-                >
-                  <div className="p-1.5 rounded-lg bg-[#55c538]/10 text-[#55c538] shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <span className="truncate">info@byzidapparels.com</span>
-                </a>
-
-                <a
-                  href="mailto:info@byzidapparels.com?subject=Business%20Inquiry%20-%20Byzid%20Apparels"
-                  className="px-4 py-2 rounded-xl bg-[#55c538] hover:bg-[#72e055] text-slate-950 text-xs sm:text-sm font-black transition-all shadow-md flex items-center justify-center gap-1.5 shrink-0 active:scale-95"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Send Email</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Profile Card 2: Mrs. Susan Rebeiro */}
-            <div className="p-4 sm:p-5 md:p-6 rounded-2xl cyber-card border border-blue-500/35 bg-gradient-to-br from-[#09162a]/95 via-[#060e1c]/95 to-[#040812]/95 flex flex-col justify-between shadow-2xl relative overflow-hidden group hover:border-blue-400 transition-all">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
-
-              <div>
-                {/* Monogram Badge & Role Tag */}
-                <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-500/10 border border-blue-500/40 flex items-center justify-center text-base sm:text-lg md:text-xl font-black text-blue-400 shadow-xl shrink-0">
-                      SR
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-xl md:text-xl lg:text-2xl font-black text-white leading-tight">
-                        Mrs. Susan Rebeiro
-                      </h3>
-                      <div className="text-xs sm:text-sm md:text-base font-extrabold text-blue-400 mt-0.5">
-                        Director of Operations
-                      </div>
-                      <div className="text-[11px] sm:text-xs md:text-sm font-semibold text-slate-300">
-                        Byzid Apparels (Pvt) Ltd.
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full cyber-pill text-[11px] sm:text-xs font-bold text-blue-400 border border-blue-500/30 shadow-md shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-                    <span>Director of Operations</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Email Contact Action Box */}
-              <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-col xs:flex-row items-stretch xs:items-center justify-between gap-2.5">
-                <a
-                  href="mailto:susan@byzidapparels.com?subject=Operational%20Inquiry%20-%20Byzid%20Apparels"
-                  className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-100 hover:text-white transition-colors truncate"
-                  title="Click to Send Email"
-                >
-                  <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <span className="truncate">susan@byzidapparels.com</span>
-                </a>
-
-                <a
-                  href="mailto:susan@byzidapparels.com?subject=Operational%20Inquiry%20-%20Byzid%20Apparels"
-                  className="px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 text-xs sm:text-sm font-black transition-all shadow-md flex items-center justify-center gap-1.5 shrink-0 active:scale-95"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Send Email</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. LOWER ROW: BANKING & CORPORATE LOCATION */}
-        <div className="flex flex-col gap-2.5 w-full">
-          <div className="text-[11px] sm:text-xs font-extrabold text-slate-300 uppercase tracking-widest flex items-center gap-1.5 shrink-0">
-            <CreditCard className="w-3.5 h-3.5 text-purple-400" />
-            <span>BANKING & CORPORATE LOCATION</span>
-          </div>
-
-          <div
-            ref={bottomGridRef}
-            className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 md:gap-5 w-full"
-          >
-            {/* Card 3: Commercial Banking Details */}
-            <div className="p-4 sm:p-5 md:p-6 rounded-2xl cyber-card border border-purple-500/35 bg-gradient-to-br from-[#0d1226]/95 via-[#080d1e]/95 to-[#040712]/95 flex flex-col justify-between shadow-2xl relative overflow-hidden group hover:border-purple-400 transition-all">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-purple-500/10 rounded-full blur-2xl pointer-events-none" />
-
-              <div>
-                {/* Header */}
-                <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
-                      <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs sm:text-sm md:text-base font-black text-purple-300 uppercase tracking-wider">
-                        Commercial Banking Details
-                      </h4>
-                      <span className="text-[11px] sm:text-xs font-bold text-slate-400">
-                        Rupali Bank Ltd.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full cyber-pill text-[11px] sm:text-xs font-bold text-purple-300 border border-purple-500/30 shadow-md shrink-0">
-                    <span>Corporate Account</span>
-                  </div>
+            <div className="md:col-span-5 flex flex-col justify-between gap-4 md:gap-6 select-text">
+              <div className="space-y-3 md:space-y-4">
+                <div>
+                  <h4 className="ink-primary text-sm type-card-title font-semibold">
+                    Registered office &amp; plant
+                  </h4>
+                  <span className="ink-muted text-xs type-meta">
+                    Headquarters &amp; production facility
+                  </span>
                 </div>
 
-                {/* Structured 2-Column Info Grid */}
-                <div className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-2 border-t border-slate-800/80">
-                  {/* Account Number */}
-                  <div className="p-2 sm:p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/20">
-                    <div className="text-[10px] sm:text-xs text-slate-400 font-medium uppercase tracking-wider">
-                      Account Number
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2.5 md:gap-3">
+                  <div className="tonal-well p-3 md:p-4 rounded-xl md:rounded-2xl">
+                    <div className="accent-text text-[11px] type-meta font-semibold">
+                      Registered office
                     </div>
-                    <div className="text-xs sm:text-sm md:text-base font-extrabold text-[#72e055] mt-0.5">
-                      1271020*****
+                    <div className="ink-primary text-xs type-body font-semibold md:font-medium mt-1">
+                      Byzid Apparels (Pvt.) Ltd.
                     </div>
-                  </div>
-
-                  {/* SWIFT Code */}
-                  <div className="p-2 sm:p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/20">
-                    <div className="text-[10px] sm:text-xs text-slate-400 font-medium uppercase tracking-wider">
-                      SWIFT Code
-                    </div>
-                    <div className="text-xs sm:text-sm md:text-base font-extrabold text-white mt-0.5">
-                      RUPBBDDHRSC
+                    <div className="ink-secondary text-xs type-meta leading-snug mt-0.5">
+                      ABM Tower, 671/1 Sholakbahar, Bahaddarhat, Chattogram.
                     </div>
                   </div>
 
-                  {/* Corporate Branch & Address */}
-                  <div className="col-span-2 p-2 sm:p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                    <div className="text-[10px] sm:text-xs text-slate-400 font-medium uppercase tracking-wider">
-                      Corporate Branch & Location
+                  <div className="tonal-well p-3 md:p-4 rounded-xl md:rounded-2xl">
+                    <div className="accent-text text-[11px] type-meta font-semibold">
+                      Factory facility
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
-                      Rupali Sadan Corporate Branch
-                    </div>
-                    <div className="text-[11px] sm:text-xs text-slate-300">
-                      320, Laldighi East, Chattogram, Bangladesh
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Footer Bar */}
-              <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] sm:text-xs text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <Phone className="w-3 h-3 text-purple-400" />
-                  <span>Tel: +880-02333356130</span>
-                </span>
-                <span className="text-[#72e055] font-bold">100% Export Compliant</span>
-              </div>
-            </div>
-
-            {/* Card 4: Registered Office, Factory & Google Maps Directions */}
-            <div className="p-4 sm:p-5 md:p-6 rounded-2xl cyber-card border border-slate-700/80 bg-gradient-to-br from-[#0c1527]/95 via-[#080e1a]/95 to-[#040810]/95 flex flex-col justify-between shadow-2xl relative overflow-hidden group hover:border-[#55c538] transition-all">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-[#55c538]/10 rounded-full blur-2xl pointer-events-none" />
-
-              <div>
-                {/* Header */}
-                <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#55c538]/20 border border-[#55c538]/30 flex items-center justify-center text-[#55c538] shrink-0">
-                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs sm:text-sm md:text-base font-black text-[#72e055] uppercase tracking-wider">
-                        Registered Office & Plant
-                      </h4>
-                      <span className="text-[11px] sm:text-xs font-bold text-slate-400">
-                        Headquarters & Production Facility
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full cyber-pill text-[11px] sm:text-xs font-bold text-[#72e055] border border-[#55c538]/30 shadow-md shrink-0">
-                    <span>Headquarters</span>
-                  </div>
-                </div>
-
-                {/* Structured 2-Column Info Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 pt-2 border-t border-slate-800/80">
-                  {/* Registered Corporate Office */}
-                  <div className="p-2 sm:p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                    <div className="text-[10px] sm:text-xs text-[#72e055] font-extrabold uppercase tracking-wider">
-                      Registered Office
-                    </div>
-                    <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
-                      BYZID APPARELS (PVT.) LTD
-                    </div>
-                    <div className="text-[11px] sm:text-xs text-slate-300 leading-snug mt-0.5">
-                      ABM TOWER, 671/1 Sholakbahar, Bahaddarhat, Chattogram.
-                    </div>
-                  </div>
-
-                  {/* Factory Production Unit */}
-                  <div className="p-2 sm:p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                    <div className="text-[10px] sm:text-xs text-[#72e055] font-extrabold uppercase tracking-wider">
-                      Factory Facility
-                    </div>
-                    <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
+                    <div className="ink-primary text-xs type-body font-semibold md:font-medium mt-1">
                       Chandgaon Industrial Area
                     </div>
-                    <div className="text-[11px] sm:text-xs text-slate-300 leading-snug mt-0.5">
+                    <div className="ink-secondary text-xs type-meta leading-snug mt-0.5">
                       Chattogram, Bangladesh
                     </div>
                   </div>
+                </div>
 
-                  {/* Logistics Badges */}
-                  <div className="col-span-1 sm:col-span-2 flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px] sm:text-xs text-slate-300">
-                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">
-                      Port: 12 km to Sea Port
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">
-                      Airport: 18 km to Shah Amanat Intl
-                    </span>
-                  </div>
+                <div className="grid grid-cols-2 gap-2 md:gap-2.5 text-[10.5px] sm:text-[11px] type-meta ink-secondary tabular-nums">
+                  <span className="tonal-well px-2.5 py-2 md:px-3.5 md:py-2 rounded-lg md:rounded-xl leading-snug flex items-center justify-center text-center">
+                    Port: 12 km to Sea Port
+                  </span>
+                  <span className="tonal-well px-2.5 py-2 md:px-3.5 md:py-2 rounded-lg md:rounded-xl leading-snug flex items-center justify-center text-center">
+                    Airport: 18 km to Shah Amanat Intl
+                  </span>
                 </div>
               </div>
 
-              {/* Action Buttons: Direct Line + Google Maps Direction Button */}
-              <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-stretch gap-2.5">
                 <a
                   href="tel:008802334451856"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 font-bold text-xs hover:border-[#55c538] transition-all active:scale-95"
+                  className="tonal-well flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl md:rounded-2xl font-semibold text-xs md:text-sm active:scale-[0.98] transition-all tabular-nums whitespace-nowrap"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#55c538]" />
-                  <span>TEL: +880-02334451856</span>
+                  <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 accent-text shrink-0" strokeWidth={1.5} />
+                  <span>+880-02334451856</span>
                 </a>
 
                 <a
                   href="https://maps.app.goo.gl/rmAxTS1NAkbz3sLC7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-[#55c538] hover:from-blue-500 hover:to-[#72e055] text-white font-black text-xs shadow-md transition-all active:scale-95"
+                  className="contact-cta-btn accent-bg flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl md:rounded-2xl font-semibold text-xs md:text-sm type-body active:scale-[0.98] transition-all whitespace-nowrap"
                 >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>Google Maps</span>
-                  <ExternalLink className="w-3 h-3 opacity-80" />
+                  <Navigation className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" strokeWidth={1.5} />
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5 md:w-4 md:h-4 opacity-80 shrink-0" strokeWidth={1.5} />
                 </a>
               </div>
+            </div>
+
+            <div className="order-first md:order-last md:col-span-7 tonal-well rounded-xl md:rounded-2xl overflow-hidden min-h-[220px] sm:min-h-[260px] md:min-h-[360px]">
+              <iframe
+                title="Byzid Apparels Google Maps Location"
+                src="https://maps.google.com/maps?q=Byzid%20Apparels%20Pvt%20Ltd%20Bahaddarhat%20Chattogram%20Bangladesh&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-full min-h-[220px] sm:min-h-[260px] md:min-h-[360px] border-0 block"
+              />
             </div>
           </div>
         </div>

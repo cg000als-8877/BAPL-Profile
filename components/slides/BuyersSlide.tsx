@@ -3,263 +3,429 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
-import gsap from "gsap";
-import { Globe2, Sparkles } from "lucide-react";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
+import { usePinnedDualRowScroll } from "@/hooks/usePinnedDualRowScroll";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+type FlagCode = "us" | "uk" | "fr" | "ca" | "eu";
+
+const FlagBadge: React.FC<{ code: FlagCode }> = ({ code }) => {
+  if (code === "us") {
+    return (
+      <svg viewBox="0 0 24 16" className="w-6 h-4 rounded-[3px] shrink-0 overflow-hidden" aria-hidden="true">
+        <rect width="24" height="16" fill="#ffffff" />
+        <rect y="0" width="24" height="2.3" fill="#dc2626" />
+        <rect y="4.6" width="24" height="2.3" fill="#dc2626" />
+        <rect y="9.2" width="24" height="2.3" fill="#dc2626" />
+        <rect y="13.7" width="24" height="2.3" fill="#dc2626" />
+        <rect width="10.5" height="8.8" fill="#1e3a8a" />
+      </svg>
+    );
+  }
+  if (code === "uk") {
+    return (
+      <svg viewBox="0 0 24 16" className="w-6 h-4 rounded-[3px] shrink-0 overflow-hidden" aria-hidden="true">
+        <rect width="24" height="16" fill="#1e3a8a" />
+        <path d="M0 0 L24 16 M24 0 L0 16" stroke="#ffffff" strokeWidth="3" />
+        <path d="M0 0 L24 16 M24 0 L0 16" stroke="#dc2626" strokeWidth="1.4" />
+        <path d="M12 0 V16 M0 8 H24" stroke="#ffffff" strokeWidth="4.6" />
+        <path d="M12 0 V16 M0 8 H24" stroke="#dc2626" strokeWidth="2.6" />
+      </svg>
+    );
+  }
+  if (code === "fr") {
+    return (
+      <svg viewBox="0 0 24 16" className="w-6 h-4 rounded-[3px] shrink-0 overflow-hidden" aria-hidden="true">
+        <rect width="8" height="16" x="0" fill="#1d4ed8" />
+        <rect width="8" height="16" x="8" fill="#ffffff" />
+        <rect width="8" height="16" x="16" fill="#dc2626" />
+      </svg>
+    );
+  }
+  if (code === "ca") {
+    return (
+      <svg viewBox="0 0 24 16" className="w-6 h-4 rounded-[3px] shrink-0 overflow-hidden" aria-hidden="true">
+        <rect width="24" height="16" fill="#ffffff" />
+        <rect width="5.5" height="16" x="0" fill="#dc2626" />
+        <rect width="5.5" height="16" x="18.5" fill="#dc2626" />
+        <path d="M12 3.2 L13.4 6.2 L16 5.6 L14.5 8.5 L16.2 9.8 L12.6 10.2 L12.6 12.8 H11.4 V10.2 L7.8 9.8 L9.5 8.5 L8 5.6 L10.6 6.2 Z" fill="#dc2626" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 16" className="w-6 h-4 rounded-[3px] shrink-0 overflow-hidden" aria-hidden="true">
+      <rect width="24" height="16" fill="#1d4ed8" />
+      <polygon
+        points="12,3.4 13,6.2 16,6.2 13.6,7.9 14.5,10.7 12,9 9.5,10.7 10.4,7.9 8,6.2 11,6.2"
+        fill="#facc15"
+      />
+    </svg>
+  );
+};
 
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
 }
 
-export const BuyersSlide: React.FC<SlideProps> = ({ isActive }) => {
+const BUYER_LOGOS: {
+  id: number;
+  name: string;
+  country: string;
+  flags: FlagCode[];
+  src: string;
+}[] = [
+  { id: 1, name: "DKNY", country: "United States", flags: ["us"], src: "/logos/buyers/dkny.png" },
+  { id: 2, name: "True Religion", country: "United States", flags: ["us"], src: "/logos/buyers/true-religion.png" },
+  { id: 3, name: "Kenneth Cole", country: "United States", flags: ["us"], src: "/logos/buyers/kenneth-cole.png" },
+  { id: 4, name: "BCBG", country: "USA & France", flags: ["us", "fr"], src: "/logos/buyers/bcbg.png" },
+  { id: 5, name: "Umbro", country: "United Kingdom", flags: ["uk"], src: "/logos/buyers/umbro.png" },
+  { id: 6, name: "Bench", country: "United Kingdom", flags: ["uk"], src: "/logos/buyers/bench.png" },
+  { id: 7, name: "Airwalk", country: "United States", flags: ["us"], src: "/logos/buyers/airwalk.png" },
+  { id: 8, name: "Buffalo", country: "Canada & USA", flags: ["ca", "us"], src: "/logos/buyers/buffalo.png" },
+  { id: 9, name: "Body Glove", country: "United States", flags: ["us"], src: "/logos/buyers/body-glove.png" },
+  { id: 10, name: "Brave Soul", country: "United Kingdom", flags: ["uk"], src: "/logos/buyers/brave-soul.png" },
+  { id: 11, name: "Joe's Jeans", country: "United States", flags: ["us"], src: "/logos/buyers/joes.png" },
+  { id: 12, name: "Weatherproof", country: "United States", flags: ["us"], src: "/logos/buyers/weatherproof.png" },
+  { id: 13, name: "Soulstar", country: "United Kingdom", flags: ["uk"], src: "/logos/buyers/soulstar.png" },
+  { id: 14, name: "Stok Omani", country: "France", flags: ["fr"], src: "/logos/buyers/stok-omani.png" },
+  { id: 15, name: "Torkard", country: "United Kingdom", flags: ["uk"], src: "/logos/buyers/torkard.png" },
+  { id: 16, name: "Steve Jeans", country: "USA & Europe", flags: ["us", "eu"], src: "/logos/buyers/stevejeans.png" },
+];
+
+const BUYER_ROWS = [
+  BUYER_LOGOS.slice(0, 8),
+  BUYER_LOGOS.slice(8, 16),
+];
+
+export const BuyersSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const paraRef = useRef<HTMLDivElement>(null);
-
+  const mobileGridRef = useRef<HTMLDivElement>(null);
+  const rowViewportRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rowTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const progressFillRef = useRef<HTMLDivElement>(null);
   const [activeBuyerId, setActiveBuyerId] = useState<number | null>(null);
+  const [autoFlippedId, setAutoFlippedId] = useState<number | null>(null);
+  const lastManualTapRef = useRef<number>(0);
+  const lastAutoIdRef = useRef<number | null>(null);
 
-  const buyerLogos = [
-    {
-      id: 1,
-      name: "DKNY",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/dkny.png",
-    },
-    {
-      id: 2,
-      name: "TRUE RELIGION",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/true-religion.png",
-    },
-    {
-      id: 3,
-      name: "KENNETH COLE",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/kenneth-cole.png",
-    },
-    {
-      id: 4,
-      name: "BCBG",
-      country: "United States / France",
-      flag: "🇺🇸",
-      region: "Global Luxury",
-      src: "/logos/buyers/bcbg.png",
-    },
-    {
-      id: 5,
-      name: "UMBRO",
-      country: "United Kingdom",
-      flag: "🇬🇧",
-      region: "Europe & Global",
-      src: "/logos/buyers/umbro.png",
-    },
-    {
-      id: 6,
-      name: "BENCH",
-      country: "United Kingdom",
-      flag: "🇬🇧",
-      region: "Europe",
-      src: "/logos/buyers/bench.png",
-    },
-    {
-      id: 7,
-      name: "AIRWALK",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/airwalk.png",
-    },
-    {
-      id: 8,
-      name: "BUFFALO",
-      country: "Canada / USA",
-      flag: "🇨🇦",
-      region: "North America",
-      src: "/logos/buyers/buffalo.png",
-    },
-    {
-      id: 9,
-      name: "BODY GLOVE",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/body-glove.png",
-    },
-    {
-      id: 10,
-      name: "BRAVE SOUL",
-      country: "United Kingdom",
-      flag: "🇬🇧",
-      region: "Europe",
-      src: "/logos/buyers/brave-soul.png",
-    },
-    {
-      id: 11,
-      name: "JOE'S JEANS",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/joes.png",
-    },
-    {
-      id: 12,
-      name: "WEATHERPROOF",
-      country: "United States",
-      flag: "🇺🇸",
-      region: "North America",
-      src: "/logos/buyers/weatherproof.png",
-    },
-    {
-      id: 13,
-      name: "SOULSTAR",
-      country: "United Kingdom",
-      flag: "🇬🇧",
-      region: "Europe",
-      src: "/logos/buyers/soulstar.png",
-    },
-    {
-      id: 14,
-      name: "STOK OMANI",
-      country: "France",
-      flag: "🇫🇷",
-      region: "Europe",
-      src: "/logos/buyers/stok-omani.png",
-    },
-    {
-      id: 15,
-      name: "TORKARD",
-      country: "United Kingdom",
-      flag: "🇬🇧",
-      region: "Europe",
-      src: "/logos/buyers/torkard.png",
-    },
-    {
-      id: 16,
-      name: "STEVE JEANS",
-      country: "United States / EU",
-      flag: "🇺🇸",
-      region: "Global Retail",
-      src: "/logos/buyers/stevejeans.png",
-    },
-  ];
+  useMobileReveal(containerRef);
+  const { stepPinnedScroll } = usePinnedDualRowScroll(
+    containerRef,
+    rowViewportRefs,
+    rowTrackRefs,
+    progressFillRef,
+    { distanceMultiplier: 1.9, minDistance: 960, stepFraction: 0.34 }
+  );
+
+  // Calm mobile-only random 3D brand card auto-flip while section is in view
+  useEffect(() => {
+    const gridEl = mobileGridRef.current;
+    if (!gridEl || typeof window === "undefined") return;
+
+    const isMobileViewport = () => window.innerWidth < 768;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    let isInView = false;
+    let cycleTimer: number | null = null;
+    let flipBackTimer: number | null = null;
+
+    const clearTimers = () => {
+      if (cycleTimer !== null) window.clearInterval(cycleTimer);
+      if (flipBackTimer !== null) window.clearTimeout(flipBackTimer);
+      cycleTimer = null;
+      flipBackTimer = null;
+    };
+
+    const triggerRandomFlip = () => {
+      if (!isInView || !isMobileViewport()) return;
+      if (Date.now() - lastManualTapRef.current < 4800) return;
+
+      const candidates = BUYER_LOGOS.filter((b) => b.id !== lastAutoIdRef.current);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      if (!picked) return;
+
+      lastAutoIdRef.current = picked.id;
+      setAutoFlippedId(picked.id);
+
+      if (flipBackTimer !== null) window.clearTimeout(flipBackTimer);
+      flipBackTimer = window.setTimeout(() => {
+        setAutoFlippedId((prev) => (prev === picked.id ? null : prev));
+      }, 1750);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInView = entries.some((e) => e.isIntersecting);
+        if (isInView && isMobileViewport()) {
+          if (cycleTimer === null) {
+            triggerRandomFlip();
+            cycleTimer = window.setInterval(triggerRandomFlip, 2600);
+          }
+        } else {
+          clearTimers();
+          setAutoFlippedId(null);
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(gridEl);
+
+    return () => {
+      observer.disconnect();
+      clearTimers();
+    };
+  }, []);
 
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full min-h-full p-4 sm:p-6 md:p-8 lg:p-10 xl:p-12 flex flex-col justify-between gap-3 sm:gap-4 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-0 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
       >
-
-        {/* 1. Header */}
-        <div ref={headerRef} className="shrink-0 flex items-center justify-center md:justify-between w-full">
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-1.5 sm:w-2.5 h-6 sm:h-11 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                International Retail Portfolio
-              </div>
-              <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-normal">
-                BUYERS WE HANDLED
-              </h2>
-              {/* Thin line under title and subtitle on mobile */}
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
-            </div>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
-            <Globe2 className="w-4 h-4 text-[#55c538]" />
-            <span>16 Global Retail Brands</span>
-          </div>
+        {/* Header */}
+        <div
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5 md:px-12 lg:px-16 xl:px-24"
+        >
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            Buyers we handled
+          </h2>
+          <span
+            data-desktop-split="words"
+            className="text-xs md:text-base type-meta ink-muted tabular-nums"
+          >
+            16 global retail brands
+          </span>
         </div>
 
-        {/* 2. Responsive Badge Grid: Tight 3-Col Badge Grid on Mobile & 4-Col Desktop */}
-        <div
-          ref={gridRef}
-          className="flex-1 grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 min-h-0 content-center"
-        >
-          {buyerLogos.map((buyer) => {
-            const isSelected = activeBuyerId === buyer.id;
+        {/* Mobile Buyer Marks Grid (2 Balanced Columns, Tight Gap, Larger Logos, Auto 3D Flag Flip) */}
+        <div ref={mobileGridRef} className="grid md:hidden grid-cols-2 gap-2">
+          {BUYER_LOGOS.map((buyer) => {
+            const isFlipped = activeBuyerId === buyer.id || autoFlippedId === buyer.id;
             return (
-              <div
+              <button
                 key={buyer.id}
-                onClick={() =>
-                  setActiveBuyerId(isSelected ? null : buyer.id)
-                }
-                className="group relative bg-white hover:bg-slate-50 rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 shadow-md border border-white/90 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl flex items-center justify-center aspect-[2.1/1] sm:aspect-[2.5/1] md:aspect-[2.4/1] w-full overflow-hidden cursor-pointer"
+                type="button"
+                data-reveal
+                onClick={() => {
+                  lastManualTapRef.current = Date.now();
+                  setAutoFlippedId(null);
+                  setActiveBuyerId(activeBuyerId === buyer.id ? null : buyer.id);
+                }}
+                style={{ perspective: "900px" }}
+                className="relative aspect-[2.1/1] w-full cursor-pointer border-0 bg-transparent p-0 select-none active:scale-[0.98] transition-transform duration-150"
               >
-                {/* Default State: Clean High-Res Transparent PNG Brand Logo */}
                 <div
-                  className={`relative w-full h-full flex items-center justify-center transition-all duration-300 ${
-                    isSelected
-                      ? "opacity-10 scale-90"
-                      : "opacity-100 group-hover:opacity-10 group-hover:scale-90"
-                  }`}
+                  className="relative w-full h-full rounded-xl"
+                  style={{
+                    transformStyle: "preserve-3d",
+                    transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                    transition: "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  }}
                 >
-                  <Image
-                    src={buyer.src}
-                    alt={buyer.name}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 30vw, (max-width: 1024px) 30vw, 20vw"
-                    className="object-contain object-center p-0.5 sm:p-1"
-                  />
+                  {/* Front Face: Larger Full-Width Crisp Brand Mark */}
+                  <div
+                    className="absolute inset-0 bg-white rounded-xl p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] flex items-center justify-center overflow-hidden"
+                    style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
+                  >
+                    <div className="relative w-full h-full flex items-center justify-center">
+                      <Image
+                        src={buyer.src}
+                        alt={buyer.name}
+                        fill
+                        unoptimized
+                        sizes="46vw"
+                        className="object-contain object-center p-1"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Back Face: Country Flag SVG + Market Origin */}
+                  <div
+                    className="buyer-tap-overlay absolute inset-0 rounded-xl backdrop-blur-md flex flex-col items-center justify-center gap-1 p-2.5 text-center overflow-hidden"
+                    style={{
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                      transform: "rotateY(180deg)",
+                    }}
+                  >
+                    <div className="flex items-center justify-center gap-1.5">
+                      {buyer.flags.map((flagCode) => (
+                        <FlagBadge key={flagCode} code={flagCode} />
+                      ))}
+                    </div>
+                    <span className="ink-primary text-xs font-semibold leading-tight truncate max-w-full">
+                      {buyer.name}
+                    </span>
+                    <span className="accent-text text-[11px] font-medium leading-none truncate max-w-full">
+                      {buyer.country}
+                    </span>
+                  </div>
                 </div>
-
-                {/* Interactive Overlay: Shows on Desktop Hover & Mobile Click/Tap */}
-                <div
-                  className={`absolute inset-0 bg-slate-950/95 backdrop-blur-md transition-all duration-300 flex flex-col items-center justify-center p-1 text-center border border-[#55c538]/50 rounded-xl sm:rounded-2xl shadow-2xl ${
-                    isSelected
-                      ? "opacity-100 pointer-events-auto"
-                      : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
-                  }`}
-                >
-                  {/* Flag Emoji Badge */}
-                  <span className="text-xs sm:text-2xl md:text-3xl drop-shadow-md leading-none mb-0.5">
-                    {buyer.flag}
-                  </span>
-
-                  {/* Brand Name */}
-                  <h4 className="text-[9.5px] sm:text-sm font-black text-white leading-tight truncate max-w-full">
-                    {buyer.name}
-                  </h4>
-
-                  {/* Origin Country */}
-                  <span className="text-[8px] sm:text-xs font-extrabold text-[#72e055] uppercase tracking-wider leading-tight truncate max-w-full">
-                    {buyer.country}
-                  </span>
-                </div>
-              </div>
+              </button>
             );
           })}
         </div>
 
-        {/* 3. Engaging & Convincing Sourcing Paragraph Under Buyer Cards */}
-        {/* Mobile View: Clean Centered Plain Text (No card, No icon) */}
-        <div className="block md:hidden text-center py-2 px-2 w-full">
-          <p className="text-[11px] sm:text-xs text-slate-200 leading-relaxed font-medium max-w-sm mx-auto">
-            <span className="font-extrabold text-white">30+ Years Global Trust:</span> Trusted by iconic retail brands across USA & Europe for precision knit & woven manufacturing, strict compliance, and on-time shipments.
-          </p>
+        {/* Desktop 2-Row Scroll-Pinned Horizontal Showcase */}
+        <div className="hidden md:flex flex-col gap-5 w-full">
+          <div className="flex flex-col gap-4 w-full">
+            {BUYER_ROWS.map((rowItems, rowIdx) => (
+              <div
+                key={rowIdx}
+                ref={(el) => {
+                  rowViewportRefs.current[rowIdx] = el;
+                }}
+                className="w-full overflow-hidden py-2"
+              >
+                <div
+                  ref={(el) => {
+                    rowTrackRefs.current[rowIdx] = el;
+                  }}
+                  className="flex w-full will-change-transform"
+                >
+                  {rowItems.map((buyer) => {
+                    const isSelected = activeBuyerId === buyer.id;
+                    return (
+                      <div
+                        key={buyer.id}
+                        className="shrink-0 w-1/4 lg:w-1/5 px-2.5 lg:px-3 select-none"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveBuyerId(isSelected ? null : buyer.id)
+                          }
+                          className="group relative bg-white rounded-3xl p-5 lg:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.05)] flex items-center justify-center aspect-[2.2/1] w-full overflow-hidden cursor-pointer border-0 transition-transform duration-200 hover:-translate-y-0.5"
+                        >
+                          <div
+                            className={`relative w-full h-full flex items-center justify-center transition-all duration-200 ${
+                              isSelected
+                                ? "opacity-10 scale-95"
+                                : "opacity-100 group-hover:opacity-10 group-hover:scale-95"
+                            }`}
+                          >
+                            <Image
+                              src={buyer.src}
+                              alt={buyer.name}
+                              fill
+                              unoptimized
+                              sizes="22vw"
+                              className="object-contain object-center p-1 pointer-events-none select-none"
+                            />
+                          </div>
+
+                          <div
+                            className={`buyer-tap-overlay absolute inset-0 backdrop-blur-sm transition-all duration-200 flex flex-col items-center justify-center p-4 text-center rounded-3xl ${
+                              isSelected
+                                ? "opacity-100 scale-100 pointer-events-auto"
+                                : "opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto"
+                            }`}
+                          >
+                            <span className="ink-primary type-body font-medium leading-tight truncate max-w-full">
+                              {buyer.name}
+                            </span>
+                            <span className="accent-text type-meta mt-1 truncate max-w-full">
+                              {buyer.country}
+                            </span>
+                          </div>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-6 md:px-12 lg:px-16 xl:px-24">
+            <div className="flex items-center gap-4">
+              <div className="tonal-well h-1.5 w-44 lg:w-56 shrink-0 rounded-full overflow-hidden">
+                <div
+                  ref={progressFillRef}
+                  className="accent-bg h-full w-full origin-left"
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </div>
+              <span className="type-meta ink-muted whitespace-nowrap">
+                Scroll to glide through all 16 partners
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => stepPinnedScroll(-1)}
+                aria-label="Scroll buyers backward"
+                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepPinnedScroll(1)}
+                aria-label="Scroll buyers forward"
+                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Desktop View: Styled Glassmorphic Card with Sparkles Icon */}
-        <div
-          ref={paraRef}
-          className="hidden md:flex shrink-0 p-3 md:p-3.5 rounded-2xl bg-[#081122]/90 border border-slate-700/60 backdrop-blur-md items-center gap-3.5 shadow-xl"
+        {/* Mobile Quiet Export Summary Line (100% Untouched) */}
+        <p
+          data-reveal
+          className="block md:hidden text-xs ink-secondary leading-relaxed text-center max-w-4xl"
         >
-          <div className="p-2 rounded-xl bg-[#55c538]/20 text-[#72e055] shrink-0">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs lg:text-sm text-slate-200 leading-relaxed font-medium">
-              <span className="font-extrabold text-white">Three Decades of Global Export Mastery:</span> Trusted by premier fashion houses and leading retail brands across North America and Europe. From precision fabric sourcing to full container shipments, we deliver uncompromised quality, strict compliance (amfori BSCI & OEKO-TEX), and guaranteed on-time execution.
-            </p>
+          <span className="ink-primary font-semibold">30+ years of export manufacturing:</span>{" "}
+          Supplying retail houses across North America and Europe with fabric sourcing, BSCI &amp; OEKO-TEX® compliance, and scheduled container shipments.
+        </p>
+
+        {/* Desktop Structured Export Capability Strip */}
+        <div className="hidden md:block w-full md:px-12 lg:px-16 xl:px-24">
+          <div className="tonal-card rounded-3xl p-7 lg:p-8 grid grid-cols-12 gap-6 items-center">
+            <div className="col-span-4 flex flex-col gap-1.5">
+              <div className="accent-text type-meta">Export legacy</div>
+              <div className="ink-primary type-card-title">
+                30+ years of export manufacturing
+              </div>
+            </div>
+
+            <div className="col-span-8 grid grid-cols-3 gap-4">
+              <div className="tonal-well p-4 lg:p-5 rounded-2xl">
+                <div className="ink-primary type-body font-medium">
+                  North America &amp; Europe
+                </div>
+                <div className="ink-muted type-meta mt-1">
+                  Global retail distribution
+                </div>
+              </div>
+
+              <div className="tonal-well p-4 lg:p-5 rounded-2xl">
+                <div className="ink-primary type-body font-medium">
+                  Fabric &amp; compliance
+                </div>
+                <div className="ink-muted type-meta mt-1">
+                  Sourcing, BSCI &amp; OEKO-TEX®
+                </div>
+              </div>
+
+              <div className="tonal-well p-4 lg:p-5 rounded-2xl">
+                <div className="ink-primary type-body font-medium">
+                  Container logistics
+                </div>
+                <div className="ink-muted type-meta mt-1">
+                  Scheduled on-time shipments
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

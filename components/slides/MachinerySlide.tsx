@@ -1,195 +1,136 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 import { AspectWrapper } from "../AspectWrapper";
-import gsap from "gsap";
-import {
-  Cpu,
-  Scissors,
-  CheckCircle2,
-  Sparkles,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
+import { MobileCounter } from "../MobileCounter";
 
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
 }
 
-export const MachinerySlide: React.FC<SlideProps> = ({ isActive }) => {
+const MACHINERY_GROUPS = [
+  {
+    title: "Primary sewing",
+    items: [
+      "Plain machine",
+      "Overlock",
+      "Interlock",
+      "Interlock machine",
+      "Flat lock",
+      "Bartag machine",
+    ],
+  },
+  {
+    title: "Specialty stitching",
+    items: [
+      "Two needle",
+      "2-needle chain stitch",
+      "Feed of the arm",
+      "Cylinder bed",
+      "PMD Kansai",
+      "Smocking machine",
+      "Picoting & zigzag",
+    ],
+  },
+  {
+    title: "Finishing & assembly",
+    items: [
+      "Button hole",
+      "Button attach",
+      "Snap button machine",
+      "Fusing machine",
+      "Heat seal machine",
+      "Pull test machine",
+      "Needle detector",
+    ],
+  },
+];
+
+export const MachinerySlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const bannerRef = useRef<HTMLDivElement>(null);
-  const panelsRef = useRef<HTMLDivElement>(null);
 
-  const [counterMachines] = useState(380);
-
-  const primarySewing = [
-    "Plain Machine",
-    "Overlock",
-    "Interlock",
-    "Interlock Machine",
-    "Flat Lock",
-    "Bartag Machine",
-  ];
-
-  const specialtyStitching = [
-    "Two Needle",
-    "2 Needle Chain stitch",
-    "Feed Of The Arm",
-    "Cylinder Bed",
-    "Pmd Kansai",
-    "Smooking Machine",
-    "Peaquoting & Zigzag",
-  ];
-
-  const finishingAssembly = [
-    "Button Hole",
-    "Button Attach",
-    "Snap Button Machine",
-    "Fusing Machine",
-    "Heat Seal Machine",
-    "Pull Test Machine",
-    "Needle Detector",
-  ];
+  useMobileReveal(containerRef);
 
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full min-h-full p-4 sm:p-6 md:p-10 lg:p-14 flex flex-col justify-between gap-3 sm:gap-4 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12 overflow-visible"
       >
-
-        {/* 1. Header */}
-        <div ref={headerRef} className="shrink-0 flex items-center justify-center md:justify-between w-full">
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-1.5 sm:w-2.5 h-6 sm:h-11 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-[11px] sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                Plant & Equipment Summary
-              </div>
-              <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-normal">
-                MACHINERY SUMMARY
-              </h2>
-              {/* Thin line under title and subtitle on mobile */}
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
-            </div>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
-            <Sparkles className="w-4 h-4 text-[#55c538]" />
-            <span>Industrial Equipment Fleet</span>
-          </div>
-        </div>
-
-        {/* 2. Headline Banner from PDF */}
+        {/* Header */}
         <div
-          ref={bannerRef}
-          className="shrink-0 p-3 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl cyber-card border border-[#55c538]/35 flex items-center justify-between gap-3 bg-[#091426]/95 shadow-xl"
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5"
         >
-          <div className="flex items-center gap-3.5">
-            <div className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#55c538] text-slate-950 flex items-center gap-2 shadow-lg shadow-[#55c538]/30 font-black shrink-0">
-              <Cpu className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-black leading-none">
-                {counterMachines}
-              </span>
-              <span className="text-[10px] sm:text-xs font-black uppercase">
-                SETS
-              </span>
-            </div>
-
-            <div>
-              <h3 className="text-sm sm:text-xl md:text-2xl font-black text-white leading-tight">
-                Knit & Woven Machinery
-              </h3>
-              <p className="text-xs sm:text-sm md:text-base text-slate-200 font-medium">
-                Comprehensive Production Equipment Fleet
-              </p>
-            </div>
-          </div>
-
-          <span className="hidden sm:inline-flex text-xs md:text-sm font-bold text-[#72e055] px-3.5 py-1.5 rounded-full bg-[#55c538]/10 border border-[#55c538]/30 shadow-md">
-            20 Essential Machinery Models
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            Machinery summary
+          </h2>
+          <span
+            data-desktop-split="words"
+            className="text-xs md:text-base type-meta ink-muted tabular-nums"
+          >
+            20 specialized machinery lines
           </span>
         </div>
 
-        {/* 3. FLUID DISPLAY (Zero Tabs, Fills Whole Display on Mobile & Desktop) */}
+        {/* Fleet Summary Banner */}
         <div
-          ref={panelsRef}
-          className="flex-1 flex flex-col md:grid md:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5 min-h-0"
+          data-reveal
+          className="tonal-card p-4 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex items-center justify-between gap-4 md:gap-8"
         >
-          {/* PANEL 1: PRIMARY SEWING */}
-          <div className="flex-1 p-3 sm:p-5 lg:p-6 rounded-xl sm:rounded-2xl cyber-card border border-blue-500/30 bg-[#091426]/90 flex flex-col justify-between min-h-0 shadow-2xl">
-            <div className="shrink-0 flex items-center justify-between pb-1.5 mb-1.5 sm:pb-3 sm:mb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <Scissors className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
-                <h4 className="text-xs sm:text-base lg:text-lg font-black uppercase tracking-wider text-blue-400">
-                  Primary Sewing
-                </h4>
-              </div>
+          <div className="flex items-center gap-4 md:gap-6">
+            <div className="accent-bg px-4 py-2.5 md:px-7 md:py-4 rounded-xl md:rounded-2xl flex items-baseline gap-1.5 md:gap-2 shrink-0 tabular-nums">
+              <span className="text-xl sm:text-2xl type-kpi font-bold leading-none">
+                <MobileCounter target={380} />
+              </span>
+              <span className="text-xs type-meta opacity-90">sets</span>
             </div>
 
-            <div className="flex-1 grid grid-cols-2 md:grid-cols-1 gap-1.5 sm:gap-2 overflow-hidden content-center">
-              {primarySewing.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2 p-1.5 sm:p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[10px] sm:text-sm lg:text-base font-bold text-slate-100 truncate"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538] shrink-0" />
-                  <span className="truncate">{item}</span>
-                </div>
-              ))}
+            <div>
+              <h3 className="ink-primary text-sm sm:text-lg type-card-title font-semibold leading-tight">
+                Knit &amp; woven machinery
+              </h3>
+              <p className="ink-secondary text-xs type-body mt-0.5 md:mt-1.5">
+                Production sewing, specialty stitching, and finishing fleet
+              </p>
             </div>
           </div>
+        </div>
 
-          {/* PANEL 2: SPECIALTY STITCHING */}
-          <div className="flex-1 p-3 sm:p-5 lg:p-6 rounded-xl sm:rounded-2xl cyber-card border border-purple-500/30 bg-[#091426]/90 flex flex-col justify-between min-h-0 shadow-2xl">
-            <div className="shrink-0 flex items-center justify-between pb-1.5 mb-1.5 sm:pb-3 sm:mb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
-                <h4 className="text-xs sm:text-base lg:text-lg font-black uppercase tracking-wider text-purple-400">
-                  Specialty Stitching
+        {/* 3 Equipment Groups (Zero Borders, Clean Tonal Chips) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 xl:gap-8">
+          {MACHINERY_GROUPS.map((group) => (
+            <div
+              key={group.title}
+              data-reveal
+              className="tonal-card p-4 md:p-7 xl:p-8 rounded-2xl md:rounded-3xl flex flex-col gap-3 md:gap-5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="accent-text text-xs type-card-title font-semibold">
+                  {group.title}
                 </h4>
+                <span className="ink-muted text-xs type-meta tabular-nums">
+                  {group.items.length} models
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-3">
+                {group.items.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="tonal-well px-3 py-2 md:px-4 md:py-3.5 rounded-lg md:rounded-xl text-xs type-body font-medium ink-primary leading-snug"
+                  >
+                    {item}
+                  </div>
+                ))}
               </div>
             </div>
-
-            <div className="flex-1 grid grid-cols-2 md:grid-cols-1 gap-1.5 sm:gap-2 overflow-hidden content-center">
-              {specialtyStitching.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2 p-1.5 sm:p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[10px] sm:text-sm lg:text-base font-bold text-slate-100 truncate"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538] shrink-0" />
-                  <span className="truncate">{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* PANEL 3: FINISHING & ASSEMBLY */}
-          <div className="flex-1 p-3 sm:p-5 lg:p-6 rounded-xl sm:rounded-2xl cyber-card border border-amber-500/30 bg-[#091426]/90 flex flex-col justify-between min-h-0 shadow-2xl">
-            <div className="shrink-0 flex items-center justify-between pb-1.5 mb-1.5 sm:pb-3 sm:mb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
-                <h4 className="text-xs sm:text-base lg:text-lg font-black uppercase tracking-wider text-amber-400">
-                  Finishing & Assembly
-                </h4>
-              </div>
-            </div>
-
-            <div className="flex-1 grid grid-cols-2 md:grid-cols-1 gap-1.5 sm:gap-2 overflow-hidden content-center">
-              {finishingAssembly.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2 p-1.5 sm:p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[10px] sm:text-sm lg:text-base font-bold text-slate-100 truncate"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538] shrink-0" />
-                  <span className="truncate">{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </AspectWrapper>

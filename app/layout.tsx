@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
@@ -38,9 +37,9 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="day"
-      className={`h-full w-full day-mode light bg-[#f8fafc] text-[#0f172a] ${plusJakartaSans.className}`}
+      className={`h-full w-full day-mode light ${geistSans.variable} ${geistSans.className}`}
     >
-      <body className="h-full w-full overflow-hidden day-mode light bg-[#f8fafc] select-none text-[#0f172a]">
+      <body className="min-h-full w-full day-mode light antialiased font-sans">
         {children}
       </body>
     </html>

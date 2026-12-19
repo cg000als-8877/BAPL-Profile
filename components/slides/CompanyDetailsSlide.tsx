@@ -1,15 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { AspectWrapper } from "../AspectWrapper";
-import gsap from "gsap";
-import {
-  Building2,
-  FileCheck2,
-  MapPin,
-  Navigation,
-  ExternalLink,
-} from "lucide-react";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
+import { Navigation, ExternalLink } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -18,158 +12,152 @@ interface SlideProps {
 
 export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-
   const googleMapsUrl = "https://maps.app.goo.gl/rmAxTS1NAkbz3sLC7";
 
+  useMobileReveal(containerRef);
+
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full h-auto min-h-0 md:min-h-full p-4 sm:p-6 md:p-10 lg:p-12 xl:p-14 flex flex-col justify-start md:justify-between gap-4 sm:gap-5 md:gap-6 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12 overflow-visible"
       >
-
-        {/* 1. Header */}
-        <div ref={headerRef} className="shrink-0 flex items-center justify-center md:justify-between w-full">
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-2 md:w-2.5 h-8 md:h-12 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                Corporate Profile & Logistics
-              </div>
-              <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-normal">
-                COMPANY DETAILS
-              </h2>
-              {/* Thin line under title and subtitle on mobile */}
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
-            </div>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
-            <Building2 className="w-4 h-4 text-[#55c538]" />
-            <span>Since 1995</span>
-          </div>
+        {/* Header */}
+        <div
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5"
+        >
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            Company details
+          </h2>
+          <span
+            data-desktop-split="words"
+            className="text-xs md:text-base type-meta ink-muted tabular-nums"
+          >
+            Incorporated 1995
+          </span>
         </div>
 
-        {/* 2. Structured Bento Grid (2 Cards Top, 1 Merged Address & Map Navigation Card Bottom) */}
-        <div
-          ref={gridRef}
-          className="w-full grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 lg:gap-5 content-start md:content-center"
-        >
+        {/* Structured Grid (2 Cards Top, Desktop Factory Address Bottom) */}
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-7 xl:gap-8 items-stretch">
           {/* Card 1: Corporate Entity */}
-          <div className="p-4 sm:p-5 md:p-6 rounded-2xl cyber-card flex flex-col justify-between h-full border-emerald-500/30 bg-[#091426]/90 shadow-2xl">
+          <div
+            data-reveal
+            className="tonal-card p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col justify-start gap-4 md:gap-6"
+          >
             <div>
-              <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                <span className="text-xs sm:text-sm md:text-base font-extrabold text-[#72e055] uppercase tracking-wider">
-                  BYZID APPARELS (PVT) LTD.
-                </span>
-                <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#55c538]" />
+              <span className="accent-text text-xs type-card-title font-semibold">
+                Byzid Apparels (Pvt.) Ltd.
+              </span>
+            </div>
+
+            <div className="space-y-1 md:space-y-2 text-xs type-body select-text">
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
+                <span className="ink-muted">Year of incorporation</span>
+                <span className="ink-primary font-semibold md:font-medium tabular-nums">1995</span>
               </div>
-              <div className="space-y-1 sm:space-y-1.5 text-xs sm:text-sm text-slate-200 mt-2">
-                <div className="flex justify-between py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400">Year of Incorporation:</span>
-                  <span className="font-bold text-white">1995</span>
-                </div>
-                <div className="flex justify-between py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400">Type of Company:</span>
-                  <span className="font-bold text-white">Private Limited Company</span>
-                </div>
-                <div className="flex justify-between py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400">Managing Director:</span>
-                  <span className="font-extrabold text-[#72e055]">Abdur Rahaman</span>
-                </div>
-                <div className="flex justify-between pt-1.5 sm:pt-2">
-                  <span className="text-slate-400">Business Operation:</span>
-                  <span className="font-semibold text-right text-slate-200">
-                    Woven & Knit Manufacturing
-                  </span>
-                </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
+                <span className="ink-muted">Company type</span>
+                <span className="ink-primary font-semibold md:font-medium text-right">
+                  Private limited company
+                </span>
+              </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
+                <span className="ink-muted">Managing director</span>
+                <span className="accent-text font-semibold md:font-medium text-right">
+                  Abdur Rahaman
+                </span>
+              </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
+                <span className="ink-muted">Business operation</span>
+                <span className="ink-secondary font-medium md:font-normal text-right">
+                  Woven &amp; knit manufacturing
+                </span>
               </div>
             </div>
           </div>
 
           {/* Card 2: Regulatory & Capacity */}
-          <div className="p-4 sm:p-5 md:p-6 rounded-2xl cyber-card flex flex-col justify-between h-full border-amber-500/30 bg-[#091426]/90 shadow-2xl">
+          <div
+            data-reveal
+            className="tonal-card p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col justify-start gap-4 md:gap-6"
+          >
             <div>
-              <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-400 uppercase tracking-wider">
-                  REGULATORY & CAPACITY
+              <span className="accent-text text-xs type-card-title font-semibold">
+                Regulatory &amp; capacity
+              </span>
+            </div>
+
+            <div className="space-y-1 md:space-y-2 text-xs type-body select-text">
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
+                <span className="ink-muted">BIN</span>
+                <span className="ink-primary font-semibold md:font-medium tabular-nums">
+                  001287924-0505
                 </span>
-                <FileCheck2 className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
               </div>
-              <div className="space-y-1 sm:space-y-1.5 text-xs sm:text-sm text-slate-200 mt-2">
-                <div className="flex justify-between py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400">BIN:</span>
-                  <span className="font-bold text-white">001287924-0505</span>
-                </div>
-                <div className="flex items-center justify-between gap-1 py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400 shrink-0">IRC / ERC:</span>
-                  <span className="font-bold text-white text-[9.5px] sm:text-xs md:text-sm text-right tracking-tight">
-                    260315120087920 | 260315210089519
-                  </span>
-                </div>
-                <div className="flex justify-between py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400">BGMEA Reg No:</span>
-                  <span className="font-bold text-white">2673</span>
-                </div>
-                <div className="flex justify-between py-1.5 sm:py-2 border-b border-slate-800">
-                  <span className="text-slate-400">Fire License:</span>
-                  <span className="font-bold text-white">CHATTA-6961/97-98</span>
-                </div>
-                <div className="flex justify-between pt-1.5 sm:pt-2">
-                  <span className="text-slate-400">Total Space:</span>
-                  <span className="font-extrabold text-[#72e055]">38,000 SFT</span>
-                </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
+                <span className="ink-muted shrink-0">IRC / ERC</span>
+                <span className="ink-primary font-semibold md:font-medium text-[11px] type-body text-right tabular-nums">
+                  260315120087920 | 260315210089519
+                </span>
+              </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
+                <span className="ink-muted">BGMEA Reg. No.</span>
+                <span className="ink-primary font-semibold md:font-medium tabular-nums">2673</span>
+              </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
+                <span className="ink-muted">Fire license</span>
+                <span className="ink-primary font-semibold md:font-medium tabular-nums">
+                  CHATTA-6961/97-98
+                </span>
+              </div>
+              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
+                <span className="ink-muted">Total space</span>
+                <span className="accent-text font-semibold md:font-medium tabular-nums">
+                  38,000 sq. ft.
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Card 3: MERGED FACTORY ADDRESS & GOOGLE MAPS DIRECTIONS (Desktop only, merged into Contact on mobile) */}
-          <div className="hidden md:flex md:col-span-2 p-4 sm:p-6 rounded-2xl cyber-card border border-blue-500/40 bg-gradient-to-br from-[#09152a]/95 via-[#060e1d]/95 to-[#040812]/95 shadow-2xl relative overflow-hidden group hover:border-blue-400 transition-all flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="space-y-1.5 sm:space-y-2 flex-1">
-              <div className="flex items-center gap-2">
-                <div className="p-1 rounded-lg bg-blue-500/20 text-blue-400">
-                  <MapPin className="w-4 h-4" />
-                </div>
-                <span className="text-xs sm:text-sm font-extrabold text-blue-400 uppercase tracking-wider">
-                  FACTORY ADDRESS & MAP DIRECTIONS
-                </span>
+          {/* Desktop Factory Address & Map Card (Hidden on Mobile; merged into Contact) */}
+          <div className="hidden md:flex md:col-span-2 tonal-card p-8 xl:p-10 rounded-3xl items-center justify-between gap-8 select-text">
+            <div className="space-y-2.5 flex-1">
+              <div className="accent-text type-meta">
+                Factory address &amp; directions
               </div>
 
-              <h3 className="text-sm sm:text-lg md:text-xl font-black text-white leading-snug">
+              <h3 className="ink-primary type-card-title">
                 Byzid Apparels (Pvt.) Ltd.
               </h3>
 
-              <p className="text-xs sm:text-sm md:text-base text-slate-200 font-medium leading-relaxed max-w-3xl">
+              <p className="ink-secondary type-body max-w-3xl">
                 ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
               </p>
 
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-[10.5px] sm:text-xs text-slate-300">
-                <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">
-                  Port Logistics: 12 km to Sea Port
+              <div className="flex flex-wrap items-center gap-3 pt-1.5 type-meta ink-secondary tabular-nums">
+                <span className="tonal-well px-3.5 py-1.5 rounded-lg">
+                  Port: 12 km to Sea Port
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">
+                <span className="tonal-well px-3.5 py-1.5 rounded-lg">
                   Airport: 18 km to Shah Amanat Intl
                 </span>
               </div>
             </div>
 
-            {/* Direct Google Maps Direction Button */}
-            <div className="shrink-0 pt-2 md:pt-0 border-t md:border-t-0 md:border-l border-slate-800 md:pl-5">
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full md:w-auto py-2.5 sm:py-3.5 px-5 sm:px-6 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-[#55c538] hover:from-blue-500 hover:to-[#72e055] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all hover:scale-[1.02] cursor-pointer"
-              >
-                <Navigation className="w-4 h-4" />
-                <span>Get Directions in Google Maps</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-              </a>
-            </div>
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="accent-bg px-6 py-3.5 rounded-2xl font-medium type-body inline-flex items-center gap-2.5 shrink-0 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Navigation className="w-5 h-5" strokeWidth={1.5} />
+              <span>Google Maps</span>
+              <ExternalLink className="w-4 h-4 opacity-80" strokeWidth={1.5} />
+            </a>
           </div>
         </div>
       </div>

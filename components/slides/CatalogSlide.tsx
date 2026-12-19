@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
-import { Sparkles, ImageIcon, ChevronDown } from "lucide-react";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
+import { usePinnedDualRowScroll } from "@/hooks/usePinnedDualRowScroll";
+import { ImageIcon, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -14,12 +17,16 @@ interface FrameProps {
   id: number;
   label: string;
   aspectClass: string;
+  onSelect: (id: number) => void;
+  enableMobileReveal?: boolean;
 }
 
 const PinterestFrameItem: React.FC<FrameProps> = ({
   id,
   label,
   aspectClass,
+  onSelect,
+  enableMobileReveal = true,
 }) => {
   const [imgSrc, setImgSrc] = useState<string>(`/Product Images/${id}.webp`);
   const [hasError, setHasError] = useState(false);
@@ -33,12 +40,15 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
   };
 
   return (
-    <div
+    <button
+      type="button"
+      {...(enableMobileReveal ? { "data-reveal": true } : {})}
+      onClick={() => onSelect(id)}
       style={{
         background:
-          "radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f4f6 45%, #e2e2e8 100%)",
+          "radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f4f6 45%, #e6e8ee 100%)",
       }}
-      className={`group relative w-full ${aspectClass} rounded-xl p-1 flex flex-col items-center justify-center overflow-hidden select-none border-none shadow-none md:shadow-md hover:shadow-none md:hover:shadow-xl hover:scale-[1.03] transition-all duration-200 cursor-pointer`}
+      className={`group relative w-full ${aspectClass} rounded-xl md:rounded-2xl p-1 md:p-2 flex flex-col items-center justify-center overflow-hidden select-none border-0 transition-transform duration-200 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
     >
       {!hasError ? (
         <div className="relative w-full h-full rounded-lg overflow-hidden flex items-center justify-center">
@@ -49,35 +59,88 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
             unoptimized
             onError={handleError}
             sizes="(max-width: 768px) 33vw, 12vw"
-            className="object-contain object-center p-0.5 sm:p-1"
+            className="object-contain object-center p-1"
           />
         </div>
       ) : (
-        <div className="w-full h-full rounded-lg border border-dashed border-slate-400 flex flex-col items-center justify-center text-center p-1">
-          <div className="w-4 h-4 rounded-md bg-slate-300/80 flex items-center justify-center text-slate-500 mb-0.5">
-            <ImageIcon className="w-3 h-3" />
-          </div>
-          <span className="text-[9px] sm:text-[10px] font-black text-slate-500 uppercase">
+        <div className="w-full h-full rounded-lg bg-[#eef1f6] flex flex-col items-center justify-center text-center p-1">
+          <ImageIcon className="w-4 h-4 text-slate-400 mb-1" strokeWidth={1.5} />
+          <span className="text-[10px] font-medium text-slate-500">
             {label}
           </span>
         </div>
       )}
-    </div>
+    </button>
+  );
+};
+
+const LightboxImage: React.FC<{ id: number; label: string }> = ({
+  id,
+  label,
+}) => {
+  const [src, setSrc] = useState(`/Product Images/${id}.webp`);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(`/Product Images/${id}.webp`);
+    setFailed(false);
+  }, [id]);
+
+  if (failed) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 gap-2">
+        <ImageIcon className="w-8 h-8" strokeWidth={1.5} />
+        <span className="text-xs font-medium">{label}</span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={label}
+      fill
+      unoptimized
+      onError={() => {
+        if (src.endsWith(".webp")) {
+          setSrc(`/Product Images/${id}.png`);
+        } else {
+          setFailed(true);
+        }
+      }}
+      sizes="(max-width: 768px) 92vw, 520px"
+      className="object-contain object-center p-4"
+    />
   );
 };
 
 export const CatalogSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
+  const rowViewportRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const rowTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const progressFillRef = useRef<HTMLDivElement>(null);
 
-  // Desktop initially loads 27 items (3 rows of 9), mobile initially loads 12 items (4 rows of 3)
   const [visibleCount, setVisibleCount] = useState(27);
   const [isMobile, setIsMobile] = useState(false);
+  const [selectedLookId, setSelectedLookId] = useState<number | null>(null);
+
+  useMobileReveal(containerRef, [visibleCount]);
+  const { stepPinnedScroll } = usePinnedDualRowScroll(
+    containerRef,
+    rowViewportRefs,
+    rowTrackRefs,
+    progressFillRef,
+    {
+      distanceMultiplier: 0.75,
+      minDistance: 1800,
+      maxDistance: 3600,
+      stepFraction: 0.2,
+    }
+  );
 
   useEffect(() => {
     const checkMobile = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
+      setIsMobile(window.innerWidth < 768);
     };
 
     checkMobile();
@@ -94,9 +157,31 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
     label: `Look ${String(i + 1).padStart(2, "0")}`,
   }));
 
-  const visibleFrames = totalFrames.slice(0, visibleCount);
+  const desktopFrameRows = [
+    totalFrames.slice(0, 40),
+    totalFrames.slice(40, 80),
+  ];
 
-  // Varied Pinterest aspect patterns across 9 columns
+  const visibleFrames = totalFrames.slice(0, visibleCount);
+  const lightboxTotalCount = isMobile ? visibleFrames.length : totalFrames.length;
+
+  useEffect(() => {
+    if (selectedLookId === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedLookId(null);
+      if (e.key === "ArrowLeft") {
+        setSelectedLookId((prev) => (prev && prev > 1 ? prev - 1 : prev));
+      }
+      if (e.key === "ArrowRight") {
+        setSelectedLookId((prev) =>
+          prev && prev < lightboxTotalCount ? prev + 1 : prev
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedLookId, lightboxTotalCount]);
+
   const aspectPatterns = [
     ["aspect-[3/4.2]", "aspect-[3/4]", "aspect-[2/3]", "aspect-[4/5]"],
     ["aspect-[2/3]", "aspect-[4/5]", "aspect-[3/4.2]", "aspect-[3/4]"],
@@ -115,62 +200,105 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
   };
 
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full min-h-full p-4 sm:p-6 md:p-8 lg:p-10 xl:p-12 flex flex-col justify-between gap-4 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-0 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12 overflow-visible"
       >
-
-        {/* 1. Header */}
+        {/* Header */}
         <div
-          ref={headerRef}
-          className="shrink-0 flex items-center justify-center md:justify-between w-full"
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5 md:px-12 lg:px-16 xl:px-24"
         >
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-1.5 sm:w-2.5 h-6 sm:h-11 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-[11px] sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                Garment Lookbook & Portfolio
-              </div>
-              <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-normal">
-                PRODUCT IMAGES
-              </h2>
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
-            </div>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
-            <Sparkles className="w-4 h-4 text-[#55c538]" />
-            <span>Showing {visibleFrames.length} of 80 Looks</span>
-          </div>
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            Product images
+          </h2>
+          <span className="hidden md:block type-meta ink-muted tabular-nums">
+            80 garment looks / Scroll to glide or click to preview
+          </span>
+          <span className="block md:hidden text-xs ink-muted tabular-nums">
+            Showing {visibleFrames.length} of 80 looks, tap any image to preview
+          </span>
         </div>
 
-        {/* 2. DESKTOP VIEW: 9-Column Pinterest Stream Grid */}
-        <div className="hidden md:grid md:grid-cols-9 gap-2.5 lg:gap-3 w-full my-auto items-start">
-          {Array.from({ length: 9 }, (_, colIdx) => (
-            <div key={colIdx} className="flex flex-col gap-2.5 lg:gap-3 w-full">
-              {visibleFrames
-                .filter((_, idx) => idx % 9 === colIdx)
-                .map((frame, itemIdx) => {
-                  const patterns = aspectPatterns[colIdx];
-                  const aspect = patterns[itemIdx % patterns.length];
-                  return (
-                    <PinterestFrameItem
+        {/* Desktop 2-Row Compact Scroll-Pinned Lookbook Showcase */}
+        <div className="hidden md:flex flex-col gap-4 w-full">
+          <div className="flex flex-col gap-3.5 w-full">
+            {desktopFrameRows.map((rowFrames, rowIdx) => (
+              <div
+                key={rowIdx}
+                ref={(el) => {
+                  rowViewportRefs.current[rowIdx] = el;
+                }}
+                className="w-full overflow-hidden py-1"
+              >
+                <div
+                  ref={(el) => {
+                    rowTrackRefs.current[rowIdx] = el;
+                  }}
+                  className="flex w-full will-change-transform"
+                >
+                  {rowFrames.map((frame) => (
+                    <div
                       key={frame.id}
-                      id={frame.id}
-                      label={frame.label}
-                      aspectClass={aspect}
-                    />
-                  );
-                })}
+                      className="shrink-0 w-1/6 lg:w-[12.5%] xl:w-[10%] px-2 select-none"
+                    >
+                      <PinterestFrameItem
+                        id={frame.id}
+                        label={frame.label}
+                        aspectClass="aspect-[3/4]"
+                        enableMobileReveal={false}
+                        onSelect={setSelectedLookId}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-6 pt-1 md:px-12 lg:px-16 xl:px-24">
+            <div className="flex items-center gap-4">
+              <div className="tonal-well h-1.5 w-44 lg:w-56 shrink-0 rounded-full overflow-hidden">
+                <div
+                  ref={progressFillRef}
+                  className="accent-bg h-full w-full origin-left"
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </div>
+              <span className="type-meta ink-muted whitespace-nowrap">
+                Scroll through all 80 looks / Click any frame for lightbox
+              </span>
             </div>
-          ))}
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => stepPinnedScroll(-1)}
+                aria-label="Scroll looks backward"
+                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepPinnedScroll(1)}
+                aria-label="Scroll looks forward"
+                className="tonal-well w-11 h-11 rounded-full flex items-center justify-center ink-primary active:scale-95 transition-transform cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* 3. MOBILE VIEW: 3-Column Pinterest Stream Grid */}
-        <div className="grid md:hidden grid-cols-3 gap-2 w-full my-auto items-start">
+        {/* Mobile 3-Column Masonry Lookbook */}
+        <div className="grid md:hidden grid-cols-3 gap-2.5 w-full items-start">
           {Array.from({ length: 3 }, (_, colIdx) => (
-            <div key={colIdx} className="flex flex-col gap-2 w-full">
+            <div key={colIdx} className="flex flex-col gap-2.5 w-full">
               {visibleFrames
                 .filter((_, idx) => idx % 3 === colIdx)
                 .map((frame, itemIdx) => {
@@ -182,6 +310,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                       id={frame.id}
                       label={frame.label}
                       aspectClass={aspect}
+                      onSelect={setSelectedLookId}
                     />
                   );
                 })}
@@ -189,20 +318,93 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
           ))}
         </div>
 
-        {/* 4. Load More Button (Desktop + Mobile) */}
+        {/* Load More Button (Mobile Only) */}
         {visibleCount < 80 && (
-          <div className="shrink-0 pt-3 pb-2 flex flex-col items-center justify-center">
+          <div data-reveal className="pt-1 flex md:hidden justify-center">
             <button
               type="button"
               onClick={handleLoadMore}
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-[#55c538] hover:bg-[#72e055] text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-md active:scale-95 transition-all"
+              className="accent-bg inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-0 active:scale-[0.98] transition-all cursor-pointer"
             >
-              <span>Load More</span>
-              <ChevronDown className="w-4 h-4" />
+              <span>Load more</span>
+              <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         )}
       </div>
+
+      {/* Full-Screen Borderless Lookbook Lightbox (Desktop & Mobile) */}
+      {selectedLookId !== null &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="lightbox-backdrop fixed inset-0 z-[9990] backdrop-blur-md flex flex-col items-center justify-center p-4 mobile-scale-in"
+            onClick={() => setSelectedLookId(null)}
+          >
+            <div
+              className="relative w-full max-w-sm md:max-w-md flex flex-col items-center gap-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-full flex items-center justify-between px-1">
+                <span className="ink-primary text-xs md:text-sm font-semibold tabular-nums">
+                  Look {String(selectedLookId).padStart(2, "0")} · {selectedLookId} /{" "}
+                  {lightboxTotalCount}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close preview"
+                  onClick={() => setSelectedLookId(null)}
+                  className="tonal-well w-9 h-9 rounded-full flex items-center justify-center border-0 active:scale-95 transition-transform cursor-pointer"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+              </div>
+
+              <div
+                className="relative w-full aspect-[3/4] max-h-[68dvh] rounded-2xl overflow-hidden shadow-xl"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f4f6 45%, #e6e8ee 100%)",
+                }}
+              >
+                <LightboxImage
+                  id={selectedLookId}
+                  label={`Look ${String(selectedLookId).padStart(2, "0")}`}
+                />
+              </div>
+
+              <div className="flex items-center justify-center gap-4 pt-1">
+                <button
+                  type="button"
+                  aria-label="Previous look"
+                  disabled={selectedLookId <= 1}
+                  onClick={() =>
+                    setSelectedLookId((prev) =>
+                      prev && prev > 1 ? prev - 1 : prev
+                    )
+                  }
+                  className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next look"
+                  disabled={selectedLookId >= lightboxTotalCount}
+                  onClick={() =>
+                    setSelectedLookId((prev) =>
+                      prev && prev < lightboxTotalCount ? prev + 1 : prev
+                    )
+                  }
+                  className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </AspectWrapper>
   );
 };

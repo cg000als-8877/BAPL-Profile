@@ -1,146 +1,134 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
-import gsap from "gsap";
-import { ShieldCheck, CheckCircle2 } from "lucide-react";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
 
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
 }
 
-export const CertificationsSlide: React.FC<SlideProps> = ({ isActive }) => {
+export const CertificationsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+
+  useMobileReveal(containerRef);
 
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full min-h-full p-4 sm:p-8 md:p-12 lg:p-14 flex flex-col justify-between gap-3 sm:gap-5 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
       >
-
-        {/* 1. Header */}
-        <div ref={headerRef} className="shrink-0 flex items-center justify-center md:justify-between w-full">
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-1.5 sm:w-2.5 h-6 sm:h-11 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-[11px] sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                Ethical & Safety Standards
-              </div>
-              <h2 className="text-lg xs:text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-normal whitespace-nowrap">
-                WE ARE CERTIFIED BY
-              </h2>
-              {/* Thin line under title and subtitle on mobile */}
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
-            </div>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
-            <ShieldCheck className="w-4 h-4 text-[#55c538]" />
-            <span>Globally Audited Compliance</span>
-          </div>
+        {/* Header */}
+        <div
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5"
+        >
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            We are certified by
+          </h2>
+          <span
+            data-desktop-split="words"
+            className="text-xs md:text-base type-meta ink-muted"
+          >
+            Globally audited compliance
+          </span>
         </div>
 
-        {/* 2. Bento Grid of Certifications: 100% Flexible to Logo Dimensions, Zero Cropping */}
-        <div
-          ref={gridRef}
-          className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6 min-h-0 items-stretch"
-        >
+        {/* 2-Column Certification Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-7 xl:gap-10 items-stretch">
           {/* Card 1: amfori BSCI */}
-          <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card border border-indigo-500/35 bg-[#091426]/90 flex flex-col justify-between h-full shadow-2xl">
-            <div>
-              <div className="mb-2 sm:mb-3">
-                <span className="text-xs sm:text-base font-black uppercase text-indigo-400 tracking-wider">
-                  Social & Workplace Compliance
-                </span>
+          <div
+            data-reveal
+            className="tonal-card p-5 md:p-8 xl:p-10 rounded-2xl md:rounded-3xl flex flex-col justify-between gap-4 md:gap-6"
+          >
+            <div className="space-y-3 md:space-y-5">
+              <div className="accent-text text-xs type-meta font-semibold">
+                Social &amp; workplace compliance
               </div>
 
-              {/* Stacked Flexible Logo Frames for BSCI and amfori */}
-              <div className="flex flex-col gap-2.5 sm:gap-3.5 mb-3 sm:mb-4">
-                {/* BSCI Flexible Card (Exact 1019/290 Aspect Ratio) */}
-                <div className="bg-white/95 hover:bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-lg relative w-full aspect-[1019/290] flex items-center justify-center transition-all overflow-hidden">
+              <div className="flex flex-col gap-3 md:gap-4">
+                <div className="bg-[#eef1f6] rounded-xl md:rounded-2xl p-3 md:p-4 relative w-full aspect-[1019/290] flex items-center justify-center overflow-hidden">
                   <Image
                     src="/logos/certifications/bsci.png"
                     alt="BSCI Business Social Compliance Initiative"
                     fill
                     priority
                     unoptimized
-                    sizes="(max-width: 768px) 90vw, 40vw"
-                    className="object-contain object-center p-1 sm:p-2"
+                    sizes="(max-width: 768px) 90vw, 44vw"
+                    className="object-contain object-center p-1.5"
                   />
                 </div>
 
-                {/* amfori Flexible Card (Exact 1223/315 Aspect Ratio) */}
-                <div className="bg-white/95 hover:bg-white rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-lg relative w-full aspect-[1223/315] flex items-center justify-center transition-all overflow-hidden">
+                <div className="bg-[#eef1f6] rounded-xl md:rounded-2xl p-3 md:p-4 relative w-full aspect-[1223/315] flex items-center justify-center overflow-hidden">
                   <Image
                     src="/logos/certifications/amfori.png"
                     alt="amfori BSCI Global Trade Association"
                     fill
                     priority
                     unoptimized
-                    sizes="(max-width: 768px) 90vw, 40vw"
-                    className="object-contain object-center p-1 sm:p-2"
+                    sizes="(max-width: 768px) 90vw, 44vw"
+                    className="object-contain object-center p-1.5"
                   />
                 </div>
               </div>
 
-              <h3 className="text-sm sm:text-xl font-black text-white mb-0.5">
-                amfori BSCI Certified
-              </h3>
-              <div className="text-xs sm:text-sm text-slate-400 font-normal tracking-wide uppercase mb-1 sm:mb-1.5">
-                Global Standard
+              <div>
+                <h3 className="ink-primary text-base type-card-title font-semibold">
+                  amfori BSCI Certified
+                </h3>
+                <div className="ink-muted text-xs type-meta mt-0.5 md:mt-1">Global standard</div>
+                <p className="ink-secondary text-xs type-body leading-relaxed mt-2 md:mt-3">
+                  Audited for workplace safety, fair worker compensation, ethical labor practices, and transparent supply chain standards.
+                </p>
               </div>
-              <p className="text-xs sm:text-sm md:text-base text-slate-200 leading-snug sm:leading-relaxed">
-                Audited for rigorous workplace safety, fair worker compensation, ethical labor practices, and transparent supply chain standards.
-              </p>
             </div>
 
-            <div className="pt-2 sm:pt-3 border-t border-slate-800 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-xs text-slate-300">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538] shrink-0" />
-              <span>Full compliance with international ethical audit benchmarks</span>
+            <div className="tonal-well px-3.5 py-2.5 md:px-5 md:py-3.5 rounded-xl text-xs type-meta ink-secondary">
+              Compliant with international ethical audit benchmarks
             </div>
           </div>
 
-          {/* Card 2: OEKO-TEX Standard 100 (Flexible to Natural 963x606 Aspect Ratio with Zero Cropping) */}
-          <div className="p-4 sm:p-6 md:p-7 rounded-2xl cyber-card border border-emerald-500/35 bg-[#091426]/90 flex flex-col justify-between h-full shadow-2xl">
-            <div>
-              <div className="mb-2 sm:mb-3">
-                <span className="text-xs sm:text-base font-black uppercase text-[#72e055] tracking-wider">
-                  Chemical Safety & Ecology
-                </span>
+          {/* Card 2: OEKO-TEX Standard 100 */}
+          <div
+            data-reveal
+            className="tonal-card p-5 md:p-8 xl:p-10 rounded-2xl md:rounded-3xl flex flex-col justify-between gap-4 md:gap-6"
+          >
+            <div className="space-y-3 md:space-y-5">
+              <div className="accent-text text-xs type-meta font-semibold">
+                Chemical safety &amp; ecology
               </div>
 
-              {/* Flexible White Showcase Card matching exact natural 963/606 aspect ratio */}
-              <div className="bg-white/95 hover:bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-xl relative w-full aspect-[963/606] max-h-[300px] flex items-center justify-center mb-3 sm:mb-4 transition-all overflow-hidden">
+              <div className="bg-[#eef1f6] rounded-xl md:rounded-2xl p-4 md:p-5 relative w-full aspect-[963/606] max-h-[280px] md:max-h-[340px] flex items-center justify-center overflow-hidden">
                 <Image
                   src="/logos/certifications/eee.png"
                   alt="OEKO-TEX Standard 100 Confidence in Textiles"
                   fill
                   priority
                   unoptimized
-                  sizes="(max-width: 768px) 90vw, 40vw"
-                  className="object-contain object-center p-1.5 sm:p-2.5"
+                  sizes="(max-width: 768px) 90vw, 44vw"
+                  className="object-contain object-center p-2"
                 />
               </div>
 
-              <h3 className="text-sm sm:text-xl font-black text-white mb-0.5">
-                OEKO-TEX® Standard 100
-              </h3>
-              <div className="text-xs sm:text-sm text-slate-400 font-normal tracking-wide uppercase mb-1 sm:mb-1.5">
-                Safe Skin Test
+              <div>
+                <h3 className="ink-primary text-base type-card-title font-semibold">
+                  OEKO-TEX® Standard 100
+                </h3>
+                <div className="ink-muted text-xs type-meta mt-0.5 md:mt-1">Safe skin test</div>
+                <p className="ink-secondary text-xs type-body leading-relaxed mt-2 md:mt-3">
+                  Laboratory-tested and verified free from harmful chemical substances and toxic dyes across all textile layers.
+                </p>
               </div>
-              <p className="text-xs sm:text-sm md:text-base text-slate-200 leading-snug sm:leading-relaxed">
-                Certified Confidence in Textiles, rigorously laboratory-tested and verified free from harmful chemical substances and toxic dyes.
-              </p>
             </div>
 
-            <div className="pt-2 sm:pt-3 border-t border-slate-800 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-xs text-slate-300">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538] shrink-0" />
-              <span>Safe for infant, toddler, children, and adult garments</span>
+            <div className="tonal-well px-3.5 py-2.5 md:px-5 md:py-3.5 rounded-xl text-xs type-meta ink-secondary">
+              Safe for infant, children, and adult garments
             </div>
           </div>
         </div>

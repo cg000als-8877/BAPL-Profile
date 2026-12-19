@@ -1,248 +1,93 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import React, { useRef } from "react";
 import { AspectWrapper } from "../AspectWrapper";
-import gsap from "gsap";
-import { Sparkles, CheckCircle2, ImageIcon, ChevronDown } from "lucide-react";
+import { useMobileReveal } from "@/hooks/useMobileReveal";
 
 interface SlideProps {
   isActive: boolean;
 }
 
-interface FrameProps {
-  id: number;
-  label: string;
-  aspectClass: string;
-}
+const PRODUCT_CATEGORIES = [
+  {
+    id: "01",
+    title: "Denim wear",
+    items: ["Basic 5-pocket jeans", "Denim shorts", "Cargo & joggers"],
+  },
+  {
+    id: "02",
+    title: "T-shirts & polos",
+    items: ["Polo shirts", "Single jersey tops", "Printed t-shirts"],
+  },
+  {
+    id: "03",
+    title: "Hoodies & sweats",
+    items: ["Fleece hoodies", "Sweatshirts", "Track & jogger pants"],
+  },
+  {
+    id: "04",
+    title: "Pants & trousers",
+    items: ["Chino pants", "Cargo trousers", "Casual bottoms"],
+  },
+  {
+    id: "05",
+    title: "Active & swimwear",
+    items: ["Board shorts", "Performance shorts", "Athletic gear"],
+  },
+  {
+    id: "06",
+    title: "Knit & woven tops",
+    items: ["Tank tops", "Fashion tops", "Woven casuals"],
+  },
+];
 
-const MobilePinterestFrameItem: React.FC<FrameProps> = ({
-  id,
-  label,
-  aspectClass,
-}) => {
-  const [imgSrc, setImgSrc] = useState<string>(`/Product Images/${id}.webp`);
-  const [hasError, setHasError] = useState(false);
-
-  const handleError = () => {
-    if (imgSrc.endsWith(".webp")) {
-      setImgSrc(`/Product Images/${id}.png`);
-    } else {
-      setHasError(true);
-    }
-  };
-
-  return (
-    <div
-      style={{
-        background:
-          "radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f4f6 45%, #e2e2e8 100%)",
-      }}
-      className={`group relative w-full ${aspectClass} rounded-xl p-1 flex flex-col items-center justify-center overflow-hidden select-none border-none`}
-    >
-      {!hasError ? (
-        <div className="relative w-full h-full rounded-lg overflow-hidden flex items-center justify-center">
-          <Image
-            src={imgSrc}
-            alt={label}
-            fill
-            unoptimized
-            onError={handleError}
-            sizes="33vw"
-            className="object-contain object-center p-1"
-          />
-        </div>
-      ) : (
-        <div className="w-full h-full rounded-xl border border-dashed border-slate-400 flex flex-col items-center justify-center text-center p-1">
-          <div className="w-4 h-4 rounded-md bg-slate-300/80 flex items-center justify-center text-slate-500 mb-0.5">
-            <ImageIcon className="w-3 h-3" />
-          </div>
-          <span className="text-[10px] font-black text-slate-500">
-            {label}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export const ProductsSlide: React.FC<SlideProps> = ({ isActive }) => {
+export const ProductsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const mobileStackRef = useRef<HTMLDivElement>(null);
-  const desktopGridRef = useRef<HTMLDivElement>(null);
 
-  // Mobile Pagination State: Initial 12 images
-  const [visibleCount, setVisibleCount] = useState(12);
-
-  const products = [
-    {
-      id: "01",
-      title: "Denim Wear",
-      items: ["Basic 5 Pocket Jeans", "Denim Shorts", "Cargo & Joggers"],
-      border: "border-blue-500/35",
-      bg: "bg-blue-500/10",
-    },
-    {
-      id: "02",
-      title: "T-Shirts & Polos",
-      items: ["Polo Shirts", "Single Jersey Tops", "Printed T-Shirts"],
-      border: "border-emerald-500/35",
-      bg: "bg-emerald-500/10",
-    },
-    {
-      id: "03",
-      title: "Hoodies & Sweats",
-      items: ["Fleece Hoodies", "Sweatshirts", "Track & Jogger Pants"],
-      border: "border-purple-500/35",
-      bg: "bg-purple-500/10",
-    },
-    {
-      id: "04",
-      title: "Pants & Trousers",
-      items: ["Chino Pants", "Cargo Trousers", "Casual Bottoms"],
-      border: "border-amber-500/35",
-      bg: "bg-amber-500/10",
-    },
-    {
-      id: "05",
-      title: "Active & Swimwear",
-      items: ["Board Shorts", "Performance Shorts", "Athletic Gear"],
-      border: "border-cyan-500/35",
-      bg: "bg-cyan-500/10",
-    },
-    {
-      id: "06",
-      title: "Knit & Woven Tops",
-      items: ["Tank Tops", "Fashion Tops", "Woven Casuals"],
-      border: "border-rose-500/35",
-      bg: "bg-rose-500/10",
-    },
-  ];
-
-  // 80 Frames lookbook (paginated on mobile)
-  const catalogFrames = Array.from({ length: 80 }, (_, i) => ({
-    id: i + 1,
-    label: `Look ${String(i + 1).padStart(2, "0")}`,
-  }));
-
-  const visibleFrames = catalogFrames.slice(0, visibleCount);
-
-  const col1Aspects = [
-    "aspect-[3/4.2]",
-    "aspect-[3/4]",
-    "aspect-[2/3]",
-    "aspect-[4/5]",
-  ];
-  const col2Aspects = [
-    "aspect-[2/3]",
-    "aspect-[4/5]",
-    "aspect-[3/4.2]",
-    "aspect-[3/4]",
-  ];
-  const col3Aspects = [
-    "aspect-[3/4]",
-    "aspect-[2/3]",
-    "aspect-[4/5]",
-    "aspect-[3/4.2]",
-  ];
+  useMobileReveal(containerRef);
 
   return (
-    <AspectWrapper className="bg-transparent text-white">
+    <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full min-h-full p-4 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-between gap-3 sm:gap-4 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
       >
-
-        {/* 1. Header */}
-        <div ref={headerRef} className="shrink-0 flex items-center justify-center md:justify-between w-full">
-          <div className="flex flex-col items-center text-center md:flex-row md:items-center md:text-left gap-2.5 sm:gap-4 w-full md:w-auto">
-            <div className="hidden md:block w-1.5 sm:w-2.5 h-6 sm:h-11 bg-[#55c538] rounded-full glow-bar" />
-            <div className="flex flex-col items-center md:items-start text-center md:text-left">
-              <div className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#72e055]">
-                Manufacturing Scope
-              </div>
-              <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-normal">
-                OUR PRODUCTS
-              </h2>
-              {/* Thin line under title and subtitle on mobile */}
-              <div className="block md:hidden w-20 h-[1.5px] bg-gradient-to-r from-transparent via-[#55c538] to-transparent rounded-full mt-2" />
-            </div>
-          </div>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 cyber-pill rounded-full text-xs md:text-sm font-bold text-slate-200 shadow-md">
-            <Sparkles className="w-4 h-4 text-[#55c538]" />
-            <span>Knit & Woven Apparel</span>
-          </div>
+        {/* Header */}
+        <div
+          data-reveal
+          className="flex flex-col items-center text-center gap-1 md:gap-1.5"
+        >
+          <h2
+            data-desktop-split="words"
+            className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
+          >
+            Our products
+          </h2>
+          <span
+            data-desktop-split="words"
+            className="text-xs md:text-base type-meta ink-muted"
+          >
+            Knit &amp; woven apparel
+          </span>
         </div>
 
-        {/* 2. MOBILE VIEW: 6 Product Categories (2-Column Grid) */}
-        <div
-          ref={mobileStackRef}
-          className="grid grid-cols-2 gap-2.5 md:hidden w-full"
-        >
-          {products.map((p) => (
+        {/* Clean Borderless Specimen Grid (2 cols mobile, 3 cols desktop) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 xl:gap-8">
+          {PRODUCT_CATEGORIES.map((category) => (
             <div
-              key={p.id}
-              className={`p-3 rounded-2xl cyber-card border ${p.border} bg-[#091426]/95 flex flex-col justify-between shadow-md`}
+              key={category.id}
+              data-reveal
+              className="tonal-card p-4 md:p-8 xl:p-10 rounded-2xl md:rounded-3xl flex flex-col justify-start gap-3 md:gap-6 hover:-translate-y-0.5"
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-black text-slate-400">
-                  {p.id}
-                </span>
-              </div>
-              <h3 className="text-[13px] sm:text-sm font-black text-white leading-tight mb-1.5">
-                {p.title}
+              <h3 className="ink-primary text-sm type-card-title font-semibold leading-snug">
+                {category.title}
               </h3>
 
-              <div className="space-y-1 pt-1.5 border-t border-slate-800/80">
-                {p.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-1.5 text-[11.5px] text-slate-200 font-medium truncate"
-                  >
-                    <CheckCircle2 className="w-3 h-3 text-[#55c538] shrink-0" />
-                    <span className="truncate">{item}</span>
-                  </div>
+              <ul className="space-y-1.5 md:space-y-3 text-xs type-body ink-secondary font-normal leading-snug">
+                {category.items.map((item, idx) => (
+                  <li key={idx}>{item}</li>
                 ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* 3. DESKTOP VIEW: Spacious 3x2 Bento Grid */}
-        <div
-          ref={desktopGridRef}
-          className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 flex-1 min-h-0 content-center"
-        >
-          {products.map((p) => (
-            <div
-              key={p.id}
-              className={`p-5 md:p-6 lg:p-7 rounded-2xl cyber-card border ${p.border} bg-[#091426]/95 flex flex-col justify-between shadow-2xl hover:border-[#55c538] hover:scale-[1.02] transition-all`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2 sm:mb-3">
-                  <span className="text-sm font-black text-slate-400">
-                    {p.id}
-                  </span>
-                </div>
-                <h3 className="text-lg md:text-xl lg:text-2xl font-black text-white mb-2 sm:mb-3 tracking-normal">
-                  {p.title}
-                </h3>
-              </div>
-
-              {/* Item List */}
-              <div className="space-y-2 pt-2.5 border-t border-slate-800/80">
-                {p.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2 text-xs md:text-sm lg:text-base text-slate-200 font-medium"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#55c538] shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>

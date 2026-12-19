@@ -1,14 +1,59 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   :root {
-    --brand-green: #55c538;
-    --brand-green-dark: #3a8e24;
-    --brand-green-light: #72e055;
-    --brand-dark-base: #050811;
-    --brand-dark-slate: #080d1a;
-    --brand-card-surface: rgba(13, 20, 36, 0.75);
-    --brand-border: rgba(255, 255, 255, 0.08);
+    --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Final Theme: Oxford Navy & Warm Stone */
+    --surface-day-canvas: #f5f4f0;
+    --surface-day-card: #fdfcf9;
+    --surface-day-card-glass: rgba(253, 252, 249, 0.78);
+    --surface-day-well: #eae8e1;
+    --surface-day-well-glass: rgba(234, 232, 225, 0.68);
+    --surface-day-row-alt: rgba(18, 20, 23, 0.032);
+    --ink-day-primary: #121417;
+    --ink-day-secondary: #4b4e54;
+    --ink-day-muted: #6d7075;
+    --eyebrow-day: #60636a;
+    --accent-day: #1b365d;
+    --cta-day-bg: #1b365d;
+    --cta-day-hover: #132642;
+    --cta-day-text: #fdfcf9;
+    --accent-day-tint: rgba(27, 54, 93, 0.085);
+
+    --surface-night-canvas: #101216;
+    --surface-night-card: #171a20;
+    --surface-night-card-glass: rgba(23, 26, 32, 0.78);
+    --surface-night-well: #1f242c;
+    --surface-night-well-glass: rgba(31, 36, 44, 0.72);
+    --surface-night-row-alt: rgba(241, 239, 233, 0.035);
+    --ink-night-primary: #f1efe9;
+    --ink-night-secondary: #a5a39e;
+    --ink-night-muted: #7e7d79;
+    --eyebrow-night: #94928c;
+    --accent-night: #8da9c4;
+    --accent-night-soft: #8da9c4;
+    --cta-night-bg: #f1efe9;
+    --cta-night-hover: #dfdcca;
+    --cta-night-text: #101216;
+    --accent-night-tint: rgba(141, 169, 196, 0.13);
+
+    --orb-d1: rgba(27, 54, 93, 0.12);
+    --orb-d2: rgba(140, 128, 108, 0.09);
+    --orb-d3: rgba(162, 149, 125, 0.08);
+    --orb-d4: rgba(45, 76, 118, 0.10);
+    --orb-d5: rgba(88, 108, 134, 0.09);
+
+    --orb-n1: rgba(46, 78, 122, 0.16);
+    --orb-n2: rgba(124, 116, 102, 0.09);
+    --orb-n3: rgba(148, 138, 120, 0.07);
+    --orb-n4: rgba(54, 88, 132, 0.13);
+    --orb-n5: rgba(82, 112, 148, 0.10);
   }
 
   * {
@@ -27,899 +72,863 @@
 
   html,
   body {
-    height: 100%;
-    height: 100dvh;
     width: 100%;
-    overflow: hidden;
-    background-color: #111419;
-    color: #f8fafc;
-    user-select: none;
+    height: auto;
+    min-height: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--surface-day-canvas);
+    color: var(--ink-day-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    word-spacing: 0.06em;
-    letter-spacing: 0.015em;
+    scroll-behavior: auto;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    word-spacing: 0.18em !important;
-    letter-spacing: 0.02em !important;
+    word-spacing: normal;
+    text-wrap: balance;
   }
 
-  p, span, a, li {
-    word-spacing: 0.06em;
+  p {
+    text-wrap: pretty;
   }
 }
 
 /* ============================================================
-   MOBILE VIEW: Fluid Continuous Vertical Scroll Layout (< 768px)
+   GLOBAL ANIMATION KEYFRAMES & MOTION PRIMITIVES
    ============================================================ */
-@keyframes strokeGlowPulse {
+@keyframes heroSettle {
+  0% {
+    opacity: 0.9;
+    transform: scale(1.035) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+@keyframes fadeRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes upFloat {
   0%, 100% {
-    border-color: rgba(85, 197, 56, 0.35);
-    box-shadow: 0 0 6px rgba(85, 197, 56, 0.15);
+    transform: translate3d(0, 1.5px, 0);
   }
   50% {
-    border-color: rgba(114, 224, 85, 0.95);
-    box-shadow: 0 0 12px rgba(114, 224, 85, 0.4);
+    transform: translate3d(0, -2.5px, 0);
   }
 }
 
-.anim-stroke-button {
-  border: 1px solid rgba(85, 197, 56, 0.4);
-  animation: strokeGlowPulse 2s ease-in-out infinite !important;
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+.mobile-hero-img-anim {
+  animation: heroSettle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mobile-hero-stagger-1 {
+  animation: fadeRise 440ms var(--ease-standard) 40ms both;
+}
+
+.mobile-hero-stagger-2 {
+  animation: fadeRise 440ms var(--ease-standard) 110ms both;
+}
+
+.mobile-hero-stagger-3 {
+  animation: fadeRise 440ms var(--ease-standard) 180ms both;
+}
+
+.mobile-up-float {
+  animation: upFloat 1.8s var(--ease-standard) infinite;
+}
+
+.mobile-scale-in {
+  animation: scaleIn 220ms var(--ease-standard) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-hero-img-anim,
+  .mobile-hero-stagger-1,
+  .mobile-hero-stagger-2,
+  .mobile-hero-stagger-3,
+  .mobile-up-float,
+  .mobile-scale-in {
+    animation: none !important;
+  }
+
+  [data-mobile-reveal="pending"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* ============================================================
-   100% STATIC SITE: Remove all animations and transitions globally
+   LAYOUT STRUCTURE (Mobile < 768px & Desktop >= 768px)
    ============================================================ */
-*:not(.anim-stroke-button):not(.anim-stroke-button *),
-*:not(.anim-stroke-button)::before,
-*:not(.anim-stroke-button)::after {
-  animation: none !important;
-  transition: none !important;
+.snap-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: visible;
+}
+
+.slide {
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.slide-content-wrapper,
+.aspect-wrapper {
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
 }
 
 @media (max-width: 767px) {
-  html,
-  body {
-    height: auto !important;
-    min-height: 100% !important;
-    min-height: 100dvh !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .snap-container {
-    height: auto !important;
-    min-height: 100vh;
-    min-height: 100dvh;
-    width: 100% !important;
-    overflow-y: visible !important;
-    overflow-x: hidden !important;
-    scroll-snap-type: none !important;
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 0 !important;
-  }
-
-  .slide {
-    height: auto !important;
-    min-height: auto !important;
-    width: 100% !important;
-    scroll-snap-align: none !important;
-    scroll-snap-stop: normal !important;
-    overflow: visible !important;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-    transform: translate3d(0, 0, 0);
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-  }
-
-  .slide:last-of-type,
-  .slide#slide-10 {
-    padding-bottom: 0 !important;
-  }
-
-  .slide:first-child,
   .slide#slide-1 {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    height: auto !important;
-    min-height: auto !important;
-    max-height: none !important;
-    width: 100% !important;
-    overflow: hidden !important;
-  }
-
-  .slide-content-wrapper {
-    width: 100% !important;
-    height: auto !important;
-    max-width: 100% !important;
-    max-height: none !important;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    overflow-y: visible !important;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-
-  #slide-1 .slide-content-wrapper,
-  #slide-1 .aspect-wrapper {
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 9 / 16 !important;
-    min-height: auto !important;
-    max-height: none !important;
-  }
-
-  .aspect-wrapper {
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: auto !important;
-    max-width: 100% !important;
-    max-height: none !important;
-    border: none !important;
-    border-radius: 0 !important;
-    overflow: visible !important;
-    display: flex;
-    flex-direction: column;
-    background-color: transparent !important;
-    color: inherit;
-    box-shadow: none !important;
-  }
-
-  .desktop-only-controls {
-    display: none !important;
-  }
-
-  .slide-controls-layer {
-    display: none !important;
-    position: absolute !important;
-    pointer-events: none !important;
-  }
-
-  /* Completely Remove Standalone Product Image Slides and Thank You Slide on mobile */
-  #slide-5.slide-catalog-desktop,
-  #slide-6.slide-catalog-desktop,
-  #slide-7.slide-catalog-desktop,
-  .slide-catalog-desktop,
-  #slide-12,
-  .slide-thankyou-desktop {
-    display: none !important;
-    height: 0 !important;
-    width: 0 !important;
-    overflow: hidden !important;
-    position: absolute !important;
-    pointer-events: none !important;
-  }
-}
-
-/* ============================================================
-   DESKTOP VIEW: Continuous Infinite Vertical Scroll Website (>= 768px)
-   ============================================================ */
-@media (min-width: 768px) {
-  html,
-  body {
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    height: auto !important;
-    min-height: 100vh;
-    scroll-behavior: auto !important;
-  }
-
-  .snap-container {
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden !important;
-    overflow-y: visible !important;
-    scroll-snap-type: none !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 100vh;
-  }
-
-  .slide {
-    flex-shrink: 0;
-    width: 100% !important;
-    height: auto !important;
-    min-height: auto;
-    scroll-snap-align: none !important;
-    scroll-snap-stop: normal !important;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    overflow: visible;
-  }
-
-  .slide#slide-1 {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    min-height: auto !important;
-    height: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  .slide-content-wrapper {
-    width: 100% !important;
-    max-width: 82rem !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding-left: 2rem !important;
-    padding-right: 2rem !important;
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-    height: auto !important;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: visible !important;
+    overflow: hidden;
   }
 
   #slide-1 .slide-content-wrapper {
-    max-width: 100% !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    width: 100% !important;
+    aspect-ratio: 9 / 16;
   }
 }
 
-.cyber-card {
-  transform: translate3d(0, 0, 0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
+@media (min-width: 768px) {
+  .slide-content-wrapper {
+    max-width: 100%;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
 
-/* Luxury Cyber Glassmorphic Card Styles */
-.cyber-card {
-  background: rgba(13, 20, 36, 0.75);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.cyber-card:hover {
-  border-color: rgba(85, 197, 56, 0.45);
-  box-shadow: 0 15px 35px -10px rgba(85, 197, 56, 0.18);
-}
-
-.cyber-pill {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-/* Luminous Glow Elements */
-.glow-emerald {
-  box-shadow: 0 0 30px rgba(85, 197, 56, 0.3);
-}
-
-.glow-bar {
-  box-shadow: 0 0 20px rgba(85, 197, 56, 0.6);
+  #slide-1 .slide-content-wrapper {
+    max-width: 100%;
+  }
 }
 
 /* ============================================================
-   DAY MODE / LIGHT THEME LUXURY STYLESHEET
+   SURFACE TOKENS & STRICT BORDERLESS / DOTLESS SYSTEM
+   ============================================================ */
+.tonal-card {
+  border: 0 !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition: transform 180ms var(--ease-standard), opacity 180ms var(--ease-standard);
+}
+
+.tonal-well {
+  border: 0 !important;
+}
+
+.tonal-row:nth-child(even) {
+  border: 0 !important;
+}
+
+/* Ambient Multi-Color Soft Wash Orbs (Zero Slop, GPU-Friendly Radial Gradients) */
+.ambient-orb-1,
+.ambient-orb-2,
+.ambient-orb-3,
+.ambient-orb-4,
+.ambient-orb-5 {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Day Mode Ambient Palette: Restrained Heritage Blue & Mineral Washes */
+html[data-theme="day"] .ambient-orb-1,
+html.day-mode .ambient-orb-1 {
+  background: radial-gradient(circle, var(--orb-d1) 0%, transparent 72%);
+}
+
+html[data-theme="day"] .ambient-orb-2,
+html.day-mode .ambient-orb-2 {
+  background: radial-gradient(circle, var(--orb-d2) 0%, transparent 72%);
+}
+
+html[data-theme="day"] .ambient-orb-3,
+html.day-mode .ambient-orb-3 {
+  background: radial-gradient(circle, var(--orb-d3) 0%, transparent 72%);
+}
+
+html[data-theme="day"] .ambient-orb-4,
+html.day-mode .ambient-orb-4 {
+  background: radial-gradient(circle, var(--orb-d4) 0%, transparent 72%);
+}
+
+html[data-theme="day"] .ambient-orb-5,
+html.day-mode .ambient-orb-5 {
+  background: radial-gradient(circle, var(--orb-d5) 0%, transparent 72%);
+}
+
+/* Night Mode Ambient Palette: Low-Glow Architectural Heritage Washes */
+html:not([data-theme="day"]) .ambient-orb-1,
+html.night-mode .ambient-orb-1,
+html.dark .ambient-orb-1 {
+  background: radial-gradient(circle, var(--orb-n1) 0%, transparent 72%);
+}
+
+html:not([data-theme="day"]) .ambient-orb-2,
+html.night-mode .ambient-orb-2,
+html.dark .ambient-orb-2 {
+  background: radial-gradient(circle, var(--orb-n2) 0%, transparent 72%);
+}
+
+html:not([data-theme="day"]) .ambient-orb-3,
+html.night-mode .ambient-orb-3,
+html.dark .ambient-orb-3 {
+  background: radial-gradient(circle, var(--orb-n3) 0%, transparent 72%);
+}
+
+html:not([data-theme="day"]) .ambient-orb-4,
+html.night-mode .ambient-orb-4,
+html.dark .ambient-orb-4 {
+  background: radial-gradient(circle, var(--orb-n4) 0%, transparent 72%);
+}
+
+html:not([data-theme="day"]) .ambient-orb-5,
+html.night-mode .ambient-orb-5,
+html.dark .ambient-orb-5 {
+  background: radial-gradient(circle, var(--orb-n5) 0%, transparent 72%);
+}
+
+/* Scroll Reveal FOUC Guard (Mobile < 768px) */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-reveal-ready="true"]) {
+    visibility: hidden;
+  }
+}
+
+/* ============================================================
+   DAY MODE (Dynamic Restrained Architectural Palettes)
    ============================================================ */
 html[data-theme="day"],
 html.day-mode,
-html.light {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
+html.light,
 html[data-theme="day"] body,
-html.day-mode body {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-}
-
+html.day-mode body,
 html[data-theme="day"] .snap-container,
 html.day-mode .snap-container {
-  background-color: #f8fafc !important;
+  background-color: var(--surface-day-canvas) !important;
+  color: var(--ink-day-primary) !important;
 }
 
-html[data-theme="day"] .slide,
-html.day-mode .slide {
-  background-color: #f8fafc !important;
+html[data-theme="day"] .tonal-card,
+html.day-mode .tonal-card {
+  background-color: var(--surface-day-card-glass) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.06) !important;
 }
 
-html[data-theme="day"] .aspect-wrapper,
-html.day-mode .aspect-wrapper {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
+html[data-theme="day"] .tonal-well,
+html.day-mode .tonal-well {
+  background-color: var(--surface-day-well-glass) !important;
+  color: var(--ink-day-primary) !important;
 }
 
-/* Day Mode Slide Gradient Backgrounds */
-html[data-theme="day"] .bg-gradient-to-br,
-html.day-mode .bg-gradient-to-br {
-  background-image: linear-gradient(to bottom right, #ffffff, #f8fafc, #f1f5f9) !important;
+html[data-theme="day"] .tonal-row:nth-child(even),
+html.day-mode .tonal-row:nth-child(even) {
+  background-color: var(--surface-day-row-alt) !important;
 }
 
-/* Day Mode Cyber Cards */
-html[data-theme="day"] .cyber-card,
-html.day-mode .cyber-card {
-  background: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-color: rgba(226, 232, 240, 0.9) !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04) !important;
+html[data-theme="day"] .accent-text,
+html.day-mode .accent-text {
+  color: var(--accent-day) !important;
 }
 
-html[data-theme="day"] .cyber-card:hover,
-html.day-mode .cyber-card:hover {
-  border-color: rgba(22, 163, 74, 0.5) !important;
-  box-shadow: 0 15px 30px -5px rgba(22, 163, 74, 0.15) !important;
+html[data-theme="day"] .accent-bg,
+html.day-mode .accent-bg {
+  background-color: var(--cta-day-bg) !important;
+  color: var(--cta-day-text) !important;
 }
 
-/* Day Mode Cyber Pills */
-html[data-theme="day"] .cyber-pill,
-html.day-mode .cyber-pill {
-  background: rgba(241, 245, 249, 0.95) !important;
-  border-color: rgba(203, 213, 225, 0.85) !important;
-  color: #1e293b !important;
+html[data-theme="day"] .accent-bg:hover,
+html.day-mode .accent-bg:hover {
+  background-color: var(--cta-day-hover) !important;
 }
 
-/* Day Mode Typography - Deep High Contrast */
-html[data-theme="day"] .text-white,
-html.day-mode .text-white {
-  color: #0f172a !important;
+html[data-theme="day"] .accent-tint,
+html.day-mode .accent-tint {
+  background-color: var(--accent-day-tint) !important;
+  color: var(--accent-day) !important;
 }
 
-html[data-theme="day"] .text-slate-100,
-html[data-theme="day"] .text-slate-200,
-html.day-mode .text-slate-100,
-html.day-mode .text-slate-200 {
-  color: #1e293b !important;
+html[data-theme="day"] .ink-primary,
+html.day-mode .ink-primary {
+  color: var(--ink-day-primary) !important;
 }
 
-html[data-theme="day"] .text-slate-300,
-html[data-theme="day"] .text-slate-400,
-html.day-mode .text-slate-300,
-html.day-mode .text-slate-400 {
-  color: #334155 !important;
+html[data-theme="day"] .ink-secondary,
+html.day-mode .ink-secondary {
+  color: var(--ink-day-secondary) !important;
 }
 
-html[data-theme="day"] .text-slate-500,
-html.day-mode .text-slate-500 {
-  color: #475569 !important;
+html[data-theme="day"] .ink-muted,
+html.day-mode .ink-muted {
+  color: var(--ink-day-muted) !important;
 }
 
-/* Day Mode Deep Vibrant Brand Accents */
-html[data-theme="day"] .text-\[\#72e055\],
-html[data-theme="day"] .text-\[\#55c538\],
-html[data-theme="day"] .text-\[\#88cb5c\],
-html.day-mode .text-\[\#72e055\],
-html.day-mode .text-\[\#55c538\],
-html.day-mode .text-\[\#88cb5c\] {
-  color: #15803d !important;
+html[data-theme="day"] .eyebrow-text,
+html.day-mode .eyebrow-text {
+  color: var(--eyebrow-day) !important;
 }
 
-html[data-theme="day"] .text-amber-400,
-html.day-mode .text-amber-400 {
-  color: #b45309 !important;
-}
-
-html[data-theme="day"] .text-purple-300,
-html[data-theme="day"] .text-purple-400,
-html.day-mode .text-purple-300,
-html.day-mode .text-purple-400 {
-  color: #7e22ce !important;
-}
-
-html[data-theme="day"] .text-blue-400,
-html.day-mode .text-blue-400 {
-  color: #1d4ed8 !important;
-}
-
-/* Day Mode CTA Action Buttons - High Contrast Matching Fills */
-html[data-theme="day"] .bg-\[\#55c538\],
-html[data-theme="day"] .bg-\[\#72e055\],
-html.day-mode .bg-\[\#55c538\],
-html.day-mode .bg-\[\#72e055\] {
-  background-color: #15803d !important;
-  color: #ffffff !important;
-}
-
-html[data-theme="day"] .bg-\[\#55c538\] *,
-html[data-theme="day"] .bg-\[\#72e055\] *,
-html.day-mode .bg-\[\#55c538\] *,
-html.day-mode .bg-\[\#72e055\] * {
-  color: #ffffff !important;
-}
-
-html[data-theme="day"] .bg-blue-500,
-html.day-mode .bg-blue-500 {
-  background-color: #2563eb !important;
-  color: #ffffff !important;
-}
-
-html[data-theme="day"] .bg-blue-500 *,
-html.day-mode .bg-blue-500 * {
-  color: #ffffff !important;
-}
-
-html[data-theme="day"] a[href^="tel:"],
-html.day-mode a[href^="tel:"] {
-  background-color: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-}
-
-html[data-theme="day"] a[href^="tel:"] *,
-html.day-mode a[href^="tel:"] * {
-  color: #0f172a !important;
-}
-
-html[data-theme="day"] a[href*="maps.app.goo.gl"]:not(.anim-stroke-button),
-html.day-mode a[href*="maps.app.goo.gl"]:not(.anim-stroke-button) {
-  background-image: linear-gradient(to right, #2563eb, #15803d) !important;
-  color: #ffffff !important;
-}
-
-html[data-theme="day"] a[href*="maps.app.goo.gl"]:not(.anim-stroke-button) *,
-html.day-mode a[href*="maps.app.goo.gl"]:not(.anim-stroke-button) * {
-  color: #ffffff !important;
-}
-
-/* Day Mode Title Underline Accent Gradient */
-html[data-theme="day"] .via-\[\#55c538\],
-html.day-mode .via-\[\#55c538\] {
-  --tw-gradient-stops: var(--tw-gradient-from, transparent), #15803d, var(--tw-gradient-to, transparent) !important;
-}
-
-html[data-theme="day"] .bg-\[\#55c538\]\/10,
-html[data-theme="day"] .bg-\[\#55c538\]\/20,
-html.day-mode .bg-\[\#55c538\]\/10,
-html.day-mode .bg-\[\#55c538\]\/20 {
-  background-color: rgba(21, 128, 61, 0.12) !important;
-}
-
-html[data-theme="day"] .border-\[\#55c538\]\/30,
-html[data-theme="day"] .border-\[\#55c538\]\/35,
-html[data-theme="day"] .border-\[\#55c538\]\/40,
-html.day-mode .border-\[\#55c538\]\/30,
-html.day-mode .border-\[\#55c538\]\/35,
-html.day-mode .border-\[\#55c538\]\/40 {
-  border-color: rgba(21, 128, 61, 0.35) !important;
-}
-
-/* Day Mode Borders & Dividers */
-html[data-theme="day"] .border-slate-800,
-html[data-theme="day"] .border-slate-800\/80,
-html[data-theme="day"] .border-slate-700,
-html[data-theme="day"] .border-slate-700\/80,
-html.day-mode .border-slate-800,
-html.day-mode .border-slate-800\/80,
-html.day-mode .border-slate-700,
-html.day-mode .border-slate-700\/80 {
-  border-color: #e2e8f0 !important;
-}
-
-html[data-theme="day"] .border-white\/5,
-html[data-theme="day"] .border-white\/10,
-html[data-theme="day"] .border-white\/20,
-html.day-mode .border-white\/5,
-html.day-mode .border-white\/10,
-html.day-mode .border-white\/20 {
-  border-color: rgba(15, 23, 42, 0.08) !important;
-}
-
-html[data-theme="day"] .bg-white\/5,
-html.day-mode .bg-white\/5 {
-  background-color: rgba(15, 23, 42, 0.04) !important;
-}
-
-/* Day Mode Internal Surfaces */
-html[data-theme="day"] .bg-\[\#050811\],
-html[data-theme="day"] .bg-\[\#080d1a\],
-html[data-theme="day"] .bg-\[\#081122\]\/90,
-html[data-theme="day"] .bg-\[\#091426\]\/90,
-html[data-theme="day"] .bg-\[\#091426\]\/95,
-html[data-theme="day"] .bg-\[\#09162a\]\/95,
-html[data-theme="day"] .bg-\[\#0c1527\]\/95,
-html[data-theme="day"] .bg-\[\#0d1226\]\/95,
-html[data-theme="day"] .bg-slate-900\/60,
-html[data-theme="day"] .bg-slate-900\/80,
-html[data-theme="day"] .bg-slate-900\/90,
-html[data-theme="day"] .bg-slate-950\/95,
-html[data-theme="day"] .bg-slate-950,
-html.day-mode .bg-\[\#050811\],
-html.day-mode .bg-\[\#080d1a\],
-html.day-mode .bg-\[\#081122\]\/90,
-html.day-mode .bg-\[\#091426\]\/90,
-html.day-mode .bg-\[\#091426\]\/95,
-html.day-mode .bg-\[\#09162a\]\/95,
-html.day-mode .bg-\[\#0c1527\]\/95,
-html.day-mode .bg-\[\#0d1226\]\/95,
-html.day-mode .bg-slate-900\/60,
-html.day-mode .bg-slate-900\/80,
-html.day-mode .bg-slate-900\/90,
-html.day-mode .bg-slate-950\/95,
-html.day-mode .bg-slate-950 {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-}
-
-/* Day Mode Glow Bar & Accents */
-html[data-theme="day"] .glow-bar,
-html.day-mode .glow-bar {
-  background-color: #16a34a !important;
-  box-shadow: 0 0 10px rgba(22, 163, 74, 0.4) !important;
-}
-
-html[data-theme="day"] .glow-emerald,
-html.day-mode .glow-emerald {
-  box-shadow: 0 0 15px rgba(22, 163, 74, 0.2) !important;
-}
-
-/* Day Mode Watermark in Hero */
-html[data-theme="day"] .mix-blend-overlay,
-html.day-mode .mix-blend-overlay {
-  mix-blend-mode: normal !important;
-  color: rgba(15, 23, 42, 0.09) !important;
-}
-
-/* Day Mode Buyer Brand Badges & Lookbook Frames */
-html[data-theme="day"] .border-slate-800\/60,
-html[data-theme="day"] .border-slate-800\/80,
-html.day-mode .border-slate-800\/60,
-html.day-mode .border-slate-800\/80 {
-  border-color: #e2e8f0 !important;
-}
-
-html[data-theme="day"] .bg-slate-900\/50,
-html.day-mode .bg-slate-900\/50 {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
-}
-
-/* Day Mode Presentation Controls Bar */
-html[data-theme="day"] .bg-slate-900\/90,
-html.day-mode .bg-slate-900\/90 {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
-}
-
-html[data-theme="day"] .hover\:bg-slate-800:hover,
-html.day-mode .hover\:bg-slate-800:hover {
-  background-color: #f1f5f9 !important;
+html[data-theme="day"] .title-text,
+html.day-mode .title-text {
+  color: var(--ink-day-primary) !important;
 }
 
 /* ============================================================
-   SEAMLESS SINGLE CONTINUOUS BACKGROUND (Night & Day Modes)
+   NIGHT MODE (Dynamic Restrained Architectural Palettes)
    ============================================================ */
-.slide {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-.slide-content-wrapper {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-.aspect-wrapper {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-/* Remove separate inner box gradient backgrounds on each section */
-.slide > div > div[class*="bg-gradient-to-br from-[#080d1a]"] {
-  background-image: none !important;
-  background-color: transparent !important;
-}
-
-/* ============================================================
-   HERO GRADIENTS & ADAPTIVE DAY/NIGHT MOBILE TEXT (100% SEAMLESS BLEND)
-   ============================================================ */
-
-/* Hero Slide Wrapper - Inherits Dynamic Theme Canvas */
-.hero-slide-wrapper {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-/* 1. Mobile Hero Bottom Seamless Gradient */
-html:not([data-theme="day"]) .hero-mobile-gradient,
-html.night-mode .hero-mobile-gradient,
-html.dark .hero-mobile-gradient {
-  background: linear-gradient(to top, #111419 0%, #111419 25%, rgba(17, 20, 25, 0.95) 50%, rgba(17, 20, 25, 0.4) 75%, transparent 100%) !important;
-}
-
-html[data-theme="day"] .hero-mobile-gradient,
-html.day-mode .hero-mobile-gradient {
-  background: linear-gradient(to top, #f8fafc 0%, #f8fafc 25%, rgba(248, 250, 252, 0.95) 50%, rgba(248, 250, 252, 0.4) 75%, transparent 100%) !important;
-}
-
-/* 2. Desktop Hero Scrim Gradient (Crystal clear image visibility with gentle right scrim) */
-html:not([data-theme="day"]) .hero-desktop-scrim,
-html.night-mode .hero-desktop-scrim,
-html.dark .hero-desktop-scrim {
-  background: linear-gradient(to right, transparent 0%, rgba(17, 20, 25, 0.15) 40%, rgba(17, 20, 25, 0.85) 100%) !important;
-}
-
-html[data-theme="day"] .hero-desktop-scrim,
-html.day-mode .hero-desktop-scrim {
-  background: linear-gradient(to right, transparent 0%, rgba(248, 250, 252, 0.1) 40%, rgba(248, 250, 252, 0.8) 100%) !important;
-}
-
-/* 3. Day Mode: Mobile Hero Text Colors (Black & Grey as requested) */
-html[data-theme="day"] .hero-mobile-title,
-html.day-mode .hero-mobile-title {
-  color: #0f172a !important;
-  text-shadow: none !important;
-}
-
-html[data-theme="day"] .hero-mobile-subtitle,
-html.day-mode .hero-mobile-subtitle {
-  color: #475569 !important;
-  text-shadow: none !important;
-}
-
-html[data-theme="day"] .hero-mobile-logistics-label,
-html.day-mode .hero-mobile-logistics-label {
-  color: #64748b !important;
-}
-
-html[data-theme="day"] .hero-mobile-logistics-val,
-html.day-mode .hero-mobile-logistics-val {
-  color: #0f172a !important;
-}
-
-/* 4. Day Mode: Desktop Hero Card Styling */
-html[data-theme="day"] #slide-1,
-html.day-mode #slide-1 {
-  background-color: transparent !important;
-}
-
-html[data-theme="day"] #slide-1 .bg-\[\#111419\]\/85,
-html.day-mode #slide-1 .bg-\[\#111419\]\/85 {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08) !important;
-}
-
-html[data-theme="day"] #slide-1 h1,
-html.day-mode #slide-1 h1 {
-  color: #0f172a !important;
-  text-shadow: none !important;
-}
-
-html[data-theme="day"] #slide-1 p,
-html.day-mode #slide-1 p {
-  color: #475569 !important;
-}
-
-html[data-theme="day"] #slide-1 .text-white,
-html.day-mode #slide-1 .text-white {
-  color: #0f172a !important;
-}
-
-html[data-theme="day"] #slide-1 .text-slate-200,
-html[data-theme="day"] #slide-1 .text-slate-300,
-html.day-mode #slide-1 .text-slate-200,
-html.day-mode #slide-1 .text-slate-300 {
-  color: #475569 !important;
-}
-
-html[data-theme="day"] #slide-1 .bg-white\/\[0\.04\],
-html.day-mode #slide-1 .bg-white\/\[0\.04\] {
-  background-color: #f1f5f9 !important;
-  border-color: #e2e8f0 !important;
-}
-
-html[data-theme="day"] #slide-1 .text-\[\#d8dde6\],
-html[data-theme="day"] #slide-1 .text-\[\#dbe2ea\],
-html.day-mode #slide-1 .text-\[\#d8dde6\],
-html.day-mode #slide-1 .text-\[\#dbe2ea\] {
-  color: #2563eb !important;
-}
-
-/* ============================================================
-   UNIVERSAL AMBIENT BACKGROUND GLOW ORBS (Night & Day Modes)
-   ============================================================ */
-html[data-theme="day"] .ambient-blob-1,
-html.day-mode .ambient-blob-1 {
-  background-color: rgba(37, 99, 235, 0.08) !important;
-}
-
-html[data-theme="day"] .ambient-blob-2,
-html.day-mode .ambient-blob-2 {
-  background-color: rgba(16, 185, 129, 0.07) !important;
-}
-
-html[data-theme="day"] .ambient-blob-3,
-html.day-mode .ambient-blob-3 {
-  background-color: rgba(37, 99, 235, 0.08) !important;
-}
-
-html[data-theme="day"] .ambient-blob-4,
-html.day-mode .ambient-blob-4 {
-  background-color: rgba(16, 185, 129, 0.07) !important;
-}
-
-/* ============================================================
-   NIGHT MODE: TITANIUM GRAPHITE & COOL PEWTER (Permanent Default)
-   ============================================================ */
-
-/* Universal Night Mode Monochromatic Overrides (Zero Green) */
-html:not([data-theme="day"]) .text-\[\#72e055\],
-html:not([data-theme="day"]) .text-\[\#55c538\],
-html:not([data-theme="day"]) .text-emerald-400,
-html:not([data-theme="day"]) .text-green-400,
-html.night-mode .text-\[\#72e055\],
-html.night-mode .text-\[\#55c538\],
-html.night-mode .text-emerald-400,
-html.night-mode .text-green-400,
-html:not([data-theme="day"]) .hero-mobile-subtitle,
-html.night-mode .hero-mobile-subtitle,
-html.dark .hero-mobile-subtitle,
-html:not([data-theme="day"]) #slide-1 .uppercase.tracking-widest,
-html.night-mode #slide-1 .uppercase.tracking-widest,
-html.dark #slide-1 .uppercase.tracking-widest {
-  color: #94a3b8 !important;
-}
-
-/* Main Slide Titles in Dark Mode (Vibrant Blue Color) */
-html:not([data-theme="day"]) h2,
-html.night-mode h2,
-html.dark h2,
-html:not([data-theme="day"]) .hero-mobile-title,
-html.night-mode .hero-mobile-title,
-html.dark .hero-mobile-title,
-html:not([data-theme="day"]) #slide-1 h1,
-html.night-mode #slide-1 h1,
-html.dark #slide-1 h1 {
-  color: #3b82f6 !important;
-}
-
-/* Hero Accent Span in Dark Mode */
-html:not([data-theme="day"]) #slide-1 h1 span,
-html.night-mode #slide-1 h1 span,
-html.dark #slide-1 h1 span {
-  color: #60a5fa !important;
-}
-
-/* Header Vertical Pill Bar & Underline Accent in Dark Mode (Matching Blue) */
-html:not([data-theme="day"]) .glow-bar,
-html.night-mode .glow-bar,
-html.dark .glow-bar {
-  background-color: #3b82f6 !important;
-  box-shadow: 0 0 14px rgba(59, 130, 246, 0.4) !important;
-}
-
-html:not([data-theme="day"]) .via-\[\#55c538\],
-html.night-mode .via-\[\#55c538\],
-html.dark .via-\[\#55c538\] {
-  --tw-gradient-stops: var(--tw-gradient-from, transparent), #3b82f6, var(--tw-gradient-to, transparent) !important;
-}
-
-html:not([data-theme="day"]) .bg-\[\#55c538\],
-html:not([data-theme="day"]) .bg-\[\#72e055\],
-html:not([data-theme="day"]) .bg-emerald-500,
-html.night-mode .bg-\[\#55c538\],
-html.night-mode .bg-\[\#72e055\],
-html.night-mode .bg-emerald-500 {
-  background-color: #dbe2ea !important;
-  color: #141820 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
-}
-
-/* Ambient glow in night mode is soft neutral pearl mist */
-html:not([data-theme="day"]) .ambient-blob-1,
-html:not([data-theme="day"]) .ambient-blob-2,
-html:not([data-theme="day"]) .ambient-blob-3,
-html:not([data-theme="day"]) .ambient-blob-4 {
-  background-color: rgba(203, 213, 225, 0.025) !important;
-}
-
-/* Base Canvas */
 html:not([data-theme="day"]),
 html.night-mode,
-html.dark {
-  background-color: #111419 !important;
-}
-
+html.dark,
 html:not([data-theme="day"]) body,
 html.night-mode body,
 html.dark body,
 html:not([data-theme="day"]) .snap-container,
 html.night-mode .snap-container,
 html.dark .snap-container {
-  background-color: #111419 !important;
+  background-color: var(--surface-night-canvas) !important;
+  color: var(--ink-night-primary) !important;
 }
 
-/* Titanium Glass Cards */
-html:not([data-theme="day"]) .cyber-card,
-html.night-mode .cyber-card,
-html.dark .cyber-card {
-  background-color: #181c23 !important;
-  background-image: none !important;
-  border-color: rgba(203, 213, 225, 0.14) !important;
-  box-shadow: 0 14px 35px -10px rgba(0, 0, 0, 0.75) !important;
+html:not([data-theme="day"]) .tonal-card,
+html.night-mode .tonal-card,
+html.dark .tonal-card {
+  background-color: var(--surface-night-card-glass) !important;
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.5) !important;
 }
 
-html:not([data-theme="day"]) .cyber-card:hover,
-html.night-mode .cyber-card:hover,
-html.dark .cyber-card:hover {
-  background-color: #1e242d !important;
-  border-color: rgba(203, 213, 225, 0.25) !important;
+html:not([data-theme="day"]) .tonal-well,
+html.night-mode .tonal-well,
+html.dark .tonal-well {
+  background-color: var(--surface-night-well-glass) !important;
+  color: var(--ink-night-primary) !important;
 }
 
-/* Sub-containers & Inner Rows */
-html:not([data-theme="day"]) .bg-slate-900\/60,
-html:not([data-theme="day"]) .bg-slate-900\/80,
-html:not([data-theme="day"]) .bg-slate-900\/90,
-html:not([data-theme="day"]) .bg-purple-500\/5,
-html.night-mode .bg-slate-900\/60,
-html.night-mode .bg-slate-900\/80,
-html.night-mode .bg-slate-900\/90,
-html.night-mode .bg-purple-500\/5 {
-  background-color: #202631 !important;
-  border-color: rgba(203, 213, 225, 0.08) !important;
+html:not([data-theme="day"]) .tonal-row:nth-child(even),
+html.night-mode .tonal-row:nth-child(even),
+html.dark .tonal-row:nth-child(even) {
+  background-color: var(--surface-night-row-alt) !important;
 }
 
-/* Monogram Badges */
-html:not([data-theme="day"]) .w-11.h-11,
-html:not([data-theme="day"]) .w-10.h-10,
-html:not([data-theme="day"]) .w-9.h-9,
-html.night-mode .w-11.h-11,
-html.night-mode .w-10.h-10,
-html.night-mode .w-9.h-9 {
-  background-color: #202631 !important;
-  background-image: none !important;
-  border-color: rgba(203, 213, 225, 0.18) !important;
-  color: #dbe2ea !important;
+html:not([data-theme="day"]) .accent-text,
+html.night-mode .accent-text,
+html.dark .accent-text {
+  color: var(--accent-night-soft) !important;
 }
 
-/* Frosted Steel Buttons (No colored underglow) */
-html:not([data-theme="day"]) .bg-blue-500,
-html:not([data-theme="day"]) .bg-gradient-to-r,
-html.night-mode .bg-blue-500,
-html.night-mode .bg-gradient-to-r {
-  background-color: #dbe2ea !important;
-  background-image: none !important;
-  color: #141820 !important;
-  font-weight: 900 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+html:not([data-theme="day"]) .accent-bg,
+html.night-mode .accent-bg,
+html.dark .accent-bg {
+  background-color: var(--cta-night-bg) !important;
+  color: var(--cta-night-text) !important;
 }
 
-/* Glow Bar - Clean hairline divider without colored halos */
-html:not([data-theme="day"]) .glow-bar,
-html.night-mode .glow-bar {
-  background-color: #dbe2ea !important;
-  box-shadow: none !important;
+html:not([data-theme="day"]) .accent-bg:hover,
+html.night-mode .accent-bg:hover,
+html.dark .accent-bg:hover {
+  background-color: var(--cta-night-hover) !important;
 }
 
-/* Cool Pewter Secondary Tones */
-html:not([data-theme="day"]) .text-blue-400,
-html:not([data-theme="day"]) .text-purple-300,
-html:not([data-theme="day"]) .text-purple-400,
-html:not([data-theme="day"]) .text-amber-400,
-html.night-mode .text-blue-400,
-html.night-mode .text-purple-300,
-html.night-mode .text-purple-400,
-html.night-mode .text-amber-400 {
-  color: #949ba8 !important;
+html:not([data-theme="day"]) .accent-tint,
+html.night-mode .accent-tint,
+html.dark .accent-tint {
+  background-color: var(--accent-night-tint) !important;
+  color: var(--accent-night-soft) !important;
 }
 
+html:not([data-theme="day"]) .ink-primary,
+html.night-mode .ink-primary,
+html.dark .ink-primary {
+  color: var(--ink-night-primary) !important;
+}
 
+html:not([data-theme="day"]) .ink-secondary,
+html.night-mode .ink-secondary,
+html.dark .ink-secondary {
+  color: var(--ink-night-secondary) !important;
+}
 
+html:not([data-theme="day"]) .ink-muted,
+html.night-mode .ink-muted,
+html.dark .ink-muted {
+  color: var(--ink-night-muted) !important;
+}
 
+html:not([data-theme="day"]) .eyebrow-text,
+html.night-mode .eyebrow-text,
+html.dark .eyebrow-text {
+  color: var(--eyebrow-night) !important;
+}
+
+html:not([data-theme="day"]) .title-text,
+html.night-mode .title-text,
+html.dark .title-text {
+  color: var(--ink-night-primary) !important;
+}
+
+/* ============================================================
+   HERO SCRIMS & OVERLAYS (Day & Night Seamless Edge Blending)
+   ============================================================ */
+html:not([data-theme="day"]) .hero-mobile-gradient,
+html.night-mode .hero-mobile-gradient,
+html.dark .hero-mobile-gradient {
+  background: linear-gradient(
+    to top,
+    var(--surface-night-canvas) 0%,
+    var(--surface-night-canvas) 42%,
+    color-mix(in srgb, var(--surface-night-canvas) 78%, transparent) 72%,
+    transparent 100%
+  ) !important;
+}
+
+html[data-theme="day"] .hero-mobile-gradient,
+html.day-mode .hero-mobile-gradient {
+  background: linear-gradient(
+    to top,
+    var(--surface-day-canvas) 0%,
+    var(--surface-day-canvas) 42%,
+    color-mix(in srgb, var(--surface-day-canvas) 78%, transparent) 72%,
+    transparent 100%
+  ) !important;
+}
+
+html:not([data-theme="day"]) .hero-desktop-scrim,
+html.night-mode .hero-desktop-scrim,
+html.dark .hero-desktop-scrim {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    color-mix(in srgb, var(--surface-night-canvas) 20%, transparent) 42%,
+    color-mix(in srgb, var(--surface-night-canvas) 88%, transparent) 72%,
+    color-mix(in srgb, var(--surface-night-canvas) 96%, transparent) 100%
+  ) !important;
+}
+
+html[data-theme="day"] .hero-desktop-scrim,
+html.day-mode .hero-desktop-scrim {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    color-mix(in srgb, var(--surface-day-canvas) 18%, transparent) 42%,
+    color-mix(in srgb, var(--surface-day-canvas) 88%, transparent) 72%,
+    color-mix(in srgb, var(--surface-day-canvas) 96%, transparent) 100%
+  ) !important;
+}
+
+/* Buyer Interactive Overlay & Lightbox Surfaces */
+html[data-theme="day"] .buyer-tap-overlay,
+html.day-mode .buyer-tap-overlay {
+  background-color: color-mix(in srgb, var(--surface-day-canvas) 96%, transparent) !important;
+}
+
+html:not([data-theme="day"]) .buyer-tap-overlay,
+html.night-mode .buyer-tap-overlay,
+html.dark .buyer-tap-overlay {
+  background-color: color-mix(in srgb, var(--surface-night-card) 96%, transparent) !important;
+}
+
+html[data-theme="day"] .lightbox-backdrop,
+html.day-mode .lightbox-backdrop {
+  background-color: color-mix(in srgb, var(--surface-day-canvas) 94%, transparent) !important;
+}
+
+html:not([data-theme="day"]) .lightbox-backdrop,
+html.night-mode .lightbox-backdrop,
+html.dark .lightbox-backdrop {
+  background-color: color-mix(in srgb, var(--surface-night-canvas) 94%, transparent) !important;
+}
+
+html[data-theme="day"] .blueprint-tray,
+html.day-mode .blueprint-tray {
+  background-color: var(--surface-day-well) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.08) !important;
+}
+
+html:not([data-theme="day"]) .blueprint-tray,
+html.night-mode .blueprint-tray,
+html.dark .blueprint-tray {
+  background-color: var(--ink-night-primary) !important;
+}
+
+/* Highlighted Executive Contact Spotlight Cards (Zero-Border Elevation, Dynamic Palette Wash) */
+html[data-theme="day"] .contact-spotlight-card,
+html.day-mode .contact-spotlight-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--surface-day-card-glass) 86%, var(--accent-day) 14%) 0%,
+    var(--surface-day-card-glass) 52%,
+    color-mix(in srgb, var(--surface-day-card-glass) 92%, var(--accent-day) 8%) 100%
+  ) !important;
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    0 18px 42px -16px color-mix(in srgb, var(--accent-day) 24%, transparent),
+    0 8px 20px -10px rgba(15, 23, 42, 0.08) !important;
+}
+
+html:not([data-theme="day"]) .contact-spotlight-card,
+html.night-mode .contact-spotlight-card,
+html.dark .contact-spotlight-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--surface-night-card-glass) 82%, var(--accent-night) 18%) 0%,
+    var(--surface-night-card-glass) 56%,
+    color-mix(in srgb, var(--surface-night-card-glass) 90%, var(--accent-night) 10%) 100%
+  ) !important;
+  box-shadow:
+    0 22px 48px -18px rgba(0, 0, 0, 0.72),
+    0 10px 28px -14px color-mix(in srgb, var(--accent-night) 22%, transparent) !important;
+}
+
+html[data-theme="day"] .contact-cta-btn,
+html.day-mode .contact-cta-btn {
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--cta-day-bg) 45%, transparent);
+}
+
+html:not([data-theme="day"]) .contact-cta-btn,
+html.night-mode .contact-cta-btn,
+html.dark .contact-cta-btn {
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Mobile Full-Bleed Accent Footer (Zero Card Box, Adaptive Contrast) */
+html[data-theme="day"] .mobile-accent-footer,
+html.day-mode .mobile-accent-footer {
+  background-color: var(--accent-day);
+  color: #ffffff;
+}
+
+html[data-theme="day"] .mobile-accent-footer .footer-muted,
+html.day-mode .mobile-accent-footer .footer-muted {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+html[data-theme="day"] .mobile-accent-footer .footer-top-btn,
+html.day-mode .mobile-accent-footer .footer-top-btn {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+html:not([data-theme="day"]) .mobile-accent-footer,
+html.night-mode .mobile-accent-footer,
+html.dark .mobile-accent-footer {
+  background-color: var(--accent-night);
+  color: var(--cta-night-text);
+}
+
+html:not([data-theme="day"]) .mobile-accent-footer .footer-muted,
+html.night-mode .mobile-accent-footer .footer-muted,
+html.dark .mobile-accent-footer .footer-muted {
+  color: color-mix(in srgb, var(--cta-night-text) 72%, transparent);
+}
+
+html:not([data-theme="day"]) .mobile-accent-footer .footer-top-btn,
+html.night-mode .mobile-accent-footer .footer-top-btn,
+html.dark .mobile-accent-footer .footer-top-btn {
+  background-color: color-mix(in srgb, var(--cta-night-text) 12%, transparent);
+  color: var(--cta-night-text);
+}
+
+/* Hero Top Logo Day / Night Switching (Zero-Border Frosted Contrast) */
+.hero-logo-day,
+.hero-logo-night {
+  display: none;
+}
+
+html[data-theme="day"] .hero-logo-day,
+html.day-mode .hero-logo-day {
+  display: flex;
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html:not([data-theme="day"]) .hero-logo-night,
+html.night-mode .hero-logo-night,
+html.dark .hero-logo-night {
+  display: flex;
+  background-color: rgba(24, 28, 35, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ============================================================
+   DESKTOP-ONLY MOTION SYSTEM (min-width: 768px)
+   Mobile (< 768px) and useMobileReveal remain 100% untouched.
+   ============================================================ */
+@media (min-width: 768px) {
+  html,
+  body {
+    scroll-behavior: auto;
+    overflow-x: clip !important;
+  }
+
+  .snap-container {
+    overflow-x: clip !important;
+  }
+
+  /* Strict 6-Step Desktop Typography Sequence (Geist Only, Zero Slashed Zeros) */
+  .type-display {
+    font-size: clamp(3.25rem, 4.2vw, 4.75rem);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .type-h2 {
+    font-size: clamp(2.5rem, 3vw, 3.5rem);
+    line-height: 1.08;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  .type-kpi {
+    font-size: clamp(2rem, 2.5vw, 3rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-card-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .type-body {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .type-meta {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* Smooothy Horizontal Slider Track Rules */
+  [data-smooothy-slider] {
+    display: flex;
+    will-change: transform;
+    user-select: none;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  [data-smooothy-slider][data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  [data-smooothy-slider] > * {
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Prevent FOUC before SplitText / DrawSVG initializes across Desktop & Mobile */
+  [data-desktop-split]:not([data-split-ready="true"]) {
+    visibility: hidden;
+  }
+
+  [data-desktop-draw]:not([data-draw-ready="true"]) {
+    visibility: hidden;
+  }
+}
+
+/* Desktop Damped Custom Cursor (Fine pointer, >= 768px, Zero borders/dots) */
+.desktop-cursor-layer {
+  display: none;
+}
+
+@media (min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .desktop-cursor-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .desktop-cursor-node {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: opacity 0.2s ease;
+  }
+
+  .desktop-cursor-trail-svg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .desktop-cursor-thread-trail {
+    stroke: color-mix(in srgb, var(--accent-day) 55%, transparent);
+    transition: opacity 0.25s ease, stroke 0.25s ease;
+  }
+
+  html:not([data-theme="day"]) .desktop-cursor-thread-trail,
+  html.night-mode .desktop-cursor-thread-trail,
+  html.dark .desktop-cursor-thread-trail {
+    stroke: color-mix(in srgb, var(--accent-night) 65%, transparent);
+  }
+
+  .desktop-cursor-follower-shape {
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    margin-top: -17px;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--accent-day) 8%, transparent);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.25s ease,
+      border-radius 0.3s ease,
+      width 0.3s ease,
+      margin-left 0.3s ease;
+  }
+
+  html:not([data-theme="day"]) .desktop-cursor-follower-shape,
+  html.night-mode .desktop-cursor-follower-shape,
+  html.dark .desktop-cursor-follower-shape {
+    background-color: color-mix(in srgb, var(--accent-night) 12%, transparent);
+  }
+
+  .desktop-cursor-primary-shape {
+    width: 38px;
+    height: 38px;
+    margin-left: 10px;
+    margin-top: 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    filter: drop-shadow(0 4px 10px rgba(16, 18, 22, 0.16));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .needle-body-fill {
+    fill: #dce4ee;
+  }
+
+  .needle-body-edge {
+    stroke: #6f84a0;
+  }
+
+  .needle-sheen-stroke {
+    stroke: rgba(255, 255, 255, 0.85);
+  }
+
+  .needle-eye-cutout {
+    fill: var(--surface-day-canvas);
+    stroke: #6f84a0;
+  }
+
+  .needle-thread-stroke {
+    stroke: var(--accent-day);
+    transition: stroke 0.25s ease;
+  }
+
+  html:not([data-theme="day"]) .needle-body-fill,
+  html.night-mode .needle-body-fill,
+  html.dark .needle-body-fill {
+    fill: #cad6e6;
+  }
+
+  html:not([data-theme="day"]) .needle-body-edge,
+  html.night-mode .needle-body-edge,
+  html.dark .needle-body-edge {
+    stroke: #8ca0ba;
+  }
+
+  html:not([data-theme="day"]) .needle-eye-cutout,
+  html.night-mode .needle-eye-cutout,
+  html.dark .needle-eye-cutout {
+    fill: var(--surface-night-canvas);
+    stroke: #8ca0ba;
+  }
+
+  html:not([data-theme="day"]) .needle-thread-stroke,
+  html.night-mode .needle-thread-stroke,
+  html.dark .needle-thread-stroke {
+    stroke: var(--accent-night);
+  }
+
+  .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-follower-shape,
+  .desktop-cursor-node[data-hover="image"] .desktop-cursor-follower-shape {
+    transform: scale(1.35);
+    background-color: color-mix(in srgb, var(--accent-day) 15%, transparent);
+  }
+
+  html:not([data-theme="day"]) .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-follower-shape,
+  html:not([data-theme="day"]) .desktop-cursor-node[data-hover="image"] .desktop-cursor-follower-shape {
+    background-color: color-mix(in srgb, var(--accent-night) 20%, transparent);
+  }
+
+  .desktop-cursor-node[data-hover="interactive"] .desktop-cursor-primary-shape {
+    transform: scale(1.08);
+  }
+
+  .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape {
+    width: 60px;
+    margin-left: -30px;
+    border-radius: 9999px;
+    transform: scale(1.06);
+    background-color: color-mix(in srgb, var(--accent-day) 16%, transparent);
+  }
+
+  html:not([data-theme="day"]) .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape,
+  html.night-mode .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape,
+  html.dark .desktop-cursor-node[data-hover="slider"] .desktop-cursor-follower-shape {
+    background-color: color-mix(in srgb, var(--accent-night) 20%, transparent);
+  }
+
+  .desktop-cursor-node[data-dragging="true"] .desktop-cursor-follower-shape,
+  .desktop-cursor-node[data-pressed="true"] .desktop-cursor-follower-shape {
+    transform: scale(0.92);
+  }
+
+  .desktop-cursor-node[data-dragging="true"] .desktop-cursor-primary-shape,
+  .desktop-cursor-node[data-pressed="true"] .desktop-cursor-primary-shape {
+    transform: scale(0.92);
+  }
+}
