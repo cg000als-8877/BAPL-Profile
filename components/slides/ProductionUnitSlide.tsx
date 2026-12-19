@@ -177,14 +177,14 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
               {
                 label: "Floor space",
                 counter: <MobileCounter target={38000} />,
-                unit: "sq. ft. production area",
+                unit: "sq. ft.",
               },
               {
                 label: "Annual turnover",
                 counter: (
                   <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
                 ),
-                unit: "export volume USD",
+                unit: "export USD",
               },
               {
                 label: "Manpower",
@@ -196,12 +196,16 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
                 key={spec.label}
                 className="accent-tint px-5 py-4 lg:px-6 lg:py-5 rounded-2xl flex flex-col justify-center"
               >
-                <div className="accent-text type-meta">{spec.label}</div>
-                <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
-                  <span className="ink-primary type-kpi leading-none">
+                <div className="accent-text type-meta whitespace-nowrap">
+                  {spec.label}
+                </div>
+                <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums whitespace-nowrap">
+                  <span className="ink-primary type-kpi leading-none shrink-0">
                     {spec.counter}
                   </span>
-                  <span className="ink-secondary type-body">{spec.unit}</span>
+                  <span className="ink-secondary type-body whitespace-nowrap">
+                    {spec.unit}
+                  </span>
                 </div>
               </div>
             ))}

@@ -83,7 +83,9 @@ export function useDesktopAnimations(containerRef: RefObject<HTMLElement | null>
         textElements.forEach((el) => {
           const mode =
             el.getAttribute("data-desktop-split") === "chars" ? "chars" : "words";
-          const split = SplitText.create(el, { type: mode });
+          const split = SplitText.create(el, {
+            type: mode === "chars" ? "words,chars" : "words",
+          });
           const tokens = mode === "chars" ? split.chars : split.words;
 
           splitInstances.push(split);

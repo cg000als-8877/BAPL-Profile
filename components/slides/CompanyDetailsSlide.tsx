@@ -3,7 +3,6 @@
 import React, { useRef } from "react";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { FileDown } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -123,8 +122,8 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
           </div>
 
           {/* Desktop Export & Commercial Credentials Sheet (PC View Only — replaces duplicate address) */}
-          <div className="hidden md:flex md:col-span-2 tonal-card p-8 xl:p-10 rounded-3xl items-center justify-between gap-8 select-text">
-            <div className="space-y-4 flex-1">
+          <div className="hidden md:block md:col-span-2 tonal-card p-8 xl:p-10 rounded-3xl select-text">
+            <div className="space-y-4 w-full">
               <div>
                 <div className="accent-text type-meta">
                   Commercial terms &amp; factory summary
@@ -169,17 +168,6 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
                 </div>
               </div>
             </div>
-
-            <a
-              href="/Byzid%20Profile.pdf"
-              download="Byzid Profile.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="accent-bg px-6 py-3.5 rounded-2xl font-medium type-body inline-flex items-center gap-2.5 shrink-0 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
-            >
-              <FileDown className="w-5 h-5" strokeWidth={1.5} />
-              <span>Save Profile PDF</span>
-            </a>
           </div>
         </div>
       </div>

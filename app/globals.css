@@ -698,23 +698,23 @@ html.dark .hero-logo-night {
     overflow-x: clip !important;
   }
 
-  /* Strict 6-Step Desktop Typography Sequence (Geist Only, Zero Slashed Zeros) */
+  /* Strict 6-Step Fluid Desktop Typography (Auto-scales across Tablet / Laptop / Desktop) */
   .type-display {
-    font-size: clamp(3.25rem, 4.2vw, 4.75rem);
-    line-height: 1;
+    font-size: clamp(1.65rem, 2.85vw, 3.65rem);
+    line-height: 1.02;
     font-weight: 500;
     letter-spacing: -0.03em;
   }
 
   .type-h2 {
-    font-size: clamp(2.5rem, 3vw, 3.5rem);
+    font-size: clamp(1.65rem, 2.6vw, 3.25rem);
     line-height: 1.08;
     font-weight: 500;
     letter-spacing: -0.025em;
   }
 
   .type-kpi {
-    font-size: clamp(2rem, 2.5vw, 3rem);
+    font-size: clamp(1.45rem, 2.25vw, 2.85rem);
     line-height: 1.05;
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -722,21 +722,21 @@ html.dark .hero-logo-night {
   }
 
   .type-card-title {
-    font-size: 1.5rem;
+    font-size: clamp(1rem, 1.35vw, 1.5rem);
     line-height: 1.25;
     font-weight: 500;
     letter-spacing: -0.015em;
   }
 
   .type-body {
-    font-size: 1.0625rem;
+    font-size: clamp(0.8125rem, 1.02vw, 1.0625rem);
     line-height: 1.55;
     font-weight: 400;
     letter-spacing: 0;
   }
 
   .type-meta {
-    font-size: 0.875rem;
+    font-size: clamp(0.6875rem, 0.8vw, 0.875rem);
     line-height: 1.4;
     font-weight: 500;
     letter-spacing: 0;
