@@ -12,7 +12,7 @@
     /* Final Theme: Oxford Navy & Warm Stone */
     --surface-day-canvas: #f5f4f0;
     --surface-day-card: #fdfcf9;
-    --surface-day-card-glass: rgba(253, 252, 249, 0.78);
+    --surface-day-card-glass: rgba(255, 255, 255, 0.72);
     --surface-day-well: #eae8e1;
     --surface-day-well-glass: rgba(234, 232, 225, 0.68);
     --surface-day-row-alt: rgba(18, 20, 23, 0.032);
@@ -43,8 +43,8 @@
     --cta-night-text: #101216;
     --accent-night-tint: rgba(141, 169, 196, 0.13);
 
-    --orb-d1: rgba(27, 54, 93, 0.12);
-    --orb-d2: rgba(140, 128, 108, 0.09);
+    --orb-d1: rgba(27, 54, 93, 0.15);
+    --orb-d2: rgba(58, 96, 134, 0.12);
     --orb-d3: rgba(162, 149, 125, 0.08);
     --orb-d4: rgba(45, 76, 118, 0.10);
     --orb-d5: rgba(88, 108, 134, 0.09);
@@ -301,6 +301,26 @@ html:not([data-theme="day"]) .ambient-orb-2,
 html.night-mode .ambient-orb-2,
 html.dark .ambient-orb-2 {
   background: radial-gradient(circle, var(--orb-n2) 0%, transparent 72%);
+}
+
+/* ============================================================
+   FINAL BACKGROUND DEPTH: PATTERN-MAKER'S DRAFTING GRID
+   ============================================================ */
+.bg-layer-grid {
+  background-image:
+    linear-gradient(to right, rgba(27, 54, 93, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 54, 93, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 42%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 42%, transparent 100%);
+}
+
+html:not([data-theme="day"]) .bg-layer-grid,
+html.night-mode .bg-layer-grid,
+html.dark .bg-layer-grid {
+  background-image:
+    linear-gradient(to right, rgba(141, 169, 196, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(141, 169, 196, 0.065) 1px, transparent 1px);
 }
 
 html:not([data-theme="day"]) .ambient-orb-3,
@@ -622,42 +642,63 @@ html.dark .contact-cta-btn {
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
 }
 
-/* Mobile Full-Bleed Accent Footer (Zero Card Box, Adaptive Contrast) */
-html[data-theme="day"] .mobile-accent-footer,
-html.day-mode .mobile-accent-footer {
-  background-color: var(--accent-day);
-  color: #ffffff;
+/* Editorial Horizon Footer (Seamless Canvas Fade + Oxford Navy Contours, Mobile & PC) */
+html[data-theme="day"] .horizon-footer,
+html.day-mode .horizon-footer {
+  background: linear-gradient(
+    180deg,
+    var(--surface-day-canvas) 0%,
+    var(--surface-day-canvas) 44%,
+    color-mix(in srgb, var(--surface-day-canvas) 42%, #86acc9 58%) 74%,
+    #789fc0 100%
+  );
+  color: var(--ink-day-primary);
 }
 
-html[data-theme="day"] .mobile-accent-footer .footer-muted,
-html.day-mode .mobile-accent-footer .footer-muted {
-  color: rgba(255, 255, 255, 0.72);
+html[data-theme="day"] .horizon-wave-back,
+html.day-mode .horizon-wave-back {
+  fill: #274772;
 }
 
-html[data-theme="day"] .mobile-accent-footer .footer-top-btn,
-html.day-mode .mobile-accent-footer .footer-top-btn {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+html[data-theme="day"] .horizon-wave-front,
+html.day-mode .horizon-wave-front {
+  fill: #1b365d;
 }
 
-html:not([data-theme="day"]) .mobile-accent-footer,
-html.night-mode .mobile-accent-footer,
-html.dark .mobile-accent-footer {
-  background: linear-gradient(180deg, #172336 0%, #101724 100%);
+html[data-theme="day"] .horizon-wordmark,
+html.day-mode .horizon-wordmark {
+  color: rgba(253, 252, 249, 0.94);
+}
+
+html:not([data-theme="day"]) .horizon-footer,
+html.night-mode .horizon-footer,
+html.dark .horizon-footer {
+  background: linear-gradient(
+    180deg,
+    var(--surface-night-canvas) 0%,
+    var(--surface-night-canvas) 42%,
+    #152235 74%,
+    #1d314d 100%
+  );
   color: var(--ink-night-primary);
 }
 
-html:not([data-theme="day"]) .mobile-accent-footer .footer-muted,
-html.night-mode .mobile-accent-footer .footer-muted,
-html.dark .mobile-accent-footer .footer-muted {
-  color: color-mix(in srgb, var(--accent-night) 72%, var(--ink-night-secondary) 28%);
+html:not([data-theme="day"]) .horizon-wave-back,
+html.night-mode .horizon-wave-back,
+html.dark .horizon-wave-back {
+  fill: #121e30;
 }
 
-html:not([data-theme="day"]) .mobile-accent-footer .footer-top-btn,
-html.night-mode .mobile-accent-footer .footer-top-btn,
-html.dark .mobile-accent-footer .footer-top-btn {
-  background-color: color-mix(in srgb, var(--accent-night) 16%, transparent);
-  color: var(--ink-night-primary);
+html:not([data-theme="day"]) .horizon-wave-front,
+html.night-mode .horizon-wave-front,
+html.dark .horizon-wave-front {
+  fill: #09101a;
+}
+
+html:not([data-theme="day"]) .horizon-wordmark,
+html.night-mode .horizon-wordmark,
+html.dark .horizon-wordmark {
+  color: rgba(241, 239, 233, 0.92);
 }
 
 /* Hero Top Logo Day / Night Switching (Zero-Border Frosted Contrast) */

@@ -193,7 +193,7 @@ export const DeckContainer: React.FC = () => {
           <span>PDF</span>
         </a>
       </nav>
-      {/* Subtle Multi-Color Atmospheric Canvas (Shows gently through frosted cards) */}
+      {/* Subtle Multi-Color Atmospheric & Craft Canvas (Shows through frosted cards) */}
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
@@ -203,6 +203,9 @@ export const DeckContainer: React.FC = () => {
         <div className="ambient-orb-3 top-[50%] left-[8%] w-[340px] h-[340px] md:w-[600px] md:h-[600px]" />
         <div className="ambient-orb-4 top-[68%] -right-16 w-[360px] h-[360px] md:w-[620px] md:h-[620px]" />
         <div className="ambient-orb-5 -bottom-24 left-[20%] w-[380px] h-[380px] md:w-[660px] md:h-[660px]" />
+
+        {/* Pattern-Maker's Drafting Grid Layer */}
+        <div className="bg-layer-grid absolute inset-0" />
       </div>
 
       {/* 1. Hook: Hero Overview */}
@@ -295,19 +298,19 @@ export const DeckContainer: React.FC = () => {
         <ContactSlide isActive={currentSlide === 9} />
       </section>
 
-      {/* Mobile Full-Bleed Accent Footer (Proper Editorial Website Footer, Non-Card) */}
+      {/* Mobile Horizon Wordmark Footer (Zero Card, Seamless Canvas-to-Oxford Horizon) */}
       <footer
         ref={footerRef}
-        className="mobile-accent-footer block md:hidden w-full px-6 pt-8 pb-[6px] relative z-10 select-none"
+        className="horizon-footer block md:hidden w-full pt-8 relative z-10 select-none overflow-hidden"
       >
-        <div data-reveal className="flex flex-col gap-6">
+        <div data-reveal className="px-6 flex flex-col gap-6">
           {/* Top Bar: Brand Identity + Back to Top */}
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="text-base font-bold tracking-tight leading-snug">
+              <div className="ink-primary text-base font-bold tracking-tight leading-snug">
                 Byzid Apparels (Pvt.) Ltd.
               </div>
-              <div className="footer-muted text-xs font-normal mt-0.5">
+              <div className="ink-muted text-xs font-normal mt-0.5">
                 Export Apparel Manufacturer, Chattogram
               </div>
             </div>
@@ -316,7 +319,7 @@ export const DeckContainer: React.FC = () => {
               type="button"
               onClick={() => scrollToSlide(0)}
               aria-label="Back to Top"
-              className="footer-top-btn inline-flex items-center justify-center w-9 h-9 rounded-full active:scale-95 transition-transform cursor-pointer shrink-0"
+              className="tonal-card inline-flex items-center justify-center w-9 h-9 rounded-full accent-text active:scale-95 transition-transform cursor-pointer shrink-0"
             >
               <ArrowUp className="w-4 h-4 mobile-up-float" strokeWidth={1.75} />
             </button>
@@ -325,7 +328,7 @@ export const DeckContainer: React.FC = () => {
           {/* 2-Column Editorial Directory (Plain Links + Address/Desk) */}
           <div className="grid grid-cols-2 gap-6 items-start">
             <nav aria-label="Footer navigation" className="flex flex-col items-start">
-              <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-1.5">
+              <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-1.5">
                 Explore
               </div>
               {[
@@ -340,7 +343,7 @@ export const DeckContainer: React.FC = () => {
                   key={item.label}
                   type="button"
                   onClick={() => scrollToSlide(item.slide)}
-                  className="py-1 text-xs font-medium text-left hover:opacity-80 active:opacity-60 transition-opacity cursor-pointer"
+                  className="py-1 text-xs font-medium ink-secondary text-left hover:opacity-80 active:opacity-60 transition-opacity cursor-pointer"
                 >
                   {item.label}
                 </button>
@@ -349,27 +352,27 @@ export const DeckContainer: React.FC = () => {
 
             <div className="flex flex-col gap-3">
               <div>
-                <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-1.5">
+                <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-1.5">
                   Factory &amp; office
                 </div>
-                <p className="text-xs leading-relaxed opacity-90">
+                <p className="text-xs leading-relaxed ink-secondary">
                   ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh
                 </p>
               </div>
 
               <div>
-                <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-1">
+                <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-1">
                   Trade desk
                 </div>
                 <a
                   href="mailto:info@byzidapparels.com"
-                  className="block text-xs font-medium break-all hover:opacity-80 transition-opacity"
+                  className="block text-xs font-medium ink-primary break-all hover:opacity-80 transition-opacity"
                 >
                   info@byzidapparels.com
                 </a>
                 <a
                   href="tel:008802334451856"
-                  className="block text-xs opacity-90 tabular-nums mt-0.5 hover:opacity-80 transition-opacity"
+                  className="block text-xs ink-secondary tabular-nums mt-0.5 hover:opacity-80 transition-opacity"
                 >
                   +880-02334451856
                 </a>
@@ -378,7 +381,7 @@ export const DeckContainer: React.FC = () => {
                   download="Byzid Profile.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-top-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold mt-2.5 w-fit hover:opacity-85 active:scale-95 transition-all whitespace-nowrap"
+                  className="tonal-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold accent-text mt-2.5 w-fit hover:opacity-85 active:scale-95 transition-all whitespace-nowrap"
                 >
                   <FileDown className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
                   <span>Profile PDF</span>
@@ -387,145 +390,197 @@ export const DeckContainer: React.FC = () => {
             </div>
           </div>
 
-          {/* Quiet Compliance Line & Bottom Legal Strip */}
+          {/* Quiet Compliance Line & Legal Strip */}
           <div className="pt-2 text-center">
-            <div className="footer-muted text-[10px] font-medium tracking-wide tabular-nums">
+            <div className="ink-muted text-[10px] font-medium tracking-wide tabular-nums">
               Est. 1995 / BGMEA #2673 / amfori BSCI / OEKO-TEX® 100
             </div>
-            <p className="footer-muted text-[11px] mt-1.5 mb-0 leading-tight font-normal">
+            <p className="ink-muted text-[11px] mt-1.5 mb-0 leading-tight font-normal">
               © {new Date().getFullYear()} Byzid Apparels (Pvt.) Ltd. All rights reserved.
             </p>
           </div>
         </div>
+
+        {/* Full-Bleed Architectural Horizon Wordmark Emerging Behind Layered Contours */}
+        <div className="relative w-full mt-5 pt-4 overflow-hidden pointer-events-none select-none">
+          <div
+            aria-hidden="true"
+            className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[3.5vw]"
+          >
+            Byzid Apparels
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 180"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 bottom-0 w-full h-[54%] z-20 block"
+          >
+            <path
+              className="horizon-wave-back"
+              d="M0 78 C 280 18, 560 112, 920 68 C 1180 36, 1340 52, 1440 84 L 1440 180 L 0 180 Z"
+            />
+            <path
+              className="horizon-wave-front"
+              d="M0 116 C 320 142, 640 42, 1020 92 C 1220 118, 1350 74, 1440 60 L 1440 180 L 0 180 Z"
+            />
+          </svg>
+        </div>
       </footer>
 
-      {/* Desktop Editorial Accent Footer (PC View Only — Zero Card, Zero Borders, Zero Dots) */}
-      <footer className="mobile-accent-footer hidden md:block w-full px-12 lg:px-16 xl:px-24 pt-16 pb-10 relative z-10 select-none">
-        <div className="grid grid-cols-12 gap-10 xl:gap-12 items-start">
-          {/* Brand & Compliance Summary */}
-          <div className="col-span-4 flex flex-col items-start gap-4">
-            <div>
-              <div className="text-xl lg:text-2xl font-bold tracking-tight">
-                Byzid Apparels (Pvt.) Ltd.
+      {/* Desktop Horizon Wordmark Footer (PC View Only — Zero Card, Zero Borders, Zero Dots) */}
+      <footer className="horizon-footer hidden md:block w-full pt-16 relative z-10 select-none overflow-hidden">
+        <div className="px-12 lg:px-16 xl:px-24">
+          <div className="grid grid-cols-12 gap-10 xl:gap-12 items-start">
+            {/* Brand & Compliance Summary */}
+            <div className="col-span-4 flex flex-col items-start gap-4">
+              <div>
+                <div className="ink-primary text-xl lg:text-2xl font-bold tracking-tight">
+                  Byzid Apparels (Pvt.) Ltd.
+                </div>
+                <div className="ink-muted text-sm mt-1">
+                  Export Apparel Manufacturer, Chattogram, Bangladesh
+                </div>
               </div>
-              <div className="footer-muted text-sm mt-1">
-                Export Apparel Manufacturer, Chattogram, Bangladesh
+
+              <div className="ink-muted text-xs tracking-wide tabular-nums">
+                Est. 1995 / BGMEA #2673 / amfori BSCI / OEKO-TEX® 100
               </div>
+
+              <a
+                href="/Byzid%20Profile.pdf"
+                download="Byzid Profile.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tonal-card inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold accent-text active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
+              >
+                <FileDown className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+                <span>Save Profile PDF</span>
+              </a>
             </div>
 
-            <div className="footer-muted text-xs tracking-wide tabular-nums">
-              Est. 1995 / BGMEA #2673 / amfori BSCI / OEKO-TEX® 100
-            </div>
+            {/* Explore Links */}
+            <nav aria-label="Desktop footer explore" className="col-span-2 flex flex-col items-start">
+              <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
+                Explore
+              </div>
+              {[
+                { label: "Top overview", slide: 0 },
+                { label: "Buyers handled", slide: 1 },
+                { label: "Our products", slide: 2 },
+                { label: "Lookbook", slide: 3 },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => scrollToSlide(item.slide)}
+                  className="py-1.5 text-sm font-medium ink-secondary text-left hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
 
-            <a
-              href="/Byzid%20Profile.pdf"
-              download="Byzid Profile.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-top-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
-            >
-              <FileDown className="w-4 h-4 shrink-0" strokeWidth={1.6} />
-              <span>Save Profile PDF</span>
-            </a>
+            {/* Manufacturing Links */}
+            <nav aria-label="Desktop footer manufacturing" className="col-span-2 flex flex-col items-start">
+              <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
+                Manufacturing
+              </div>
+              {[
+                { label: "Production unit", slide: 4 },
+                { label: "Machinery", slide: 5 },
+                { label: "Certifications", slide: 6 },
+                { label: "Strategy", slide: 7 },
+                { label: "Company details", slide: 8 },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => scrollToSlide(item.slide)}
+                  className="py-1.5 text-sm font-medium ink-secondary text-left hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            {/* Headquarters, Trade Desk & Back to Top */}
+            <div className="col-span-4 flex items-start justify-between gap-6">
+              <div className="flex flex-col gap-4">
+                <div>
+                  <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-2">
+                    Headquarters &amp; plant
+                  </div>
+                  <p className="text-sm leading-relaxed ink-secondary">
+                    ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh
+                  </p>
+                </div>
+
+                <div>
+                  <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-2">
+                    Trade desk
+                  </div>
+                  <a
+                    href="mailto:info@byzidapparels.com"
+                    className="block text-sm font-medium ink-primary hover:opacity-80 transition-opacity"
+                  >
+                    info@byzidapparels.com
+                  </a>
+                  <a
+                    href="mailto:susan@byzidapparels.com"
+                    className="block text-sm font-medium ink-primary mt-0.5 hover:opacity-80 transition-opacity"
+                  >
+                    susan@byzidapparels.com
+                  </a>
+                  <a
+                    href="tel:008802334451856"
+                    className="block text-sm ink-secondary tabular-nums mt-1 hover:opacity-80 transition-opacity"
+                  >
+                    +880-02334451856
+                  </a>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollToSlide(0)}
+                aria-label="Back to Top"
+                className="tonal-card inline-flex items-center justify-center w-11 h-11 rounded-full accent-text active:scale-95 transition-transform cursor-pointer shrink-0"
+              >
+                <ArrowUp className="w-5 h-5" strokeWidth={1.75} />
+              </button>
+            </div>
           </div>
 
-          {/* Explore Links */}
-          <nav aria-label="Desktop footer explore" className="col-span-2 flex flex-col items-start">
-            <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
-              Explore
-            </div>
-            {[
-              { label: "Top overview", slide: 0 },
-              { label: "Buyers handled", slide: 1 },
-              { label: "Our products", slide: 2 },
-              { label: "Lookbook", slide: 3 },
-            ].map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => scrollToSlide(item.slide)}
-                className="py-1.5 text-sm font-medium text-left hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Manufacturing Links */}
-          <nav aria-label="Desktop footer manufacturing" className="col-span-2 flex flex-col items-start">
-            <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
-              Manufacturing
-            </div>
-            {[
-              { label: "Production unit", slide: 4 },
-              { label: "Machinery", slide: 5 },
-              { label: "Certifications", slide: 6 },
-              { label: "Strategy", slide: 7 },
-              { label: "Company details", slide: 8 },
-            ].map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => scrollToSlide(item.slide)}
-                className="py-1.5 text-sm font-medium text-left hover:opacity-80 transition-opacity cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Headquarters, Trade Desk & Back to Top */}
-          <div className="col-span-4 flex items-start justify-between gap-6">
-            <div className="flex flex-col gap-4">
-              <div>
-                <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-2">
-                  Headquarters &amp; plant
-                </div>
-                <p className="text-sm leading-relaxed opacity-90">
-                  ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh
-                </p>
-              </div>
-
-              <div>
-                <div className="footer-muted text-[11px] font-semibold uppercase tracking-wider mb-2">
-                  Trade desk
-                </div>
-                <a
-                  href="mailto:info@byzidapparels.com"
-                  className="block text-sm font-medium hover:opacity-80 transition-opacity"
-                >
-                  info@byzidapparels.com
-                </a>
-                <a
-                  href="mailto:susan@byzidapparels.com"
-                  className="block text-sm font-medium mt-0.5 hover:opacity-80 transition-opacity"
-                >
-                  susan@byzidapparels.com
-                </a>
-                <a
-                  href="tel:008802334451856"
-                  className="block text-sm opacity-90 tabular-nums mt-1 hover:opacity-80 transition-opacity"
-                >
-                  +880-02334451856
-                </a>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => scrollToSlide(0)}
-              aria-label="Back to Top"
-              className="footer-top-btn inline-flex items-center justify-center w-11 h-11 rounded-full active:scale-95 transition-transform cursor-pointer shrink-0"
-            >
-              <ArrowUp className="w-5 h-5" strokeWidth={1.75} />
-            </button>
+          <div className="pt-12 text-center">
+            <p className="ink-muted text-xs mb-0 leading-tight font-normal">
+              © {new Date().getFullYear()} Byzid Apparels (Pvt.) Ltd. All rights reserved.
+            </p>
           </div>
         </div>
 
-        <div className="pt-10 text-center">
-          <p className="footer-muted text-xs mb-0 leading-tight font-normal">
-            © {new Date().getFullYear()} Byzid Apparels (Pvt.) Ltd. All rights reserved.
-          </p>
+        {/* Full-Bleed Architectural Horizon Wordmark Emerging Behind Layered Contours */}
+        <div className="relative w-full mt-8 pt-6 overflow-hidden pointer-events-none select-none">
+          <div
+            aria-hidden="true"
+            className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.8] whitespace-nowrap text-[12.2vw] pb-[3.2vw]"
+          >
+            Byzid Apparels
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 180"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 bottom-0 w-full h-[52%] z-20 block"
+          >
+            <path
+              className="horizon-wave-back"
+              d="M0 78 C 280 18, 560 112, 920 68 C 1180 36, 1340 52, 1440 84 L 1440 180 L 0 180 Z"
+            />
+            <path
+              className="horizon-wave-front"
+              d="M0 116 C 320 142, 640 42, 1020 92 C 1220 118, 1350 74, 1440 60 L 1440 180 L 0 180 Z"
+            />
+          </svg>
         </div>
       </footer>
 
