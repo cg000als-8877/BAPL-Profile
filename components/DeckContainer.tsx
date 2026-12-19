@@ -409,7 +409,7 @@ export const DeckContainer: React.FC = () => {
         <div className="relative w-full mt-5 pt-4 overflow-hidden pointer-events-none select-none">
           <div
             aria-hidden="true"
-            className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[3.5vw]"
+            className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[4.8vw]"
           >
             Byzid Apparels
           </div>
@@ -417,7 +417,7 @@ export const DeckContainer: React.FC = () => {
             aria-hidden="true"
             viewBox="0 0 1440 180"
             preserveAspectRatio="none"
-            className="absolute inset-x-0 bottom-0 w-full h-[54%] z-20 block"
+            className="absolute inset-x-0 bottom-0 w-full h-[46%] z-20 block"
           >
             <path
               className="horizon-wave-back"
