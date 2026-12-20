@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
+import { TiltSurface } from "../TiltSurface";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 
 interface SlideProps {
@@ -146,96 +147,106 @@ export const CertificationsSlide: React.FC<SlideProps> = () => {
           </div>
         </div>
 
-        {/* Mobile 1-Column Certification Stack (Mobile < 768px) */}
+        {/* Mobile 1-Column Certification Stack with 3D Fingertip Tilt (Mobile < 768px) */}
         <div className="grid md:hidden grid-cols-1 gap-4 items-stretch">
           {/* Card 1: amfori BSCI */}
-          <div
-            data-reveal
-            className="tonal-card p-5 rounded-2xl flex flex-col justify-between gap-4"
-          >
-            <div className="space-y-3">
-              <div className="accent-text text-xs font-semibold">
-                Social &amp; workplace compliance
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <div className="bg-[#eef1f6] rounded-xl p-3 relative w-full aspect-[1019/290] flex items-center justify-center overflow-hidden">
-                  <Image
-                    src="/logos/certifications/bsci.png"
-                    alt="BSCI Business Social Compliance Initiative"
-                    fill
-                    priority
-                    unoptimized
-                    sizes="90vw"
-                    className="object-contain object-center p-1.5"
-                  />
+          <div data-reveal>
+            <TiltSurface
+              perspective={720}
+              maxRotateX={14}
+              maxRotateY={20}
+              activeScale={1.02}
+              className="tonal-card p-5 rounded-2xl flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="accent-text text-xs font-semibold">
+                  Social &amp; workplace compliance
                 </div>
 
-                <div className="bg-[#eef1f6] rounded-xl p-3 relative w-full aspect-[1223/315] flex items-center justify-center overflow-hidden">
-                  <Image
-                    src="/logos/certifications/amfori.png"
-                    alt="amfori BSCI Global Trade Association"
-                    fill
-                    priority
-                    unoptimized
-                    sizes="90vw"
-                    className="object-contain object-center p-1.5"
-                  />
+                <div className="flex flex-col gap-3">
+                  <div className="bg-[#eef1f6] rounded-xl p-3 relative w-full aspect-[1019/290] flex items-center justify-center overflow-hidden">
+                    <Image
+                      src="/logos/certifications/bsci.png"
+                      alt="BSCI Business Social Compliance Initiative"
+                      fill
+                      priority
+                      unoptimized
+                      sizes="90vw"
+                      className="object-contain object-center p-1.5 pointer-events-none"
+                    />
+                  </div>
+
+                  <div className="bg-[#eef1f6] rounded-xl p-3 relative w-full aspect-[1223/315] flex items-center justify-center overflow-hidden">
+                    <Image
+                      src="/logos/certifications/amfori.png"
+                      alt="amfori BSCI Global Trade Association"
+                      fill
+                      priority
+                      unoptimized
+                      sizes="90vw"
+                      className="object-contain object-center p-1.5 pointer-events-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="ink-primary text-base font-semibold">
+                    amfori BSCI Certified
+                  </h3>
+                  <div className="ink-muted text-xs mt-0.5">Global standard</div>
+                  <p className="ink-secondary text-xs leading-relaxed mt-2">
+                    Audited for workplace safety, fair worker compensation, ethical labor practices, and transparent supply chain standards.
+                  </p>
                 </div>
               </div>
 
-              <div>
-                <h3 className="ink-primary text-base font-semibold">
-                  amfori BSCI Certified
-                </h3>
-                <div className="ink-muted text-xs mt-0.5">Global standard</div>
-                <p className="ink-secondary text-xs leading-relaxed mt-2">
-                  Audited for workplace safety, fair worker compensation, ethical labor practices, and transparent supply chain standards.
-                </p>
+              <div className="tonal-well px-3.5 py-2.5 rounded-xl text-xs ink-secondary">
+                Compliant with international ethical audit benchmarks
               </div>
-            </div>
-
-            <div className="tonal-well px-3.5 py-2.5 rounded-xl text-xs ink-secondary">
-              Compliant with international ethical audit benchmarks
-            </div>
+            </TiltSurface>
           </div>
 
           {/* Card 2: OEKO-TEX Standard 100 */}
-          <div
-            data-reveal
-            className="tonal-card p-5 rounded-2xl flex flex-col justify-between gap-4"
-          >
-            <div className="space-y-3">
-              <div className="accent-text text-xs font-semibold">
-                Chemical safety &amp; ecology
+          <div data-reveal>
+            <TiltSurface
+              perspective={720}
+              maxRotateX={14}
+              maxRotateY={20}
+              activeScale={1.02}
+              className="tonal-card p-5 rounded-2xl flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="accent-text text-xs font-semibold">
+                  Chemical safety &amp; ecology
+                </div>
+
+                <div className="bg-[#eef1f6] rounded-xl p-4 relative w-full aspect-[963/606] max-h-[280px] flex items-center justify-center overflow-hidden">
+                  <Image
+                    src="/logos/certifications/eee.png"
+                    alt="OEKO-TEX Standard 100 Confidence in Textiles"
+                    fill
+                    priority
+                    unoptimized
+                    sizes="90vw"
+                    className="object-contain object-center p-2 pointer-events-none"
+                  />
+                </div>
+
+                <div>
+                  <h3 className="ink-primary text-base font-semibold">
+                    OEKO-TEX® Standard 100
+                  </h3>
+                  <div className="ink-muted text-xs mt-0.5">Safe skin test</div>
+                  <p className="ink-secondary text-xs leading-relaxed mt-2">
+                    Laboratory-tested and verified free from harmful chemical substances and toxic dyes across all textile layers.
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-[#eef1f6] rounded-xl p-4 relative w-full aspect-[963/606] max-h-[280px] flex items-center justify-center overflow-hidden">
-                <Image
-                  src="/logos/certifications/eee.png"
-                  alt="OEKO-TEX Standard 100 Confidence in Textiles"
-                  fill
-                  priority
-                  unoptimized
-                  sizes="90vw"
-                  className="object-contain object-center p-2"
-                />
+              <div className="tonal-well px-3.5 py-2.5 rounded-xl text-xs ink-secondary">
+                Safe for infant, children, and adult garments
               </div>
-
-              <div>
-                <h3 className="ink-primary text-base font-semibold">
-                  OEKO-TEX® Standard 100
-                </h3>
-                <div className="ink-muted text-xs mt-0.5">Safe skin test</div>
-                <p className="ink-secondary text-xs leading-relaxed mt-2">
-                  Laboratory-tested and verified free from harmful chemical substances and toxic dyes across all textile layers.
-                </p>
-              </div>
-            </div>
-
-            <div className="tonal-well px-3.5 py-2.5 rounded-xl text-xs ink-secondary">
-              Safe for infant, children, and adult garments
-            </div>
+            </TiltSurface>
           </div>
         </div>
       </div>

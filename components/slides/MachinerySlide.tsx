@@ -137,24 +137,23 @@ export const MachinerySlide: React.FC<SlideProps> = () => {
         {/* Ledger Layout (Mobile & PC View) */}
         <div
           ref={ledgerRef}
-          className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 xl:gap-14 items-start w-full"
+          className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10 xl:gap-14 md:items-center w-full"
         >
           <div
             data-reveal
             data-mach-anim
-            className="md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left gap-2 md:sticky md:top-28"
+            className="md:col-span-4 flex flex-col items-center md:items-end text-center md:text-right gap-1 md:gap-2"
           >
-            <div className="accent-text text-xs type-meta font-semibold">
-              Installed plant fleet
+            <div className="flex flex-col items-center md:items-end gap-1">
+              <span className="ink-primary text-3xl sm:text-4xl type-display font-semibold leading-none tabular-nums">
+                <MobileCounter target={380} desktopAnimate />
+              </span>
+              <span className="ink-primary text-sm sm:text-base type-card-title font-semibold">
+                Knit &amp; woven sets
+              </span>
             </div>
-            <div className="ink-primary text-5xl sm:text-6xl type-display font-semibold leading-none tabular-nums">
-              <MobileCounter target={380} desktopAnimate />
-            </div>
-            <div className="ink-primary text-base sm:text-lg type-card-title font-semibold">
-              Knit &amp; woven machine sets
-            </div>
-            <p className="ink-secondary text-xs sm:text-sm type-body leading-relaxed max-w-[30ch]">
-              Production sewing, specialty stitching, and quality finishing fleet.
+            <p className="hidden md:block ink-secondary type-body leading-relaxed max-w-[30ch]">
+              Production sewing, specialty stitching, and finishing fleet.
             </p>
           </div>
 

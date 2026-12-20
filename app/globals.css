@@ -165,13 +165,48 @@
   animation: scaleIn 220ms var(--ease-standard) both;
 }
 
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track-left {
+  animation: marqueeLeft 34s linear infinite;
+}
+
+.marquee-track-right {
+  animation: marqueeRight 38s linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track-left,
+.marquee-viewport:hover .marquee-track-right,
+.marquee-viewport:active .marquee-track-left,
+.marquee-viewport:active .marquee-track-right {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-hero-img-anim,
   .mobile-hero-stagger-1,
   .mobile-hero-stagger-2,
   .mobile-hero-stagger-3,
   .mobile-up-float,
-  .mobile-scale-in {
+  .mobile-scale-in,
+  .marquee-track-left,
+  .marquee-track-right {
     animation: none !important;
   }
 
@@ -745,6 +780,49 @@ html.dark .hero-logo-night {
   -webkit-backdrop-filter: blur(10px);
 }
 
+/* High-Contrast Recessed Scroll Progress Track & Gradient Fill (Mobile & PC, Zero Borders, Zero Dots) */
+html[data-theme="day"] .progress-track-clear,
+html.day-mode .progress-track-clear {
+  background-color: color-mix(in srgb, var(--ink-day-primary) 11%, transparent);
+  box-shadow:
+    inset 0 1.5px 3px rgba(18, 20, 23, 0.16),
+    inset 0 0.5px 1px rgba(18, 20, 23, 0.1);
+}
+
+html:not([data-theme="day"]) .progress-track-clear,
+html.night-mode .progress-track-clear,
+html.dark .progress-track-clear {
+  background-color: color-mix(in srgb, var(--ink-night-primary) 14%, transparent);
+  box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.48);
+}
+
+html[data-theme="day"] .progress-fill-depth,
+html.day-mode .progress-fill-depth {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-day) 74%, #4f6d96) 0%,
+    var(--accent-day) 58%,
+    #10223c 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    0 2px 8px -2px color-mix(in srgb, var(--accent-day) 48%, transparent);
+}
+
+html:not([data-theme="day"]) .progress-fill-depth,
+html.night-mode .progress-fill-depth,
+html.dark .progress-fill-depth {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-night) 70%, #b5cbe0) 0%,
+    var(--accent-night) 60%,
+    #6a88a6 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 2px 10px -2px color-mix(in srgb, var(--accent-night) 40%, transparent);
+}
+
 /* ============================================================
    DESKTOP-ONLY MOTION SYSTEM (min-width: 768px)
    Mobile (< 768px) and useMobileReveal remain 100% untouched.
@@ -826,49 +904,6 @@ html.dark .hero-logo-night {
 
   [data-smooothy-slider] > * {
     flex-shrink: 0;
-  }
-
-  /* High-Contrast Recessed Scroll Progress Track & Gradient Fill (Zero Borders, Zero Dots) */
-  html[data-theme="day"] .progress-track-clear,
-  html.day-mode .progress-track-clear {
-    background-color: color-mix(in srgb, var(--ink-day-primary) 11%, transparent);
-    box-shadow:
-      inset 0 1.5px 3px rgba(18, 20, 23, 0.16),
-      inset 0 0.5px 1px rgba(18, 20, 23, 0.1);
-  }
-
-  html:not([data-theme="day"]) .progress-track-clear,
-  html.night-mode .progress-track-clear,
-  html.dark .progress-track-clear {
-    background-color: color-mix(in srgb, var(--ink-night-primary) 14%, transparent);
-    box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.48);
-  }
-
-  html[data-theme="day"] .progress-fill-depth,
-  html.day-mode .progress-fill-depth {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--accent-day) 74%, #4f6d96) 0%,
-      var(--accent-day) 58%,
-      #10223c 100%
-    );
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.3),
-      0 2px 8px -2px color-mix(in srgb, var(--accent-day) 48%, transparent);
-  }
-
-  html:not([data-theme="day"]) .progress-fill-depth,
-  html.night-mode .progress-fill-depth,
-  html.dark .progress-fill-depth {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--accent-night) 70%, #b5cbe0) 0%,
-      var(--accent-night) 60%,
-      #6a88a6 100%
-    );
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.45),
-      0 2px 10px -2px color-mix(in srgb, var(--accent-night) 40%, transparent);
   }
 
   /* Desktop 3-Row Lookbook Frame Sizing (Immune to flex shrink / JIT timing) */

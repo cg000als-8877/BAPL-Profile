@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
+import { TiltSurface } from "../TiltSurface";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { MobileCounter } from "../MobileCounter";
 import { Phone } from "lucide-react";
@@ -325,7 +326,7 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
             </div>
           </div>
 
-          {/* Right / Bottom: Staggered Frosted-Glass Metric Badges (Balanced Typography Scale) */}
+          {/* Right / Bottom: Staggered Frosted-Glass Metric Badges with 3D Hover & Fingertip Tilt */}
           <div
             ref={badgesColumnRef}
             className="md:col-span-5 flex flex-col gap-3 md:gap-4"
@@ -335,30 +336,38 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
                 key={spec.label}
                 data-reveal
                 data-unit-item
-                className={`tonal-card px-5 py-4 md:px-6 md:py-4.5 rounded-2xl flex items-center justify-between gap-4 ${
+                className={
                   idx % 2 === 1
                     ? "ml-4 md:ml-0 lg:ml-6"
                     : "mr-4 md:mr-0 lg:mr-6"
-                }`}
+                }
               >
-                <div className="min-w-0">
-                  <div className="accent-text text-xs sm:text-sm type-body font-medium leading-snug">
-                    {spec.label}
+                <TiltSurface
+                  perspective={560}
+                  maxRotateX={16}
+                  maxRotateY={22}
+                  activeScale={1.03}
+                  className="tonal-card px-5 py-4 md:px-6 md:py-4.5 rounded-2xl flex items-center justify-between gap-4"
+                >
+                  <div className="relative z-10 min-w-0">
+                    <div className="accent-text text-xs sm:text-sm type-body font-medium leading-snug">
+                      {spec.label}
+                    </div>
+                    <div className="ink-muted text-[11px] sm:text-xs type-meta mt-0.5">
+                      {spec.unit}
+                    </div>
                   </div>
-                  <div className="ink-muted text-[11px] sm:text-xs type-meta mt-0.5">
-                    {spec.unit}
-                  </div>
-                </div>
 
-                <div className="ink-primary text-xl sm:text-2xl type-kpi font-semibold tabular-nums whitespace-nowrap shrink-0">
-                  <MobileCounter
-                    target={spec.target}
-                    prefix={spec.prefix}
-                    suffix={spec.suffix}
-                    decimals={spec.decimals}
-                    desktopAnimate
-                  />
-                </div>
+                  <div className="relative z-10 ink-primary text-xl sm:text-2xl type-kpi font-semibold tabular-nums whitespace-nowrap shrink-0">
+                    <MobileCounter
+                      target={spec.target}
+                      prefix={spec.prefix}
+                      suffix={spec.suffix}
+                      decimals={spec.decimals}
+                      desktopAnimate
+                    />
+                  </div>
+                </TiltSurface>
               </div>
             ))}
           </div>

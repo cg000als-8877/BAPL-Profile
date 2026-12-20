@@ -2,9 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { usePinnedDualRowScroll } from "@/hooks/usePinnedDualRowScroll";
 
 type FlagCode = "us" | "uk" | "fr" | "ca" | "eu";
 
@@ -92,91 +92,160 @@ const BUYER_LOGOS: {
   { id: 16, name: "Steve Jeans", country: "USA & Europe", flags: ["us", "eu"], src: "/logos/buyers/stevejeans.png" },
 ];
 
-const BUYER_ROWS = [
-  BUYER_LOGOS.slice(0, 8),
-  BUYER_LOGOS.slice(8, 16),
-];
+const BUYER_ROWS = [BUYER_LOGOS.slice(0, 8), BUYER_LOGOS.slice(8, 16)];
 
 export const BuyersSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mobileGridRef = useRef<HTMLDivElement>(null);
-  const rowViewportRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const rowTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const progressFillRef = useRef<HTMLDivElement>(null);
-  const [activeBuyerId, setActiveBuyerId] = useState<number | null>(null);
-  const [autoFlippedId, setAutoFlippedId] = useState<number | null>(null);
-  const lastManualTapRef = useRef<number>(0);
-  const lastAutoIdRef = useRef<number | null>(null);
+  const desktopWallRef = useRef<HTMLDivElement>(null);
+  const spotlightBodyRef = useRef<HTMLDivElement>(null);
+
+  const [activeMobileId, setActiveMobileId] = useState<number | null>(null);
+  const [spotlightBuyerId, setSpotlightBuyerId] = useState<number>(1);
 
   useMobileReveal(containerRef);
-  usePinnedDualRowScroll(
-    containerRef,
-    rowViewportRefs,
-    rowTrackRefs,
-    progressFillRef,
-    { distanceMultiplier: 1.9, minDistance: 960, stepFraction: 0.34 }
-  );
 
-  // Calm mobile-only random 3D brand card auto-flip while section is in view
+  // Desktop GSAP staggered brand wall entrance
   useEffect(() => {
-    const gridEl = mobileGridRef.current;
-    if (!gridEl || typeof window === "undefined") return;
+    const wall = desktopWallRef.current;
+    if (!wall || typeof window === "undefined") return;
 
-    const isMobileViewport = () => window.innerWidth < 768;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
+    const mm = gsap.matchMedia();
 
-    let isInView = false;
-    let cycleTimer: number | null = null;
-    let flipBackTimer: number | null = null;
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const items = Array.from(
+          wall.querySelectorAll<HTMLElement>("[data-buyer-tile]")
+        );
+        if (items.length === 0) return;
 
-    const clearTimers = () => {
-      if (cycleTimer !== null) window.clearInterval(cycleTimer);
-      if (flipBackTimer !== null) window.clearTimeout(flipBackTimer);
-      cycleTimer = null;
-      flipBackTimer = null;
-    };
+        let tween: gsap.core.Tween | null = null;
 
-    const triggerRandomFlip = () => {
-      if (!isInView || !isMobileViewport()) return;
-      if (Date.now() - lastManualTapRef.current < 4800) return;
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              tween?.kill();
+              tween = gsap.fromTo(
+                items,
+                { autoAlpha: 0, y: 16, scale: 0.96 },
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  scale: 1,
+                  duration: 0.75,
+                  stagger: 0.025,
+                  ease: "expo.out",
+                  clearProps: "transform",
+                  overwrite: "auto",
+                }
+              );
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.15 }
+        );
 
-      const candidates = BUYER_LOGOS.filter((b) => b.id !== lastAutoIdRef.current);
-      const picked = candidates[Math.floor(Math.random() * candidates.length)];
-      if (!picked) return;
+        observer.observe(wall);
 
-      lastAutoIdRef.current = picked.id;
-      setAutoFlippedId(picked.id);
-
-      if (flipBackTimer !== null) window.clearTimeout(flipBackTimer);
-      flipBackTimer = window.setTimeout(() => {
-        setAutoFlippedId((prev) => (prev === picked.id ? null : prev));
-      }, 1750);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isInView = entries.some((e) => e.isIntersecting);
-        if (isInView && isMobileViewport()) {
-          if (cycleTimer === null) {
-            triggerRandomFlip();
-            cycleTimer = window.setInterval(triggerRandomFlip, 2600);
-          }
-        } else {
-          clearTimers();
-          setAutoFlippedId(null);
-        }
-      },
-      { threshold: 0.15 }
+        return () => {
+          observer.disconnect();
+          tween?.kill();
+        };
+      }
     );
 
-    observer.observe(gridEl);
-
-    return () => {
-      observer.disconnect();
-      clearTimers();
-    };
+    return () => mm.revert();
   }, []);
+
+  // Desktop GSAP gentle refresh when switching Spotlight brand
+  useEffect(() => {
+    const el = spotlightBodyRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const tween = gsap.fromTo(
+          el,
+          { autoAlpha: 0.4, scale: 0.98 },
+          {
+            autoAlpha: 1,
+            scale: 1,
+            duration: 0.45,
+            ease: "expo.out",
+            overwrite: "auto",
+          }
+        );
+        return () => {
+          tween.kill();
+        };
+      }
+    );
+
+    return () => mm.revert();
+  }, [spotlightBuyerId]);
+
+  const spotlightBuyer =
+    BUYER_LOGOS.find((b) => b.id === spotlightBuyerId) ?? BUYER_LOGOS[0];
+
+  const renderMobileMarqueeTile = (
+    buyer: (typeof BUYER_LOGOS)[number],
+    key: string
+  ) => {
+    const isSelected = activeMobileId === buyer.id;
+    return (
+      <div
+        key={key}
+        className="w-[175px] sm:w-[205px] px-1.5 shrink-0"
+      >
+        <div className="relative w-full aspect-[2.15/1] bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.05)] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setActiveMobileId(isSelected ? null : buyer.id)}
+            className="absolute inset-0 w-full h-full cursor-pointer border-0 bg-transparent p-0"
+          >
+            <div
+              className={`absolute inset-3.5 transition-all duration-200 ${
+                isSelected ? "opacity-10 scale-95" : "opacity-100"
+              }`}
+            >
+              <Image
+                src={buyer.src}
+                alt={buyer.name}
+                fill
+                unoptimized
+                loading="eager"
+                decoding="async"
+                sizes="45vw"
+                className="object-contain object-center pointer-events-none select-none"
+              />
+            </div>
+
+            <div
+              className={`buyer-tap-overlay absolute inset-0 transition-[opacity,transform] duration-200 flex flex-col items-center justify-center p-2.5 text-center rounded-2xl ${
+                isSelected
+                  ? "opacity-100 scale-100 pointer-events-auto"
+                  : "opacity-0 scale-95 pointer-events-none"
+              }`}
+            >
+              <div className="flex items-center justify-center gap-1.5 mb-1">
+                {buyer.flags.map((flagCode) => (
+                  <FlagBadge key={flagCode} code={flagCode} />
+                ))}
+              </div>
+              <span className="ink-primary text-xs font-medium leading-tight truncate max-w-full">
+                {buyer.name}
+              </span>
+              <span className="accent-text text-[11px] mt-0.5 truncate max-w-full">
+                {buyer.country}
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <AspectWrapper>
@@ -203,214 +272,118 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
           </span>
         </div>
 
-        {/* Mobile Buyer Marks Grid (2 Balanced Columns, Tight Gap, Larger Logos, Auto 3D Flag Flip) */}
-        <div ref={mobileGridRef} className="grid md:hidden grid-cols-2 gap-2">
-          {BUYER_LOGOS.map((buyer) => {
-            const isFlipped = activeBuyerId === buyer.id || autoFlippedId === buyer.id;
-            return (
-              <button
-                key={buyer.id}
-                type="button"
-                data-reveal
-                onClick={() => {
-                  lastManualTapRef.current = Date.now();
-                  setAutoFlippedId(null);
-                  setActiveBuyerId(activeBuyerId === buyer.id ? null : buyer.id);
-                }}
-                style={{ perspective: "900px" }}
-                className="relative aspect-[2.1/1] w-full cursor-pointer border-0 bg-transparent p-0 select-none active:scale-[0.98] transition-transform duration-150"
-              >
-                <div
-                  className="relative w-full h-full rounded-xl"
-                  style={{
-                    transformStyle: "preserve-3d",
-                    transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-                    transition: "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  }}
-                >
-                  {/* Front Face: Larger Full-Width Crisp Brand Mark */}
-                  <div
-                    className="absolute inset-0 bg-white rounded-xl p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] flex items-center justify-center overflow-hidden"
-                    style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
-                  >
-                    <div className="relative w-full h-full flex items-center justify-center">
-                      <Image
-                        src={buyer.src}
-                        alt={buyer.name}
-                        fill
-                        unoptimized
-                        sizes="46vw"
-                        className="object-contain object-center p-1"
-                      />
-                    </div>
-                  </div>
+        {/* Mobile View (< 768px): Dual-Row Full-Bleed Marquee + Vanilla Centered Export Summary */}
+        <div className="flex md:hidden flex-col gap-6 w-full">
+          <div className="marquee-viewport -mx-4 flex flex-col gap-3 overflow-hidden py-1 select-none">
+            <div className="flex w-max marquee-track-left will-change-transform">
+              {[...BUYER_ROWS[0], ...BUYER_ROWS[0]].map((buyer, idx) =>
+                renderMobileMarqueeTile(buyer, `m1-${buyer.id}-${idx}`)
+              )}
+            </div>
 
-                  {/* Back Face: Country Flag SVG + Market Origin */}
-                  <div
-                    className="buyer-tap-overlay absolute inset-0 rounded-xl backdrop-blur-md flex flex-col items-center justify-center gap-1 p-2.5 text-center overflow-hidden"
-                    style={{
-                      backfaceVisibility: "hidden",
-                      WebkitBackfaceVisibility: "hidden",
-                      transform: "rotateY(180deg)",
-                    }}
-                  >
-                    <div className="flex items-center justify-center gap-1.5">
-                      {buyer.flags.map((flagCode) => (
-                        <FlagBadge key={flagCode} code={flagCode} />
-                      ))}
-                    </div>
-                    <span className="ink-primary text-xs font-semibold leading-tight truncate max-w-full">
-                      {buyer.name}
-                    </span>
-                    <span className="accent-text text-[11px] font-medium leading-none truncate max-w-full">
-                      {buyer.country}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Desktop 2-Row Scroll-Pinned Horizontal Showcase */}
-        <div className="hidden md:flex flex-col gap-5 w-full">
-          <div className="flex flex-col gap-4 w-full">
-            {BUYER_ROWS.map((rowItems, rowIdx) => (
-              <div
-                key={rowIdx}
-                ref={(el) => {
-                  rowViewportRefs.current[rowIdx] = el;
-                }}
-                className="w-full overflow-hidden py-2 [contain:layout_style]"
-              >
-                <div
-                  ref={(el) => {
-                    rowTrackRefs.current[rowIdx] = el;
-                  }}
-                  className="pinned-row-track flex w-full will-change-transform [backface-visibility:hidden]"
-                >
-                  {rowItems.map((buyer) => {
-                    const isSelected = activeBuyerId === buyer.id;
-                    return (
-                      <div
-                        key={buyer.id}
-                        className="shrink-0 w-1/4 lg:w-1/5 px-2.5 lg:px-3 select-none"
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setActiveBuyerId(isSelected ? null : buyer.id)
-                          }
-                          className="group relative bg-white rounded-3xl p-5 lg:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.05)] flex items-center justify-center aspect-[2.2/1] w-full overflow-hidden cursor-pointer border-0 transition-transform duration-200 hover:-translate-y-0.5"
-                        >
-                          <div
-                            className={`relative w-full h-full flex items-center justify-center transition-[opacity,transform] duration-200 ${
-                              isSelected
-                                ? "opacity-10 scale-95"
-                                : "opacity-100 group-hover:opacity-10 group-hover:scale-95"
-                            }`}
-                          >
-                            <Image
-                              src={buyer.src}
-                              alt={buyer.name}
-                              fill
-                              unoptimized
-                              loading="eager"
-                              decoding="async"
-                              sizes="22vw"
-                              className="object-contain object-center p-1 pointer-events-none select-none"
-                            />
-                          </div>
-
-                          <div
-                            className={`buyer-tap-overlay absolute inset-0 transition-[opacity,transform] duration-200 flex flex-col items-center justify-center p-4 text-center rounded-3xl ${
-                              isSelected
-                                ? "opacity-100 scale-100 pointer-events-auto"
-                                : "opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto"
-                            }`}
-                          >
-                            <div className="flex items-center justify-center gap-1.5 mb-2">
-                              {buyer.flags.map((flagCode) => (
-                                <FlagBadge key={flagCode} code={flagCode} />
-                              ))}
-                            </div>
-                            <span className="ink-primary type-body font-medium leading-tight truncate max-w-full">
-                              {buyer.name}
-                            </span>
-                            <span className="accent-text type-meta mt-0.5 truncate max-w-full">
-                              {buyer.country}
-                            </span>
-                          </div>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-center pt-1 md:px-12 lg:px-16 xl:px-24">
-            <div className="progress-track-clear h-2.5 w-72 lg:w-96 rounded-full p-[1.5px] overflow-hidden">
-              <div
-                ref={progressFillRef}
-                className="progress-fill-depth h-full w-full origin-left rounded-full"
-                style={{ transform: "scaleX(0)" }}
-              />
+            <div className="flex w-max marquee-track-right will-change-transform">
+              {[...BUYER_ROWS[1], ...BUYER_ROWS[1]].map((buyer, idx) =>
+                renderMobileMarqueeTile(buyer, `m2-${buyer.id}-${idx}`)
+              )}
             </div>
           </div>
+
+          <div
+            data-reveal
+            className="flex flex-col items-center text-center gap-1.5 max-w-sm mx-auto"
+          >
+            <h3 className="ink-primary text-sm font-semibold tracking-tight">
+              30+ years of export manufacturing
+            </h3>
+            <p className="text-xs ink-secondary leading-relaxed">
+              Supplying retail houses across North America and Europe with fabric sourcing, BSCI &amp; OEKO-TEX® compliance, and scheduled container shipments.
+            </p>
+          </div>
         </div>
 
-        {/* Mobile Export Summary Block */}
+        {/* PC View (>= 768px): Monochrome-to-Color Brand Wall + Live Origin Spotlight Panel */}
         <div
-          data-reveal
-          className="flex md:hidden flex-col items-center text-center gap-1.5 max-w-sm mx-auto"
+          ref={desktopWallRef}
+          className="hidden md:grid md:grid-cols-12 gap-8 items-stretch w-full md:px-12 lg:px-16 xl:px-24"
         >
-          <h3 className="ink-primary text-sm font-semibold tracking-tight">
-            30+ years of export manufacturing
-          </h3>
-          <p className="text-xs ink-secondary leading-relaxed">
-            Supplying retail houses across North America and Europe with fabric sourcing, BSCI &amp; OEKO-TEX® compliance, and scheduled container shipments.
-          </p>
-        </div>
+          {/* Left 4x4 Brand Grid */}
+          <div className="md:col-span-8 grid grid-cols-4 gap-3.5">
+            {BUYER_LOGOS.map((buyer) => {
+              const selected = spotlightBuyerId === buyer.id;
+              return (
+                <button
+                  key={buyer.id}
+                  type="button"
+                  data-buyer-tile
+                  onMouseEnter={() => setSpotlightBuyerId(buyer.id)}
+                  onClick={() => setSpotlightBuyerId(buyer.id)}
+                  className={`relative block w-full bg-white rounded-2xl aspect-[2.1/1] cursor-pointer border-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    selected
+                      ? "-translate-y-2 scale-[1.03] shadow-[0_14px_28px_-8px_rgba(15,23,42,0.18)] z-10"
+                      : "opacity-75 grayscale hover:grayscale-0 hover:opacity-100 hover:-translate-y-2 hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.14)]"
+                  }`}
+                >
+                  <div className="absolute inset-3.5 lg:inset-4">
+                    <Image
+                      src={buyer.src}
+                      alt={buyer.name}
+                      fill
+                      unoptimized
+                      loading="eager"
+                      decoding="async"
+                      sizes="18vw"
+                      className="object-contain object-center p-1 pointer-events-none select-none"
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Desktop Structured Export Capability Strip */}
-        <div className="hidden md:block w-full md:px-12 lg:px-16 xl:px-24">
-          <div className="tonal-card rounded-3xl p-7 lg:p-8 grid grid-cols-12 gap-6 items-center">
-            <div className="col-span-4 flex flex-col gap-1.5">
-              <div className="accent-text type-meta">Export legacy</div>
-              <div className="ink-primary type-card-title">
-                30+ years of export manufacturing
+          {/* Right Live Spotlight + Export Legacy Panel */}
+          <div className="md:col-span-4 tonal-card p-6 lg:p-8 rounded-3xl flex flex-col justify-between gap-6">
+            <div ref={spotlightBodyRef} key={spotlightBuyer.id} className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="accent-text type-meta font-semibold">
+                  Selected retail partner
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {spotlightBuyer.flags.map((f) => (
+                    <FlagBadge key={f} code={f} />
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative block w-full bg-white rounded-2xl aspect-[2.4/1] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <div className="absolute inset-4">
+                  <Image
+                    src={spotlightBuyer.src}
+                    alt={spotlightBuyer.name}
+                    fill
+                    unoptimized
+                    sizes="28vw"
+                    className="object-contain object-center"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <h3 className="ink-primary type-h3 font-semibold">
+                  {spotlightBuyer.name}
+                </h3>
+                <div className="accent-text type-body font-medium mt-0.5">
+                  {spotlightBuyer.country}
+                </div>
               </div>
             </div>
 
-            <div className="col-span-8 grid grid-cols-3 gap-4">
-              <div className="tonal-well p-4 lg:p-5 rounded-2xl">
-                <div className="ink-primary type-body font-medium">
-                  North America &amp; Europe
-                </div>
-                <div className="ink-muted type-meta mt-1">
-                  Global retail distribution
-                </div>
-              </div>
-
-              <div className="tonal-well p-4 lg:p-5 rounded-2xl">
-                <div className="ink-primary type-body font-medium">
-                  Fabric &amp; compliance
-                </div>
-                <div className="ink-muted type-meta mt-1">
-                  Sourcing, BSCI &amp; OEKO-TEX®
-                </div>
-              </div>
-
-              <div className="tonal-well p-4 lg:p-5 rounded-2xl">
-                <div className="ink-primary type-body font-medium">
-                  Container logistics
-                </div>
-                <div className="ink-muted type-meta mt-1">
-                  Scheduled on-time shipments
-                </div>
-              </div>
+            <div className="tonal-well p-4 rounded-2xl flex flex-col gap-1.5">
+              <span className="ink-primary type-body font-semibold">
+                30+ years of export manufacturing
+              </span>
+              <span className="ink-muted type-meta leading-relaxed">
+                BSCI &amp; OEKO-TEX® compliant knit, woven &amp; denim container shipments across North America &amp; Europe.
+              </span>
             </div>
           </div>
         </div>
