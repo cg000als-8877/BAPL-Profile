@@ -35,6 +35,38 @@ const DESKTOP_NAV_ITEMS = [
   { label: "Contact", slide: 9 },
 ];
 
+/**
+ * Dual-layer C1-continuous periodic SVG waves gliding gently in opposite directions
+ * behind the Horizon footer wordmark on both mobile and desktop.
+ */
+const HorizonWaves: React.FC<{ heightClass: string }> = ({ heightClass }) => (
+  <div
+    aria-hidden="true"
+    className={`absolute inset-x-0 bottom-0 w-full ${heightClass} z-20 overflow-hidden pointer-events-none`}
+  >
+    <svg
+      viewBox="0 0 2880 180"
+      preserveAspectRatio="none"
+      className="horizon-wave-anim-back absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
+    >
+      <path
+        className="horizon-wave-back"
+        d="M 0 68 C 240 26, 480 118, 720 74 C 960 30, 1200 110, 1440 68 C 1680 26, 1920 118, 2160 74 C 2400 30, 2640 110, 2880 68 L 2880 180 L 0 180 Z"
+      />
+    </svg>
+    <svg
+      viewBox="0 0 2880 180"
+      preserveAspectRatio="none"
+      className="horizon-wave-anim-front absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
+    >
+      <path
+        className="horizon-wave-front"
+        d="M 0 102 C 240 136, 480 60, 720 98 C 960 136, 1200 68, 1440 102 C 1680 136, 1920 60, 2160 98 C 2400 136, 2640 68, 2880 102 L 2880 180 L 0 180 Z"
+      />
+    </svg>
+  </div>
+);
+
 export const DeckContainer: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showStickyNav, setShowStickyNav] = useState(false);
@@ -413,21 +445,7 @@ export const DeckContainer: React.FC = () => {
           >
             Byzid Apparels
           </div>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 180"
-            preserveAspectRatio="none"
-            className="absolute inset-x-0 bottom-0 w-full h-[46%] z-20 block"
-          >
-            <path
-              className="horizon-wave-back"
-              d="M0 78 C 280 18, 560 112, 920 68 C 1180 36, 1340 52, 1440 84 L 1440 180 L 0 180 Z"
-            />
-            <path
-              className="horizon-wave-front"
-              d="M0 116 C 320 142, 640 42, 1020 92 C 1220 118, 1350 74, 1440 60 L 1440 180 L 0 180 Z"
-            />
-          </svg>
+          <HorizonWaves heightClass="h-[46%]" />
         </div>
       </footer>
 
@@ -570,21 +588,7 @@ export const DeckContainer: React.FC = () => {
           >
             Byzid Apparels
           </div>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 180"
-            preserveAspectRatio="none"
-            className="absolute inset-x-0 bottom-0 w-full h-[52%] z-20 block"
-          >
-            <path
-              className="horizon-wave-back"
-              d="M0 78 C 280 18, 560 112, 920 68 C 1180 36, 1340 52, 1440 84 L 1440 180 L 0 180 Z"
-            />
-            <path
-              className="horizon-wave-front"
-              d="M0 116 C 320 142, 640 42, 1020 92 C 1220 118, 1350 74, 1440 60 L 1440 180 L 0 180 Z"
-            />
-          </svg>
+          <HorizonWaves heightClass="h-[52%]" />
         </div>
       </footer>
 

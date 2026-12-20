@@ -29,8 +29,8 @@ export const HeroSlide: React.FC<SlideProps> = () => {
             style={{ objectPosition: "center top" }}
           />
         </div>
-        <div className="absolute top-0 left-0 right-0 h-[36%] bg-gradient-to-b from-[#0b1120]/72 via-[#0b1120]/32 to-transparent pointer-events-none" />
-        <div className="absolute bottom-0 left-0 right-0 h-[28%] hero-mobile-gradient pointer-events-none" />
+        <div className="absolute top-0 left-0 right-0 h-[18%] bg-gradient-to-b from-[#0b1120]/55 via-[#0b1120]/18 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
       </div>
 
       {/* Desktop Full-Bleed Architectural Photograph with Seamless Bottom Dissolve */}
@@ -134,95 +134,93 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         </div>
       </div>
 
-      {/* Mobile Unslopped Editorial Layout (Sky Headline Top + Ground Specs/CTAs Bottom) */}
+      {/* Mobile Unslopped Editorial Layout (Compact Header Top + Centered Headline & Ground Specs/CTAs Bottom) */}
       <div
         ref={containerRef}
         className="relative z-10 w-full h-full px-4 pt-5 pb-4 flex md:hidden flex-col justify-between"
       >
-        {/* Top Sky Zone: Compact Brand Bar + Left-Aligned Headline */}
-        <div className="flex flex-col gap-5 w-full">
-          <header className="w-full flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="hero-logo-day w-8 h-8 rounded-lg p-1 items-center justify-center shrink-0">
-                <Image
-                  src="/DAY MODE.png"
-                  alt="Byzid Apparels logo"
-                  width={28}
-                  height={28}
-                  priority
-                  unoptimized
-                  className="w-full h-full object-contain select-none pointer-events-none"
-                />
-              </div>
-              <div className="hero-logo-night w-8 h-8 rounded-lg p-1 items-center justify-center shrink-0">
-                <Image
-                  src="/NIGHT MODE.png"
-                  alt="Byzid Apparels logo"
-                  width={28}
-                  height={28}
-                  priority
-                  unoptimized
-                  className="w-full h-full object-contain select-none pointer-events-none"
-                />
-              </div>
-              <span className="text-white text-xs font-medium tracking-tight truncate">
-                Byzid Apparels (Pvt.) Ltd.
-              </span>
+        {/* Top Sky Zone: Compact Brand Bar */}
+        <header className="w-full flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="hero-logo-day w-8 h-8 rounded-lg p-1 items-center justify-center shrink-0">
+              <Image
+                src="/DAY MODE.png"
+                alt="Byzid Apparels logo"
+                width={28}
+                height={28}
+                priority
+                unoptimized
+                className="w-full h-full object-contain select-none pointer-events-none"
+              />
             </div>
-
-            <span className="bg-white/15 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-medium tabular-nums shrink-0">
-              Est. 1995
+            <div className="hero-logo-night w-8 h-8 rounded-lg p-1 items-center justify-center shrink-0">
+              <Image
+                src="/NIGHT MODE.png"
+                alt="Byzid Apparels logo"
+                width={28}
+                height={28}
+                priority
+                unoptimized
+                className="w-full h-full object-contain select-none pointer-events-none"
+              />
+            </div>
+            <span className="text-white text-xs font-medium tracking-tight truncate">
+              Byzid Apparels (Pvt.) Ltd.
             </span>
-          </header>
+          </div>
 
-          <div className="flex flex-col items-start text-left max-w-[32ch]">
+          <span className="bg-white/15 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-medium tabular-nums shrink-0">
+            Est. 1995
+          </span>
+        </header>
+
+        {/* Bottom Ground Zone: Centered Headline, Logistics Baseline & CTAs */}
+        <div className="flex flex-col gap-3.5 w-full">
+          <div className="flex flex-col items-center text-center mx-auto w-full">
             <h1
               data-desktop-split="chars"
-              className="text-white text-[1.9rem] font-medium tracking-[-0.03em] leading-[1.03]"
+              className="title-text text-[1.6rem] sm:text-[1.75rem] font-medium tracking-[-0.03em] leading-[1.08]"
             >
               Exporting quality.
               <br />
-              <span style={{ color: "var(--accent-night-soft)" }}>
-                Delivering trust.
-              </span>
+              <span className="accent-text">Delivering trust.</span>
             </h1>
 
             <p
               data-desktop-split="words"
-              className="text-white/80 text-xs font-normal leading-snug mt-1.5"
+              className="ink-secondary text-xs font-normal leading-relaxed mt-2.5"
             >
-              BSCI &amp; OEKO-TEX® certified knit, woven &amp; denim apparel in Chattogram.
+              BSCI &amp; OEKO-TEX® certified knit, woven &amp;
+              <br />
+              denim apparel in Chattogram.
             </p>
           </div>
-        </div>
 
-        {/* Bottom Ground Zone: Clean CTAs & Logistics Baseline Below Truck Tires */}
-        <div className="flex flex-col gap-2.5 w-full">
-          <div className="grid grid-cols-3 gap-2 tabular-nums">
+          <div className="grid grid-cols-3 gap-2 tabular-nums text-center pt-0.5">
             <div>
               <div className="ink-primary text-sm font-medium leading-none">
                 300,000
               </div>
-              <div className="ink-muted text-[11px] mt-0.5">Pcs / month</div>
+              <div className="ink-muted text-[11px] mt-1">Pcs / month</div>
             </div>
             <div>
               <div className="ink-primary text-sm font-medium leading-none">
                 38,000 sq. ft.
               </div>
-              <div className="ink-muted text-[11px] mt-0.5">Floor area</div>
+              <div className="ink-muted text-[11px] mt-1">Floor area</div>
             </div>
             <div>
               <div className="ink-primary text-sm font-medium leading-none">
                 12 km
               </div>
-              <div className="ink-muted text-[11px] mt-0.5">To sea port</div>
+              <div className="ink-muted text-[11px] mt-1">To sea port</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 pt-0.5">
             <a
               href="#slide-5"
-              className="accent-bg flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium active:scale-[0.98] transition-all whitespace-nowrap"
+              className="accent-bg flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium active:scale-[0.98] transition-all whitespace-nowrap"
             >
               <span>Explore lookbook</span>
               <ArrowDownRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -230,7 +228,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
 
             <a
               href="#slide-10"
-              className="tonal-card inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-medium ink-primary active:scale-[0.98] transition-all whitespace-nowrap"
+              className="tonal-card inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-medium ink-primary active:scale-[0.98] transition-all whitespace-nowrap"
             >
               Contact
             </a>

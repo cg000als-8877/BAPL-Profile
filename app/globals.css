@@ -211,6 +211,14 @@
   animation-play-state: paused;
 }
 
+.horizon-wave-anim-back {
+  animation: marqueeLeft 18s linear infinite;
+}
+
+.horizon-wave-anim-front {
+  animation: marqueeRight 13s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-hero-img-anim,
   .mobile-hero-stagger-1,
@@ -221,7 +229,9 @@
   .marquee-track-left,
   .marquee-track-right,
   .catalog-marquee-left,
-  .catalog-marquee-right {
+  .catalog-marquee-right,
+  .horizon-wave-anim-back,
+  .horizon-wave-anim-front {
     animation: none !important;
   }
 
@@ -598,8 +608,8 @@ html.dark .hero-mobile-gradient {
   background: linear-gradient(
     to top,
     var(--surface-night-canvas) 0%,
-    var(--surface-night-canvas) 42%,
-    color-mix(in srgb, var(--surface-night-canvas) 78%, transparent) 72%,
+    var(--surface-night-canvas) 46%,
+    color-mix(in srgb, var(--surface-night-canvas) 78%, transparent) 74%,
     transparent 100%
   ) !important;
 }
@@ -609,8 +619,8 @@ html.day-mode .hero-mobile-gradient {
   background: linear-gradient(
     to top,
     var(--surface-day-canvas) 0%,
-    var(--surface-day-canvas) 42%,
-    color-mix(in srgb, var(--surface-day-canvas) 78%, transparent) 72%,
+    var(--surface-day-canvas) 46%,
+    color-mix(in srgb, var(--surface-day-canvas) 78%, transparent) 74%,
     transparent 100%
   ) !important;
 }
