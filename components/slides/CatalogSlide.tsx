@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { ImageIcon, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -19,6 +20,7 @@ interface FrameProps {
   onSelect: (id: number) => void;
   enableMobileReveal?: boolean;
   eager?: boolean;
+  batchNew?: boolean;
 }
 
 const PinterestFrameItem: React.FC<FrameProps> = ({
@@ -28,6 +30,7 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
   onSelect,
   enableMobileReveal = true,
   eager = false,
+  batchNew = false,
 }) => {
   const [imgSrc, setImgSrc] = useState<string>(`/Product Images/${id}.webp`);
   const [hasError, setHasError] = useState(false);
@@ -44,6 +47,7 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
     <button
       type="button"
       {...(enableMobileReveal ? { "data-reveal": true } : {})}
+      {...(batchNew ? { "data-batch-new": String(id) } : {})}
       onClick={() => onSelect(id)}
       className={`catalog-frame-card group relative block w-full ${aspectClass} rounded-xl md:rounded-2xl overflow-hidden select-none border-0 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
     >
@@ -115,12 +119,16 @@ const LightboxImage: React.FC<{ id: number; label: string }> = ({
 
 export const CatalogSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mobileGridRef = useRef<HTMLDivElement>(null);
+  const batchStartIdRef = useRef<number>(Number.POSITIVE_INFINITY);
 
   const [visibleCount, setVisibleCount] = useState(27);
+  const [initialRevealCap, setInitialRevealCap] = useState(27);
+  const [animatedCutoffId, setAnimatedCutoffId] = useState(27);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedLookId, setSelectedLookId] = useState<number | null>(null);
 
-  useMobileReveal(containerRef, [visibleCount]);
+  useMobileReveal(containerRef);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -130,11 +138,61 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
     checkMobile();
     if (window.innerWidth < 768) {
       setVisibleCount(12);
+      setInitialRevealCap(12);
+      setAnimatedCutoffId(12);
     }
 
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
+
+  // Animate ONLY newly appended Load More cards on mobile without touching already-loaded ones
+  useEffect(() => {
+    const grid = mobileGridRef.current;
+    if (!grid || typeof window === "undefined") return;
+    if (visibleCount <= batchStartIdRef.current) return;
+
+    const newCards = Array.from(
+      grid.querySelectorAll<HTMLElement>("[data-batch-new]")
+    ).sort((a, b) => {
+      const idA = Number(a.getAttribute("data-batch-new") ?? 0);
+      const idB = Number(b.getAttribute("data-batch-new") ?? 0);
+      return idA - idB;
+    });
+
+    if (newCards.length === 0) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reducedMotion) {
+      newCards.forEach((el) => el.removeAttribute("data-batch-new"));
+      return;
+    }
+
+    const tween = gsap.fromTo(
+      newCards,
+      { autoAlpha: 0, y: 26, scale: 0.94 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.72,
+        stagger: 0.04,
+        ease: "expo.out",
+        clearProps: "transform",
+        overwrite: "auto",
+        onComplete: () => {
+          newCards.forEach((el) => el.removeAttribute("data-batch-new"));
+        },
+      }
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [visibleCount]);
 
   const totalFrames = Array.from({ length: 80 }, (_, i) => ({
     id: i + 1,
@@ -181,6 +239,8 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
 
   const handleLoadMore = () => {
     const increment = isMobile ? 12 : 27;
+    batchStartIdRef.current = visibleCount;
+    setAnimatedCutoffId(visibleCount);
     setVisibleCount((prev) => Math.min(prev + increment, 80));
   };
 
@@ -245,7 +305,10 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
         </div>
 
         {/* Mobile 3-Column Masonry Lookbook */}
-        <div className="grid md:hidden grid-cols-3 gap-2.5 w-full items-start">
+        <div
+          ref={mobileGridRef}
+          className="grid md:hidden grid-cols-3 gap-2.5 w-full items-start"
+        >
           {Array.from({ length: 3 }, (_, colIdx) => (
             <div key={colIdx} className="flex flex-col gap-2.5 w-full">
               {visibleFrames
@@ -253,12 +316,16 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                 .map((frame, itemIdx) => {
                   const patterns = aspectPatterns[colIdx];
                   const aspect = patterns[itemIdx % patterns.length];
+                  const isNewlyLoaded = frame.id > animatedCutoffId;
                   return (
                     <PinterestFrameItem
                       key={frame.id}
                       id={frame.id}
                       label={frame.label}
                       aspectClass={aspect}
+                      enableMobileReveal={frame.id <= initialRevealCap}
+                      batchNew={isNewlyLoaded}
+                      eager
                       onSelect={setSelectedLookId}
                     />
                   );
