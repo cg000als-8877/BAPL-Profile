@@ -131,10 +131,10 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
         <div className="hidden md:grid md:grid-cols-12 md:gap-7 xl:gap-8 md:items-stretch w-full">
           {/* Architectural Elevation Drafting Sheet */}
           <div className="md:col-span-7 xl:col-span-8 tonal-card rounded-3xl p-7 lg:p-9 xl:p-10 flex flex-col justify-between gap-6">
-            <div className="relative w-full aspect-[738/352] my-auto">
+            <div className="relative w-full aspect-[1080/757] max-h-[380px] xl:max-h-[430px] my-auto">
               <Image
-                src="/mobile-bp.png"
-                alt="Byzid Apparels multi-story manufacturing facility elevation"
+                src="/018877.webp"
+                alt="Byzid Apparels multi-story manufacturing facility"
                 fill
                 priority
                 unoptimized
