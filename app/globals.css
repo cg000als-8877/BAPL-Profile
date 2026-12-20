@@ -198,6 +198,19 @@
   animation-play-state: paused;
 }
 
+.catalog-marquee-left {
+  animation: marqueeLeft 92s linear infinite;
+}
+
+.catalog-marquee-right {
+  animation: marqueeRight 96s linear infinite;
+}
+
+.catalog-marquee-row:hover .catalog-marquee-left,
+.catalog-marquee-row:hover .catalog-marquee-right {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-hero-img-anim,
   .mobile-hero-stagger-1,
@@ -206,7 +219,9 @@
   .mobile-up-float,
   .mobile-scale-in,
   .marquee-track-left,
-  .marquee-track-right {
+  .marquee-track-right,
+  .catalog-marquee-left,
+  .catalog-marquee-right {
     animation: none !important;
   }
 
@@ -906,21 +921,21 @@ html.dark .progress-fill-depth {
     flex-shrink: 0;
   }
 
-  /* Desktop 3-Row Lookbook Frame Sizing (Immune to flex shrink / JIT timing) */
+  /* Desktop 3-Row Lookbook Frame Sizing (Explicit vw for seamless w-max marquee loops) */
   .catalog-frame-slot {
     flex: 0 0 auto;
-    width: 22%;
+    width: 22vw;
   }
 
   @media (min-width: 1024px) {
     .catalog-frame-slot {
-      width: 15%;
+      width: 15vw;
     }
   }
 
   @media (min-width: 1280px) {
     .catalog-frame-slot {
-      width: 12.5%;
+      width: 12.5vw;
     }
   }
 

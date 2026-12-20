@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { usePinnedDualRowScroll } from "@/hooks/usePinnedDualRowScroll";
 import { ImageIcon, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface SlideProps {
@@ -116,28 +115,12 @@ const LightboxImage: React.FC<{ id: number; label: string }> = ({
 
 export const CatalogSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const rowViewportRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const rowTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const progressFillRef = useRef<HTMLDivElement>(null);
 
   const [visibleCount, setVisibleCount] = useState(27);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedLookId, setSelectedLookId] = useState<number | null>(null);
 
   useMobileReveal(containerRef, [visibleCount]);
-  usePinnedDualRowScroll(
-    containerRef,
-    rowViewportRefs,
-    rowTrackRefs,
-    progressFillRef,
-    {
-      distanceMultiplier: 0.75,
-      minDistance: 1600,
-      maxDistance: 3200,
-      stepFraction: 0.2,
-      rowDirections: ["right", "left", "right"],
-    }
-  );
 
   useEffect(() => {
     const checkMobile = () => {
@@ -205,7 +188,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-0 md:py-12 xl:py-14 flex flex-col gap-6 md:gap-7 xl:gap-8 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-0 md:py-16 xl:py-20 flex flex-col gap-6 md:gap-8 xl:gap-10 overflow-visible"
       >
         {/* Header */}
         <div
@@ -216,36 +199,33 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
             data-desktop-split="words"
             className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
           >
-            Product images
+            Garment lookbook
           </h2>
           <span className="hidden md:block type-meta ink-muted tabular-nums">
-            80 garment looks / Scroll to glide or click to preview
+            80 signature garments, hover to pause or click to inspect
           </span>
           <span className="block md:hidden text-xs ink-muted tabular-nums">
             Showing {visibleFrames.length} of 80 looks, tap any image to preview
           </span>
         </div>
 
-        {/* Desktop 3-Row Alternating Scroll-Pinned Lookbook Showcase */}
-        <div className="hidden md:flex flex-col gap-4 w-full">
-          <div className="flex flex-col gap-3 w-full">
-            {desktopFrameRows.map((rowFrames, rowIdx) => (
+        {/* Desktop 3-Row Infinite Loop Marquee (Rows 1 & 3 from Right, Row 2 from Left) */}
+        <div className="hidden md:flex flex-col gap-3 w-full">
+          {desktopFrameRows.map((rowFrames, rowIdx) => {
+            const fromLeft = rowIdx === 1;
+            return (
               <div
                 key={rowIdx}
-                ref={(el) => {
-                  rowViewportRefs.current[rowIdx] = el;
-                }}
-                className="w-full overflow-hidden py-0.5 [contain:layout_style]"
+                className="catalog-marquee-row w-full overflow-hidden py-0.5 select-none"
               >
                 <div
-                  ref={(el) => {
-                    rowTrackRefs.current[rowIdx] = el;
-                  }}
-                  className="pinned-row-track flex w-full will-change-transform [backface-visibility:hidden]"
+                  className={`flex w-max will-change-transform [backface-visibility:hidden] ${
+                    fromLeft ? "catalog-marquee-right" : "catalog-marquee-left"
+                  }`}
                 >
-                  {rowFrames.map((frame) => (
+                  {[...rowFrames, ...rowFrames].map((frame, dupIdx) => (
                     <div
-                      key={frame.id}
+                      key={`${rowIdx}-${frame.id}-${dupIdx}`}
                       className="catalog-frame-slot px-2 select-none"
                     >
                       <PinterestFrameItem
@@ -260,18 +240,8 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                   ))}
                 </div>
               </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-center pt-2 md:px-12 lg:px-16 xl:px-24">
-            <div className="progress-track-clear h-2.5 w-72 lg:w-96 rounded-full p-[1.5px] overflow-hidden">
-              <div
-                ref={progressFillRef}
-                className="progress-fill-depth h-full w-full origin-left rounded-full"
-                style={{ transform: "scaleX(0)" }}
-              />
-            </div>
-          </div>
+            );
+          })}
         </div>
 
         {/* Mobile 3-Column Masonry Lookbook */}

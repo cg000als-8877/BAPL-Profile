@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
+import { TiltSurface } from "../TiltSurface";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { ArrowUpRight } from "lucide-react";
 
@@ -64,20 +65,22 @@ const PRODUCT_CATEGORIES = [
 export const ProductsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
+  const mobileSpotlightRef = useRef<HTMLDivElement>(null);
   const [activeCatIdx, setActiveCatIdx] = useState(0);
 
   useMobileReveal(containerRef);
 
-  // Smooth GSAP cross-fade on desktop Spotlight category change
+  // Smooth GSAP cross-fade on category switch (Desktop & Mobile Spotlight)
   useEffect(() => {
-    const panel = spotlightRef.current;
-    if (!panel || typeof window === "undefined") return;
+    if (typeof window === "undefined") return;
 
     const mm = gsap.matchMedia();
 
     mm.add(
       "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
       () => {
+        const panel = spotlightRef.current;
+        if (!panel) return;
         const tween = gsap.fromTo(
           panel,
           { autoAlpha: 0, y: 14 },
@@ -89,7 +92,28 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
             overwrite: "auto",
           }
         );
+        return () => {
+          tween.kill();
+        };
+      }
+    );
 
+    mm.add(
+      "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const panel = mobileSpotlightRef.current;
+        if (!panel) return;
+        const tween = gsap.fromTo(
+          panel,
+          { autoAlpha: 0, y: 10 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.5,
+            ease: "expo.out",
+            overwrite: "auto",
+          }
+        );
         return () => {
           tween.kill();
         };
@@ -117,48 +141,87 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
             data-desktop-split="words"
             className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
           >
-            Our products
+            What we manufacture
           </h2>
           <span
             data-desktop-split="words"
             className="text-xs md:text-base type-meta ink-muted"
           >
-            Knit &amp; woven apparel
+            Knit, woven &amp; denim expertise
           </span>
         </div>
 
-        {/* Mobile View: Cardless Float Specimen Pillars */}
-        <div className="grid md:hidden grid-cols-2 gap-x-5 gap-y-7 w-full">
-          {PRODUCT_CATEGORIES.map((category) => (
-            <div
-              key={category.id}
-              data-reveal
-              className="flex flex-col items-start gap-2.5"
-            >
-              <div>
-                <div className="accent-text text-[11px] font-medium">
-                  {category.fabric}
-                </div>
-                <h3 className="ink-primary text-base font-semibold mt-0.5 leading-snug">
+        {/* Mobile View (< 768px): Interactive Category Selector + 3D Tilt Spotlight Card */}
+        <div className="flex md:hidden flex-col gap-4 w-full">
+          <div data-reveal className="grid grid-cols-2 gap-2 w-full">
+            {PRODUCT_CATEGORIES.map((category, idx) => {
+              const isActive = activeCatIdx === idx;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setActiveCatIdx(idx)}
+                  className={`px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer active:scale-[0.98] ${
+                    isActive
+                      ? "accent-bg shadow-sm"
+                      : "tonal-well ink-primary hover:opacity-85"
+                  }`}
+                >
                   {category.title}
-                </h3>
-              </div>
+                </button>
+              );
+            })}
+          </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {category.items.map((item) => (
-                  <span
-                    key={item}
-                    className="tonal-card px-3 py-1.5 rounded-xl text-xs ink-primary"
-                  >
-                    {item}
-                  </span>
-                ))}
+          <div data-reveal>
+            <TiltSurface
+              perspective={640}
+              maxRotateX={12}
+              maxRotateY={16}
+              activeScale={1.02}
+              className="tonal-card p-5 rounded-2xl"
+            >
+              <div
+                ref={mobileSpotlightRef}
+                key={activeCategory.id}
+                className="relative z-10 flex flex-col gap-4"
+              >
+                <div>
+                  <div className="accent-text text-[11px] font-semibold">
+                    {activeCategory.fabric}
+                  </div>
+                  <h3 className="ink-primary text-lg font-semibold mt-1 leading-snug">
+                    {activeCategory.title}
+                  </h3>
+                  <p className="ink-secondary text-xs leading-relaxed mt-1.5">
+                    {activeCategory.summary}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  {activeCategory.items.map((item) => (
+                    <div
+                      key={item}
+                      className="tonal-well px-3.5 py-2.5 rounded-xl ink-primary text-xs font-medium"
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+
+                <a
+                  href="#slide-5"
+                  className="accent-text inline-flex items-center gap-1.5 text-xs font-semibold pt-0.5"
+                >
+                  <span>Explore 80 lookbook garments</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                </a>
               </div>
-            </div>
-          ))}
+            </TiltSurface>
+          </div>
         </div>
 
-        {/* PC View: Interactive Spotlight Master-Detail Showcase */}
+        {/* PC View (>= 768px): Interactive Spotlight Master-Detail Showcase (Untouched) */}
         <div className="hidden md:grid md:grid-cols-12 gap-10 items-start w-full">
           {/* Desktop Category Selector Rail */}
           <div className="md:col-span-5 flex flex-col gap-2">

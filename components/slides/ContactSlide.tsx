@@ -20,7 +20,6 @@ interface SlideProps {
 
 interface ExecutiveContact {
   key: string;
-  initials: string;
   name: string;
   role: string;
   company: string;
@@ -31,7 +30,6 @@ interface ExecutiveContact {
 const EXECUTIVE_CONTACTS: ExecutiveContact[] = [
   {
     key: "ar-email",
-    initials: "AR",
     name: "Mr. Abdur Rahaman",
     role: "Managing Director",
     company: "Byzid Apparels (Pvt.) Ltd.",
@@ -40,7 +38,6 @@ const EXECUTIVE_CONTACTS: ExecutiveContact[] = [
   },
   {
     key: "sr-email",
-    initials: "SR",
     name: "Mrs. Susan Rebeiro",
     role: "Director of Operations",
     company: "Byzid Apparels (Pvt.) Ltd.",
@@ -48,6 +45,59 @@ const EXECUTIVE_CONTACTS: ExecutiveContact[] = [
     subject: "Operational%20Inquiry%20-%20Byzid%20Apparels",
   },
 ];
+
+const Avatar3DIcon: React.FC<{ uid: string }> = ({ uid }) => {
+  const headGradId = `avatarHead3d-${uid}`;
+  const bodyGradId = `avatarBody3d-${uid}`;
+  const shadowId = `avatarDrop3d-${uid}`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative w-14 h-14 md:w-[70px] md:h-[70px] rounded-2xl overflow-hidden shrink-0 flex items-center justify-center shadow-[0_10px_22px_-6px_rgba(27,54,93,0.45),inset_0_1px_1px_rgba(255,255,255,0.28)]"
+      style={{
+        background:
+          "linear-gradient(145deg, #2b4e82 0%, #1b365d 54%, #10223d 100%)",
+      }}
+    >
+      <svg
+        viewBox="0 0 64 64"
+        className="w-full h-full block"
+        fill="none"
+      >
+        <defs>
+          <radialGradient id={headGradId} cx="38%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="48%" stopColor="#e4eaf3" />
+            <stop offset="100%" stopColor="#8ca2c0" />
+          </radialGradient>
+          <radialGradient id={bodyGradId} cx="38%" cy="18%" r="82%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="45%" stopColor="#dbe3ee" />
+            <stop offset="100%" stopColor="#7f97b7" />
+          </radialGradient>
+          <filter id={shadowId} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow
+              dx="0"
+              dy="3"
+              stdDeviation="2.5"
+              floodColor="#071120"
+              floodOpacity="0.45"
+            />
+          </filter>
+        </defs>
+
+        <g filter={`url(#${shadowId})`}>
+          <circle cx="32" cy="23.5" r="10.2" fill={`url(#${headGradId})`} />
+          <path
+            d="M11 64 C11 47.5, 20.4 39.5, 32 39.5 C43.6 39.5, 53 47.5, 53 64 Z"
+            fill={`url(#${bodyGradId})`}
+          />
+        </g>
+      </svg>
+    </div>
+  );
+};
 
 export const ContactSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -117,11 +167,9 @@ export const ContactSlide: React.FC<SlideProps> = () => {
                   }}
                 />
 
-                {/* Identity Row: Monogram Crest Beside Name & Designation */}
+                {/* Identity Row: 3D Geometric Avatar Beside Name & Designation */}
                 <div className="relative flex items-center gap-4 md:gap-5">
-                  <div className="accent-bg w-13 h-13 md:w-16 md:h-16 rounded-2xl flex items-center justify-center text-sm md:text-base font-bold tracking-wider shrink-0 shadow-sm">
-                    {exec.initials}
-                  </div>
+                  <Avatar3DIcon uid={exec.key} />
 
                   <div className="min-w-0">
                     <h3 className="ink-primary text-lg md:text-2xl type-card-title font-bold tracking-tight leading-snug">

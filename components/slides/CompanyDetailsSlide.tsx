@@ -1,18 +1,99 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
+import { ChevronDown } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
 }
 
+const CORPORATE_ITEMS = [
+  { label: "Legal entity", value: "Byzid Apparels (Pvt.) Ltd." },
+  { label: "Incorporated", value: "1995", numeric: true },
+  { label: "Company type", value: "Private limited company" },
+  { label: "Managing director", value: "Abdur Rahaman", accent: true },
+  { label: "Business operation", value: "Woven & knit manufacturing" },
+  { label: "Payment terms", value: "Export LC / PI" },
+];
+
+const REGISTRATION_ITEMS = [
+  { key: "bin", label: "BIN", value: "001287924-0505" },
+  { key: "irc", label: "IRC", value: "260315120087920" },
+  { key: "erc", label: "ERC", value: "260315210089519" },
+  { key: "bgmea", label: "BGMEA Reg. No.", value: "2673" },
+  { key: "fire", label: "Fire license", value: "CHATTA-6961/97-98" },
+];
+
 export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const desktopCardRef = useRef<HTMLDivElement>(null);
+
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [openSection, setOpenSection] = useState<
+    "corporate" | "licenses" | null
+  >("corporate");
 
   useMobileReveal(containerRef);
+
+  // Desktop GSAP card reveal
+  useEffect(() => {
+    const card = desktopCardRef.current;
+    if (!card || typeof window === "undefined") return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        let tween: gsap.core.Tween | null = null;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              tween?.kill();
+              tween = gsap.fromTo(
+                card,
+                { autoAlpha: 0, y: 22 },
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  duration: 0.9,
+                  ease: "expo.out",
+                  clearProps: "transform",
+                  overwrite: "auto",
+                }
+              );
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.15 }
+        );
+
+        observer.observe(card);
+
+        return () => {
+          observer.disconnect();
+          tween?.kill();
+        };
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
+
+  const handleCopy = (key: string, value: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    setCopiedKey(key);
+    window.setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 1700);
+  };
 
   return (
     <AspectWrapper>
@@ -35,137 +116,182 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
             data-desktop-split="words"
             className="text-xs md:text-base type-meta ink-muted tabular-nums"
           >
-            Incorporated 1995
+            Corporate entity &amp; export registrations
           </span>
         </div>
 
-        {/* Structured Grid (2 Cards Top, Desktop Factory Address Bottom) */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-7 xl:gap-8 items-stretch">
-          {/* Card 1: Corporate Entity */}
-          <div
-            data-reveal
-            className="tonal-card p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col justify-start gap-4 md:gap-6"
-          >
-            <div>
-              <span className="accent-text text-xs type-card-title font-semibold">
+        {/* Single Merged Corporate & Regulatory Card (Mobile Accordion / PC 2-Column) */}
+        <div
+          ref={desktopCardRef}
+          data-reveal
+          className="tonal-card p-5 md:p-9 xl:p-10 rounded-2xl md:rounded-3xl w-full select-text"
+        >
+          {/* Mobile Compact Expandable Sections Inside One Single Card */}
+          <div className="flex md:hidden flex-col gap-3">
+            <div className="tonal-well rounded-xl overflow-hidden">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(
+                    openSection === "corporate" ? null : "corporate"
+                  )
+                }
+                aria-expanded={openSection === "corporate"}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left"
+              >
+                <div>
+                  <div className="ink-primary text-sm font-semibold">
+                    Byzid Apparels (Pvt.) Ltd.
+                  </div>
+                  <div className="ink-muted text-[11px] mt-0.5">
+                    Private limited company, incorporated 1995
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 accent-text shrink-0 transition-transform duration-300 ${
+                    openSection === "corporate" ? "rotate-180" : "rotate-0"
+                  }`}
+                  strokeWidth={1.75}
+                />
+              </button>
+
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  openSection === "corporate"
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-3 pb-3 space-y-1">
+                    {CORPORATE_ITEMS.map((item) => (
+                      <div
+                        key={item.label}
+                        className="tonal-row flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs"
+                      >
+                        <span className="ink-muted">{item.label}</span>
+                        <span
+                          className={`font-semibold text-right ${
+                            item.accent ? "accent-text" : "ink-primary"
+                          } ${item.numeric ? "tabular-nums" : ""}`}
+                        >
+                          {item.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="tonal-well rounded-xl overflow-hidden">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "licenses" ? null : "licenses")
+                }
+                aria-expanded={openSection === "licenses"}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left"
+              >
+                <div>
+                  <div className="ink-primary text-sm font-semibold">
+                    Export &amp; regulatory IDs
+                  </div>
+                  <div className="ink-muted text-[11px] mt-0.5">
+                    BIN, IRC, ERC, BGMEA &amp; Fire license
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 accent-text shrink-0 transition-transform duration-300 ${
+                    openSection === "licenses" ? "rotate-180" : "rotate-0"
+                  }`}
+                  strokeWidth={1.75}
+                />
+              </button>
+
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  openSection === "licenses"
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-3 pb-3 space-y-1">
+                    {REGISTRATION_ITEMS.map((reg) => {
+                      const isCopied = copiedKey === reg.key;
+                      return (
+                        <button
+                          key={reg.key}
+                          type="button"
+                          onClick={() => handleCopy(reg.key, reg.value)}
+                          className="tonal-row w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left active:scale-[0.99]"
+                        >
+                          <span className="ink-muted">{reg.label}</span>
+                          <span className="inline-flex items-center gap-2 font-semibold ink-primary tabular-nums">
+                            <span>{reg.value}</span>
+                            <span className="accent-text text-[10px]">
+                              {isCopied ? "Copied" : "Copy"}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Single Merged 2-Column Sheet */}
+          <div className="hidden md:grid md:grid-cols-2 gap-8 xl:gap-12">
+            <div className="flex flex-col gap-4">
+              <div className="accent-text type-card-title font-semibold">
                 Byzid Apparels (Pvt.) Ltd.
-              </span>
+              </div>
+              <div className="space-y-1.5">
+                {CORPORATE_ITEMS.map((item) => (
+                  <div
+                    key={item.label}
+                    className="tonal-row flex items-center justify-between gap-4 px-4 py-3 rounded-xl type-body"
+                  >
+                    <span className="ink-muted">{item.label}</span>
+                    <span
+                      className={`font-medium text-right ${
+                        item.accent ? "accent-text" : "ink-primary"
+                      } ${item.numeric ? "tabular-nums" : ""}`}
+                    >
+                      {item.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="space-y-1 md:space-y-2 text-xs type-body select-text">
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
-                <span className="ink-muted">Year of incorporation</span>
-                <span className="ink-primary font-semibold md:font-medium tabular-nums">1995</span>
+            <div className="flex flex-col gap-4">
+              <div className="accent-text type-card-title font-semibold">
+                Export &amp; regulatory registrations
               </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
-                <span className="ink-muted">Company type</span>
-                <span className="ink-primary font-semibold md:font-medium text-right">
-                  Private limited company
-                </span>
-              </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
-                <span className="ink-muted">Managing director</span>
-                <span className="accent-text font-semibold md:font-medium text-right">
-                  Abdur Rahaman
-                </span>
-              </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2.5 md:px-4 md:py-3.5 rounded-lg md:rounded-xl">
-                <span className="ink-muted">Business operation</span>
-                <span className="ink-secondary font-medium md:font-normal text-right">
-                  Woven &amp; knit manufacturing
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Regulatory & Capacity */}
-          <div
-            data-reveal
-            className="tonal-card p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col justify-start gap-4 md:gap-6"
-          >
-            <div>
-              <span className="accent-text text-xs type-card-title font-semibold">
-                Regulatory &amp; capacity
-              </span>
-            </div>
-
-            <div className="space-y-1 md:space-y-2 text-xs type-body select-text">
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
-                <span className="ink-muted">BIN</span>
-                <span className="ink-primary font-semibold md:font-medium tabular-nums">
-                  001287924-0505
-                </span>
-              </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
-                <span className="ink-muted shrink-0">IRC / ERC</span>
-                <span className="ink-primary font-semibold md:font-medium text-[11px] type-body text-right tabular-nums">
-                  260315120087920 | 260315210089519
-                </span>
-              </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
-                <span className="ink-muted">BGMEA Reg. No.</span>
-                <span className="ink-primary font-semibold md:font-medium tabular-nums">2673</span>
-              </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
-                <span className="ink-muted">Fire license</span>
-                <span className="ink-primary font-semibold md:font-medium tabular-nums">
-                  CHATTA-6961/97-98
-                </span>
-              </div>
-              <div className="tonal-row flex items-center justify-between gap-3 px-3 py-2 md:px-4 md:py-3 rounded-lg md:rounded-xl">
-                <span className="ink-muted">Total space</span>
-                <span className="accent-text font-semibold md:font-medium tabular-nums">
-                  38,000 sq. ft.
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop Export & Commercial Credentials Sheet (PC View Only — replaces duplicate address) */}
-          <div className="hidden md:block md:col-span-2 tonal-card p-8 xl:p-10 rounded-3xl select-text">
-            <div className="space-y-4 w-full">
-              <div>
-                <div className="accent-text type-meta">
-                  Commercial terms &amp; factory summary
-                </div>
-                <h3 className="ink-primary type-card-title mt-1">
-                  Export readiness &amp; compliance profile
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
-                <div className="tonal-well p-4 rounded-2xl">
-                  <div className="ink-muted text-[11px] type-meta font-medium">
-                    Payment terms
-                  </div>
-                  <div className="ink-primary type-body font-semibold mt-1">
-                    Export LC / PI
-                  </div>
-                </div>
-                <div className="tonal-well p-4 rounded-2xl">
-                  <div className="ink-muted text-[11px] type-meta font-medium">
-                    Monthly capacity
-                  </div>
-                  <div className="ink-primary type-body font-semibold mt-1">
-                    300,000 pcs / mo
-                  </div>
-                </div>
-                <div className="tonal-well p-4 rounded-2xl">
-                  <div className="ink-muted text-[11px] type-meta font-medium">
-                    Machinery fleet
-                  </div>
-                  <div className="ink-primary type-body font-semibold mt-1">
-                    380 machine sets
-                  </div>
-                </div>
-                <div className="tonal-well p-4 rounded-2xl">
-                  <div className="ink-muted text-[11px] type-meta font-medium">
-                    Certifications
-                  </div>
-                  <div className="ink-primary type-body font-semibold mt-1">
-                    BSCI &amp; OEKO-TEX®
-                  </div>
-                </div>
+              <div className="space-y-1.5">
+                {REGISTRATION_ITEMS.map((reg) => {
+                  const isCopied = copiedKey === reg.key;
+                  return (
+                    <button
+                      key={reg.key}
+                      type="button"
+                      onClick={() => handleCopy(reg.key, reg.value)}
+                      className="tonal-row w-full flex items-center justify-between gap-4 px-4 py-3 rounded-xl type-body cursor-pointer text-left hover:opacity-90"
+                    >
+                      <span className="ink-muted">{reg.label}</span>
+                      <span className="inline-flex items-center gap-2 font-medium ink-primary tabular-nums">
+                        <span>{reg.value}</span>
+                        <span className="accent-text type-meta">
+                          {isCopied ? "Copied" : "Copy"}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
