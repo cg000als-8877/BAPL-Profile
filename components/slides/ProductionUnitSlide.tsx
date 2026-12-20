@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
+import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { MobileCounter } from "../MobileCounter";
@@ -12,10 +13,233 @@ interface SlideProps {
   onNext?: () => void;
 }
 
+interface SpecItem {
+  label: string;
+  target: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  unit: string;
+}
+
+const FACILITY_SPECS: SpecItem[] = [
+  { label: "Monthly output capacity", target: 300000, unit: "pcs / mo" },
+  { label: "Floor space", target: 38000, unit: "sq. ft." },
+  {
+    label: "Annual turnover",
+    target: 10,
+    prefix: "$",
+    suffix: "M",
+    decimals: 2,
+    unit: "export USD",
+  },
+  { label: "Manpower", target: 700, suffix: "+", unit: "workforce + 35 staff" },
+];
+
 export const ProductionUnitSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const tiltStageRef = useRef<HTMLDivElement>(null);
+  const buildingTiltRef = useRef<HTMLDivElement>(null);
+  const buildingShadowRef = useRef<HTMLDivElement>(null);
+  const badgesColumnRef = useRef<HTMLDivElement>(null);
 
   useMobileReveal(containerRef);
+
+  // Desktop GSAP entrance for the 3D building & staggered badges
+  useEffect(() => {
+    const stage = tiltStageRef.current;
+    const badgesCol = badgesColumnRef.current;
+    if (!stage || !badgesCol || typeof window === "undefined") return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const items = Array.from(
+          badgesCol.querySelectorAll<HTMLElement>("[data-unit-item]")
+        );
+        let tl: gsap.core.Timeline | null = null;
+
+        const playEntrance = () => {
+          tl?.kill();
+          tl = gsap.timeline();
+
+          tl.fromTo(
+            stage,
+            { autoAlpha: 0, y: 28, scale: 0.96 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 1.15, ease: "expo.out" },
+            0
+          );
+
+          if (items.length > 0) {
+            tl.fromTo(
+              items,
+              { autoAlpha: 0, y: 20 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.95,
+                stagger: 0.1,
+                ease: "expo.out",
+              },
+              0.12
+            );
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              playEntrance();
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.18 }
+        );
+
+        observer.observe(stage);
+
+        return () => {
+          observer.disconnect();
+          tl?.kill();
+        };
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
+
+  // Unified Damped 3D Tilt (Works with Mouse on PC & Finger Touch/Drag on Mobile)
+  useEffect(() => {
+    const stage = tiltStageRef.current;
+    const tiltEl = buildingTiltRef.current;
+    const shadowEl = buildingShadowRef.current;
+    if (!stage || !tiltEl || typeof window === "undefined") return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion) return;
+
+    let targetRx = 0;
+    let targetRy = 0;
+    let curRx = 0;
+    let curRy = 0;
+    let isTouching = false;
+
+    const updateTargetFromPoint = (
+      clientX: number,
+      clientY: number,
+      isTouchInput: boolean
+    ) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height - 0.5) * 2));
+
+      const maxY = isTouchInput ? 10 : 6.5;
+      const maxX = isTouchInput ? 7.5 : 5;
+      targetRy = nx * maxY;
+      targetRx = -ny * maxX;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      const isTouch = e.pointerType !== "mouse";
+      if (isTouch) {
+        isTouching = true;
+      }
+      updateTargetFromPoint(e.clientX, e.clientY, isTouch);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const isTouch = e.pointerType !== "mouse";
+      if (isTouch && !isTouching) return;
+      updateTargetFromPoint(e.clientX, e.clientY, isTouch);
+    };
+
+    const resetTilt = () => {
+      isTouching = false;
+      targetRx = 0;
+      targetRy = 0;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        isTouching = true;
+        updateTargetFromPoint(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        isTouching = true;
+        updateTargetFromPoint(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    };
+
+    const tick = (_t: number, dtMs: number) => {
+      const dt = Math.min(Math.max(dtMs * 0.001, 0.001), 0.05);
+      const factor = 1 - Math.exp(-9 * dt);
+      curRx += (targetRx - curRx) * factor;
+      curRy += (targetRy - curRy) * factor;
+
+      if (
+        Math.abs(targetRx - curRx) < 0.01 &&
+        Math.abs(targetRy - curRy) < 0.01 &&
+        Math.abs(curRx) < 0.01 &&
+        Math.abs(curRy) < 0.01
+      ) {
+        if (curRx !== 0 || curRy !== 0) {
+          curRx = 0;
+          curRy = 0;
+          tiltEl.style.transform =
+            "perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0)";
+          if (shadowEl) {
+            shadowEl.style.transform = "translate3d(0px, 0px, 0)";
+          }
+        }
+        return;
+      }
+
+      tiltEl.style.transform = `perspective(1200px) rotateX(${curRx.toFixed(
+        2
+      )}deg) rotateY(${curRy.toFixed(2)}deg) translateZ(0)`;
+
+      if (shadowEl) {
+        shadowEl.style.transform = `translate3d(${(-curRy * 2.1).toFixed(
+          1
+        )}px, ${(curRx * 1.35).toFixed(1)}px, 0)`;
+      }
+    };
+
+    stage.addEventListener("pointerdown", onPointerDown, { passive: true });
+    stage.addEventListener("pointermove", onPointerMove, { passive: true });
+    stage.addEventListener("pointerup", resetTilt, { passive: true });
+    stage.addEventListener("pointercancel", resetTilt, { passive: true });
+    stage.addEventListener("pointerleave", resetTilt);
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: true });
+    stage.addEventListener("touchend", resetTilt, { passive: true });
+    stage.addEventListener("touchcancel", resetTilt, { passive: true });
+    gsap.ticker.add(tick);
+
+    return () => {
+      stage.removeEventListener("pointerdown", onPointerDown);
+      stage.removeEventListener("pointermove", onPointerMove);
+      stage.removeEventListener("pointerup", resetTilt);
+      stage.removeEventListener("pointercancel", resetTilt);
+      stage.removeEventListener("pointerleave", resetTilt);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", resetTilt);
+      stage.removeEventListener("touchcancel", resetTilt);
+      gsap.ticker.remove(tick);
+      tiltEl.style.transform = "";
+      if (shadowEl) shadowEl.style.transform = "";
+    };
+  }, []);
 
   return (
     <AspectWrapper>
@@ -42,170 +266,98 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
           </span>
         </div>
 
-        {/* Mobile Building Elevation (Transparent WebP, Mobile View Only) */}
-        <div data-reveal className="block md:hidden w-full flex items-center justify-center">
-          <div className="relative w-full aspect-[1080/757] max-h-[300px]">
-            <Image
-              src="/018877.webp"
-              alt="Byzid Apparels multi-story manufacturing facility"
-              fill
-              priority
-              unoptimized
-              sizes="100vw"
-              className="object-contain object-center drop-shadow-[0_12px_20px_rgba(15,23,42,0.12)]"
-            />
-          </div>
-        </div>
-
-        {/* Mobile 4 Key Production Metrics (100% Untouched) */}
-        <div className="grid md:hidden grid-cols-2 gap-3 items-stretch">
-          <div
-            data-reveal
-            className="tonal-card p-4 rounded-2xl flex flex-col justify-start gap-2"
-          >
-            <span className="accent-text text-xs font-semibold">Capacity</span>
-            <div className="ink-primary text-2xl sm:text-3xl font-bold tracking-tight leading-none tabular-nums">
-              <MobileCounter target={300000} />
-            </div>
-            <div className="ink-muted text-xs leading-snug">
-              Pcs / month
-            </div>
-          </div>
-
-          <div
-            data-reveal
-            className="tonal-card p-4 rounded-2xl flex flex-col justify-start gap-2"
-          >
-            <span className="accent-text text-xs font-semibold">Floor space</span>
-            <div className="ink-primary text-2xl sm:text-3xl font-bold tracking-tight leading-none tabular-nums">
-              <MobileCounter target={38000} />
-            </div>
-            <div className="ink-muted text-xs leading-snug">
-              Sq. ft. production area
-            </div>
-          </div>
-
-          <div
-            data-reveal
-            className="tonal-card p-4 rounded-2xl flex flex-col justify-start gap-2"
-          >
-            <span className="accent-text text-xs font-semibold">Turnover</span>
-            <div className="ink-primary text-2xl sm:text-3xl font-bold tracking-tight leading-none tabular-nums">
-              <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
-            </div>
-            <div className="ink-muted text-xs leading-snug">
-              Annual export USD
-            </div>
-          </div>
-
-          <div
-            data-reveal
-            className="tonal-card p-4 rounded-2xl flex flex-col justify-start gap-2"
-          >
-            <span className="accent-text text-xs font-semibold">Manpower</span>
-            <div className="ink-primary text-2xl sm:text-3xl font-bold tracking-tight leading-none tabular-nums">
-              <MobileCounter target={700} suffix="+" />
-            </div>
-            <div className="ink-muted text-xs leading-snug">
-              Workforce + 35 staff
-            </div>
-          </div>
-
-          <div
-            data-reveal
-            className="col-span-2 tonal-card p-4 rounded-2xl flex flex-col justify-start gap-1.5 select-text"
-          >
-            <span className="accent-text text-xs font-semibold">
-              Production unit address
-            </span>
-            <div className="ink-primary text-sm font-bold tracking-tight leading-snug">
-              Byzid Apparels (Pvt.) Ltd.
-            </div>
-            <p className="ink-muted text-xs leading-snug">
-              ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
-            </p>
-          </div>
-        </div>
-
-        {/* Desktop Full-Width Architectural Spread (Drafting Plate Left + Unified Spec Sheet Right) */}
-        <div className="hidden md:grid md:grid-cols-12 md:gap-7 xl:gap-8 md:items-stretch w-full">
-          {/* Architectural Elevation Drafting Sheet */}
-          <div className="md:col-span-7 xl:col-span-8 tonal-card rounded-3xl p-7 lg:p-9 xl:p-10 flex flex-col justify-between gap-6">
-            <div className="relative w-full aspect-[1080/757] max-h-[380px] xl:max-h-[430px] my-auto">
-              <Image
-                src="/018877.webp"
-                alt="Byzid Apparels multi-story manufacturing facility"
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 1280px) 60vw, 64vw"
-                className="object-contain object-center drop-shadow-[0_18px_28px_rgba(15,23,42,0.16)]"
+        {/* Unified Responsive 3D Tilt Building Stage + Staggered Floating Spec Badges */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 lg:gap-12 items-center w-full">
+          {/* Left / Top: Interactive 3D Building Stage (Mouse on PC + Finger Touch/Drag on Mobile) */}
+          <div className="md:col-span-7 flex flex-col items-center gap-4 md:gap-6">
+            <div
+              ref={tiltStageRef}
+              data-reveal
+              className="relative w-full aspect-[1080/757] max-h-[290px] sm:max-h-[340px] md:max-h-[450px] touch-pan-y select-none cursor-grab active:cursor-grabbing"
+            >
+              {/* Dynamic Shifting Ground Shadow */}
+              <div
+                ref={buildingShadowRef}
+                aria-hidden="true"
+                className="absolute inset-x-[12%] bottom-[4%] h-8 md:h-10 rounded-full blur-xl md:blur-2xl opacity-35 pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.55) 0%, transparent 72%)",
+                }}
               />
+              <div
+                ref={buildingTiltRef}
+                className="relative w-full h-full will-change-transform"
+              >
+                <Image
+                  src="/018877.webp"
+                  alt="Byzid Apparels multi-story manufacturing facility"
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(max-width: 768px) 94vw, 58vw"
+                  className="object-contain object-center pointer-events-none select-none"
+                />
+              </div>
             </div>
 
-            <div className="tonal-well p-5 lg:p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 select-text">
-              <div>
-                <div className="accent-text type-meta">
-                  Production unit address
-                </div>
-                <div className="ink-primary type-card-title mt-0.5">
+            {/* Clean Centered Address & Direct Phone CTA */}
+            <div
+              data-reveal
+              className="flex flex-col items-center justify-center gap-2 md:gap-2.5 text-center select-text w-full pt-1"
+            >
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="ink-primary text-sm type-card-title font-semibold">
                   Byzid Apparels (Pvt.) Ltd.
-                </div>
-                <p className="ink-secondary type-body mt-0.5">
-                  ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh.
-                </p>
+                </span>
+                <span className="ink-secondary text-xs type-body">
+                  ABM Tower, 671/1, Sholakbahar, Bahaddarhat, Chattogram, Bangladesh
+                </span>
               </div>
 
               <a
                 href="tel:008802334451856"
-                className="accent-bg inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl type-body font-medium active:scale-[0.98] transition-all tabular-nums whitespace-nowrap shrink-0"
+                className="accent-bg mt-1 inline-flex items-center gap-2 px-5 py-2.5 md:px-6 md:py-2.5 rounded-full text-xs md:text-sm type-meta font-semibold active:scale-[0.98] transition-all tabular-nums whitespace-nowrap shadow-sm"
               >
-                <Phone className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                <Phone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
                 <span>+880-02334451856</span>
               </a>
             </div>
           </div>
 
-          {/* Unified Facility Specifications */}
-          <div className="md:col-span-5 xl:col-span-4 tonal-card p-6 lg:p-8 rounded-3xl grid grid-rows-4 gap-3 lg:gap-4">
-            {[
-              {
-                label: "Monthly output capacity",
-                counter: <MobileCounter target={300000} />,
-                unit: "pcs / mo",
-              },
-              {
-                label: "Floor space",
-                counter: <MobileCounter target={38000} />,
-                unit: "sq. ft.",
-              },
-              {
-                label: "Annual turnover",
-                counter: (
-                  <MobileCounter target={10} prefix="$" suffix="M" decimals={2} />
-                ),
-                unit: "export USD",
-              },
-              {
-                label: "Manpower",
-                counter: <MobileCounter target={700} suffix="+" />,
-                unit: "workforce + 35 staff",
-              },
-            ].map((spec) => (
+          {/* Right / Bottom: Staggered Frosted-Glass Metric Badges (Balanced Typography Scale) */}
+          <div
+            ref={badgesColumnRef}
+            className="md:col-span-5 flex flex-col gap-3 md:gap-4"
+          >
+            {FACILITY_SPECS.map((spec, idx) => (
               <div
                 key={spec.label}
-                className="accent-tint px-5 py-4 lg:px-6 lg:py-5 rounded-2xl flex flex-col justify-center"
+                data-reveal
+                data-unit-item
+                className={`tonal-card px-5 py-4 md:px-6 md:py-4.5 rounded-2xl flex items-center justify-between gap-4 ${
+                  idx % 2 === 1
+                    ? "ml-4 md:ml-0 lg:ml-6"
+                    : "mr-4 md:mr-0 lg:mr-6"
+                }`}
               >
-                <div className="accent-text type-meta whitespace-nowrap">
-                  {spec.label}
-                </div>
-                <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums whitespace-nowrap">
-                  <span className="ink-primary type-kpi leading-none shrink-0">
-                    {spec.counter}
-                  </span>
-                  <span className="ink-secondary type-body whitespace-nowrap">
+                <div className="min-w-0">
+                  <div className="accent-text text-xs sm:text-sm type-body font-medium leading-snug">
+                    {spec.label}
+                  </div>
+                  <div className="ink-muted text-[11px] sm:text-xs type-meta mt-0.5">
                     {spec.unit}
-                  </span>
+                  </div>
+                </div>
+
+                <div className="ink-primary text-xl sm:text-2xl type-kpi font-semibold tabular-nums whitespace-nowrap shrink-0">
+                  <MobileCounter
+                    target={spec.target}
+                    prefix={spec.prefix}
+                    suffix={spec.suffix}
+                    decimals={spec.decimals}
+                    desktopAnimate
+                  />
                 </div>
               </div>
             ))}

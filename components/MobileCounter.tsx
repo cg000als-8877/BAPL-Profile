@@ -9,11 +9,12 @@ interface MobileCounterProps {
   decimals?: number;
   useCommas?: boolean;
   durationMs?: number;
+  desktopAnimate?: boolean;
 }
 
 /**
  * Smoothly animates KPI numbers on mobile (< 768px) when scrolled into view.
- * Desktop (>= 768px) renders the exact static target value immediately.
+ * Desktop (>= 768px) renders static unless desktopAnimate is enabled.
  */
 export const MobileCounter: React.FC<MobileCounterProps> = ({
   target,
@@ -22,6 +23,7 @@ export const MobileCounter: React.FC<MobileCounterProps> = ({
   decimals = 0,
   useCommas = true,
   durationMs = 1450,
+  desktopAnimate = false,
 }) => {
   const formatValue = (val: number) => {
     const fixed = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toString();
@@ -44,7 +46,7 @@ export const MobileCounter: React.FC<MobileCounterProps> = ({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (!isMobile || prefersReduced) {
+    if ((!isMobile && !desktopAnimate) || prefersReduced) {
       setDisplay(formatValue(target));
       return;
     }
@@ -90,7 +92,7 @@ export const MobileCounter: React.FC<MobileCounterProps> = ({
       if (rafId) cancelAnimationFrame(rafId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, prefix, suffix, decimals, useCommas, durationMs]);
+  }, [target, prefix, suffix, decimals, useCommas, durationMs, desktopAnimate]);
 
   return (
     <span ref={spanRef} className="tabular-nums">

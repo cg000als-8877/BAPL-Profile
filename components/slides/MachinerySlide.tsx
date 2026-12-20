@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { MobileCounter } from "../MobileCounter";
@@ -12,6 +13,7 @@ interface SlideProps {
 
 const MACHINERY_GROUPS = [
   {
+    id: "primary",
     title: "Primary sewing",
     items: [
       "Plain machine",
@@ -23,6 +25,7 @@ const MACHINERY_GROUPS = [
     ],
   },
   {
+    id: "specialty",
     title: "Specialty stitching",
     items: [
       "Two needle",
@@ -35,6 +38,7 @@ const MACHINERY_GROUPS = [
     ],
   },
   {
+    id: "finishing",
     title: "Finishing & assembly",
     items: [
       "Button hole",
@@ -50,8 +54,60 @@ const MACHINERY_GROUPS = [
 
 export const MachinerySlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const ledgerRef = useRef<HTMLDivElement>(null);
 
   useMobileReveal(containerRef);
+
+  // Desktop GSAP staggered slide-in for Ledger layout (Mobile handled by useMobileReveal)
+  useEffect(() => {
+    const ledger = ledgerRef.current;
+    if (!ledger || typeof window === "undefined") return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const items = Array.from(
+          ledger.querySelectorAll<HTMLElement>("[data-mach-anim]")
+        );
+        if (items.length === 0) return;
+
+        let tween: gsap.core.Tween | null = null;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              tween?.kill();
+              tween = gsap.fromTo(
+                items,
+                { autoAlpha: 0, x: 24 },
+                {
+                  autoAlpha: 1,
+                  x: 0,
+                  duration: 0.95,
+                  stagger: 0.1,
+                  ease: "expo.out",
+                  overwrite: "auto",
+                }
+              );
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.15 }
+        );
+
+        observer.observe(ledger);
+
+        return () => {
+          observer.disconnect();
+          tween?.kill();
+        };
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
 
   return (
     <AspectWrapper>
@@ -78,59 +134,60 @@ export const MachinerySlide: React.FC<SlideProps> = () => {
           </span>
         </div>
 
-        {/* Fleet Summary Banner */}
+        {/* Ledger Layout (Mobile & PC View) */}
         <div
-          data-reveal
-          className="tonal-card p-4 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex items-center justify-between gap-4 md:gap-8"
+          ref={ledgerRef}
+          className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 xl:gap-14 items-start w-full"
         >
-          <div className="flex items-center gap-4 md:gap-6">
-            <div className="accent-bg px-4 py-2.5 md:px-7 md:py-4 rounded-xl md:rounded-2xl flex items-baseline gap-1.5 md:gap-2 shrink-0 tabular-nums">
-              <span className="text-xl sm:text-2xl type-kpi font-bold leading-none">
-                <MobileCounter target={380} />
-              </span>
-              <span className="text-xs type-meta opacity-90">sets</span>
+          <div
+            data-reveal
+            data-mach-anim
+            className="md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left gap-2 md:sticky md:top-28"
+          >
+            <div className="accent-text text-xs type-meta font-semibold">
+              Installed plant fleet
             </div>
-
-            <div>
-              <h3 className="ink-primary text-sm sm:text-lg type-card-title font-semibold leading-tight">
-                Knit &amp; woven machinery
-              </h3>
-              <p className="ink-secondary text-xs type-body mt-0.5 md:mt-1.5">
-                Production sewing, specialty stitching, and finishing fleet
-              </p>
+            <div className="ink-primary text-5xl sm:text-6xl type-display font-semibold leading-none tabular-nums">
+              <MobileCounter target={380} desktopAnimate />
             </div>
+            <div className="ink-primary text-base sm:text-lg type-card-title font-semibold">
+              Knit &amp; woven machine sets
+            </div>
+            <p className="ink-secondary text-xs sm:text-sm type-body leading-relaxed max-w-[30ch]">
+              Production sewing, specialty stitching, and quality finishing fleet.
+            </p>
           </div>
-        </div>
 
-        {/* 3 Equipment Groups (Zero Borders, Clean Tonal Chips) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 xl:gap-8">
-          {MACHINERY_GROUPS.map((group) => (
-            <div
-              key={group.title}
-              data-reveal
-              className="tonal-card p-4 md:p-7 xl:p-8 rounded-2xl md:rounded-3xl flex flex-col gap-3 md:gap-5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="accent-text text-xs type-card-title font-semibold">
-                  {group.title}
-                </h4>
-                <span className="ink-muted text-xs type-meta tabular-nums">
-                  {group.items.length} models
-                </span>
-              </div>
+          <div className="md:col-span-8 flex flex-col gap-3 md:gap-4 w-full">
+            {MACHINERY_GROUPS.map((group) => (
+              <div
+                key={group.title}
+                data-reveal
+                data-mach-anim
+                className="tonal-row p-5 md:p-7 rounded-2xl md:rounded-3xl flex flex-col gap-3.5 md:gap-4"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="ink-primary text-base sm:text-lg type-card-title font-semibold">
+                    {group.title}
+                  </h3>
+                  <span className="accent-text text-xs type-meta font-semibold tabular-nums">
+                    {group.items.length} models
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-3">
-                {group.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="tonal-well px-3 py-2 md:px-4 md:py-3.5 rounded-lg md:rounded-xl text-xs type-body font-medium ink-primary leading-snug"
-                  >
-                    {item}
-                  </div>
-                ))}
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((item, idx) => (
+                    <span
+                      key={idx}
+                      className="tonal-card px-3.5 py-2 md:px-4 md:py-2 rounded-xl text-xs type-body font-medium ink-primary"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </AspectWrapper>
