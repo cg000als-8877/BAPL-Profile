@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bapl-theme');var m=t==='night'?'night':'day';var r=document.documentElement;r.setAttribute('data-theme',m);r.classList.remove('light','dark','day-mode','night-mode');r.classList.add(m==='night'?'dark':'light',m==='night'?'night-mode':'day-mode');}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -44,9 +46,16 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="day"
+      suppressHydrationWarning
       className={`h-full w-full day-mode light ${geistSans.variable} ${greatVibes.variable} ${geistSans.className}`}
     >
-      <body className="min-h-full w-full day-mode light antialiased font-sans">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body
+        suppressHydrationWarning
+        className="min-h-full w-full antialiased font-sans"
+      >
         {children}
       </body>
     </html>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { HeroSlide } from "./slides/HeroSlide";
 import { HeroSeamPlaque } from "./HeroSeamPlaque";
+import { HeroIntroStage } from "./HeroIntroStage";
 import { CertificationsSlide } from "./slides/CertificationsSlide";
 import { BuyersSlide } from "./slides/BuyersSlide";
 import { ProductsSlide } from "./slides/ProductsSlide";
@@ -66,6 +67,136 @@ const HorizonWaves: React.FC<{ heightClass: string }> = ({ heightClass }) => (
     </svg>
   </div>
 );
+
+/**
+ * Compact footer developer credit centered cleanly over the dark Horizon wave base.
+ */
+const HorizonCredit: React.FC<{ className?: string }> = ({
+  className = "bottom-2.5 text-[10px]",
+}) => (
+  <div
+    className={`absolute inset-x-0 z-30 flex justify-center px-4 pointer-events-none ${className}`}
+  >
+    <p className="pointer-events-auto m-0 font-normal tracking-wide text-white/75 whitespace-nowrap leading-none">
+      Crafted by a solo dev •{" "}
+      <a
+        href="https://www.facebook.com/share/1HvTZhKCN8/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold hover:opacity-85 transition-opacity"
+        style={{ color: "#f4cf7a" }}
+      >
+        Connect on Facebook
+      </a>
+    </p>
+  </div>
+);
+
+const WORDMARK_LETTERS = [
+  ..."Byzid".split(""),
+  " ",
+  ..."Apparels".split(""),
+];
+
+/**
+ * Architectural Horizon wordmark emerging from behind the layered SVG waves
+ * every time the footer enters the viewport on both mobile and desktop.
+ */
+const HorizonWordmark: React.FC<{ className: string }> = ({ className }) => {
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wordmarkRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const chars = Array.from(
+      el.querySelectorAll<HTMLElement>("[data-horizon-char]")
+    );
+    if (!chars.length) return;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      let riseTween: gsap.core.Tween | null = null;
+
+      const resetHidden = () => {
+        gsap.set(chars, {
+          yPercent: 118,
+          autoAlpha: 0,
+          scaleY: 1.08,
+          transformOrigin: "50% 100%",
+        });
+      };
+
+      resetHidden();
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              riseTween?.kill();
+              riseTween = gsap.fromTo(
+                chars,
+                {
+                  yPercent: 118,
+                  autoAlpha: 0,
+                  scaleY: 1.08,
+                  transformOrigin: "50% 100%",
+                },
+                {
+                  yPercent: 0,
+                  autoAlpha: 1,
+                  scaleY: 1,
+                  duration: 1.05,
+                  stagger: 0.028,
+                  ease: "expo.out",
+                  overwrite: "auto",
+                }
+              );
+            } else if (entry.intersectionRatio === 0) {
+              riseTween?.kill();
+              riseTween = null;
+              resetHidden();
+            }
+          });
+        },
+        { threshold: [0, 0.12] }
+      );
+
+      observer.observe(el);
+
+      return () => {
+        observer.disconnect();
+        riseTween?.kill();
+        gsap.set(chars, {
+          clearProps: "transform,opacity,visibility,transformOrigin",
+        });
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <div ref={wordmarkRef} aria-hidden="true" className={className}>
+      {WORDMARK_LETTERS.map((char, idx) =>
+        char === " " ? (
+          <span key={`space-${idx}`} className="inline-block w-[0.24em]">
+            &nbsp;
+          </span>
+        ) : (
+          <span
+            key={`${char}-${idx}`}
+            data-horizon-char
+            className="inline-block will-change-transform"
+          >
+            {char}
+          </span>
+        )
+      )}
+    </div>
+  );
+};
 
 export const DeckContainer: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -174,7 +305,13 @@ export const DeckContainer: React.FC = () => {
         setShowStickyNav(false);
         return;
       }
-      setShowStickyNav(window.scrollY > window.innerHeight * 0.55);
+      const heroEl = slideRefs.current[0];
+      if (!heroEl || window.scrollY <= 20) {
+        setShowStickyNav(false);
+        return;
+      }
+      const heroBottom = heroEl.getBoundingClientRect().bottom;
+      setShowStickyNav(heroBottom < window.innerHeight * 0.32);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -241,17 +378,19 @@ export const DeckContainer: React.FC = () => {
         <div className="bg-layer-grid absolute inset-0" />
       </div>
 
-      {/* 1. Hook: Hero Overview */}
-      <section
-        ref={(el) => { slideRefs.current[0] = el; }}
-        id="slide-1"
-        className="slide slide-1 relative z-10"
-      >
-        <HeroSlide isActive={currentSlide === 0} onNext={handleNext} />
-      </section>
+      {/* 1. Hook: PC Opening Smoke Intro Stage -> Hero & Diagonal Horizon Seam */}
+      <HeroIntroStage>
+        <section
+          ref={(el) => { slideRefs.current[0] = el; }}
+          id="slide-1"
+          className="slide slide-1 relative z-10"
+        >
+          <HeroSlide isActive={currentSlide === 0} onNext={handleNext} />
+        </section>
 
-      {/* Desktop-Only Floating Nameplate Straddling Hero & Under-Hero Seam (50/50) */}
-      <HeroSeamPlaque />
+        {/* Desktop-Only Floating Nameplate Straddling Hero & Under-Hero Seam */}
+        <HeroSeamPlaque />
+      </HeroIntroStage>
 
       {/* 2. Social Proof: Buyers We Handled (16 Global Brands) */}
       <section
@@ -438,14 +577,10 @@ export const DeckContainer: React.FC = () => {
         </div>
 
         {/* Full-Bleed Architectural Horizon Wordmark Emerging Behind Layered Contours */}
-        <div className="relative w-full mt-5 pt-4 overflow-hidden pointer-events-none select-none">
-          <div
-            aria-hidden="true"
-            className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[4.8vw]"
-          >
-            Byzid Apparels
-          </div>
-          <HorizonWaves heightClass="h-[46%]" />
+        <div className="relative w-full mt-5 pt-4 overflow-hidden select-none">
+          <HorizonWordmark className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[10.5vw]" />
+          <HorizonWaves heightClass="h-[54%]" />
+          <HorizonCredit className="bottom-2.5 text-[10px]" />
         </div>
       </footer>
 
@@ -581,14 +716,10 @@ export const DeckContainer: React.FC = () => {
         </div>
 
         {/* Full-Bleed Architectural Horizon Wordmark Emerging Behind Layered Contours */}
-        <div className="relative w-full mt-8 pt-6 overflow-hidden pointer-events-none select-none">
-          <div
-            aria-hidden="true"
-            className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.8] whitespace-nowrap text-[12.2vw] pb-[3.2vw]"
-          >
-            Byzid Apparels
-          </div>
-          <HorizonWaves heightClass="h-[52%]" />
+        <div className="relative w-full mt-8 pt-6 overflow-hidden select-none">
+          <HorizonWordmark className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.8] whitespace-nowrap text-[12.2vw] pb-[4.8vw]" />
+          <HorizonWaves heightClass="h-[54%]" />
+          <HorizonCredit className="bottom-3.5 text-xs" />
         </div>
       </footer>
 

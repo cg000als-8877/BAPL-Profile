@@ -958,24 +958,17 @@ html.dark .progress-fill-depth {
     pointer-events: none !important;
   }
 
-  /* Desktop Hero Media Seamless Bottom Dissolve (Preserves Truck/Stats, Zero Bottom Edge) */
-  .hero-desktop-media-dissolve {
-    mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 80%,
-      rgba(0, 0, 0, 0.62) 88%,
-      rgba(0, 0, 0, 0.16) 94.5%,
-      transparent 99%
-    );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 80%,
-      rgba(0, 0, 0, 0.62) 88%,
-      rgba(0, 0, 0, 0.16) 94.5%,
-      transparent 99%
-    );
+  /* Finalized Desktop Hero Asymmetric Diagonal Horizon Slice (PC View Only) */
+  .hero-desktop-edge-angle {
+    clip-path: polygon(0 0, 100% 0, 100% 89%, 0 100%);
+  }
+
+  /* Prevent 1-frame flash of Hero stage or unscaled Plaque before GSAP initializes on PC */
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    [data-hero-desktop-stage],
+    [data-hero-plaque-wrap] {
+      opacity: 0;
+    }
   }
 
   /* Finalized Desktop Hero-Seam Editorial Lockup (Eyebrow + Block Title + Overlapping Calligraphy + Note) */
@@ -1016,25 +1009,55 @@ html.dark .progress-fill-depth {
 
   html[data-theme="day"] .hero-seam-title,
   html.day-mode .hero-seam-title {
-    background: linear-gradient(180deg, #4b70a3 0%, #1b365d 44%, #0f213b 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
     filter:
       drop-shadow(0 10px 18px rgba(27, 54, 93, 0.14))
       drop-shadow(0 3px 6px rgba(18, 20, 23, 0.08));
   }
 
+  html[data-theme="day"] .hero-seam-title-glyph,
+  html.day-mode .hero-seam-title-glyph {
+    background: linear-gradient(180deg, #4b70a3 0%, #1b365d 44%, #0f213b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   html:not([data-theme="day"]) .hero-seam-title,
   html.night-mode .hero-seam-title,
   html.dark .hero-seam-title {
+    filter:
+      drop-shadow(0 12px 22px rgba(0, 0, 0, 0.52))
+      drop-shadow(0 3px 8px rgba(0, 0, 0, 0.34));
+  }
+
+  html:not([data-theme="day"]) .hero-seam-title-glyph,
+  html.night-mode .hero-seam-title-glyph,
+  html.dark .hero-seam-title-glyph {
     background: linear-gradient(180deg, #ffffff 0%, #d9e4f0 55%, #8da9c4 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter:
-      drop-shadow(0 12px 22px rgba(0, 0, 0, 0.52))
-      drop-shadow(0 3px 8px rgba(0, 0, 0, 0.34));
+  }
+
+  html[data-theme="day"] .hero-smoke-plume,
+  html.day-mode .hero-smoke-plume {
+    background: radial-gradient(
+      ellipse 52% 48% at 50% 50%,
+      rgba(27, 54, 93, 0.22) 0%,
+      rgba(75, 112, 163, 0.12) 45%,
+      transparent 76%
+    );
+  }
+
+  html:not([data-theme="day"]) .hero-smoke-plume,
+  html.night-mode .hero-smoke-plume,
+  html.dark .hero-smoke-plume {
+    background: radial-gradient(
+      ellipse 52% 48% at 50% 50%,
+      rgba(217, 228, 240, 0.26) 0%,
+      rgba(141, 169, 196, 0.14) 45%,
+      transparent 76%
+    );
   }
 
   html[data-theme="day"] .hero-seam-since,

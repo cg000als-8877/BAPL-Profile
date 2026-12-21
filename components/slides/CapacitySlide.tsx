@@ -83,7 +83,7 @@ export const CapacitySlide: React.FC<SlideProps> = ({ isActive }) => {
       "Overlock",
       "Interlock",
       "Flat Lock",
-      "Bartag Machine",
+      "Bartack Machine",
     ],
     specialty: [
       "Two Needle",

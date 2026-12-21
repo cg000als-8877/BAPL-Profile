@@ -64,11 +64,77 @@ const PRODUCT_CATEGORIES = [
 
 export const ProductsSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const desktopShowcaseRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const mobileSpotlightRef = useRef<HTMLDivElement>(null);
   const [activeCatIdx, setActiveCatIdx] = useState(0);
 
+  const hasTouredRef = useRef(false);
+  const tourTimersRef = useRef<number[]>([]);
+
+  const clearTourTimers = () => {
+    tourTimersRef.current.forEach((id) => window.clearTimeout(id));
+    tourTimersRef.current = [];
+  };
+
+  const handleSelectCategory = (idx: number) => {
+    hasTouredRef.current = true;
+    clearTourTimers();
+    setActiveCatIdx(idx);
+  };
+
   useMobileReveal(containerRef);
+
+  // PC view only: auto-step through all category rows once per visit when scrolled into view
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (hasTouredRef.current) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+
+    const target = desktopShowcaseRef.current;
+    if (!target) return;
+
+    const startOneTimeTour = () => {
+      if (hasTouredRef.current) return;
+      clearTourTimers();
+
+      // Step through rows 1..N-1 then return to 0 and stop for the rest of the visit
+      const sequence = [1, 2, 3, 4, 5, 0];
+      const initialDelay = 450;
+      const stepInterval = 680;
+
+      sequence.forEach((catIdx, stepIndex) => {
+        const timerId = window.setTimeout(() => {
+          if (hasTouredRef.current) return;
+          setActiveCatIdx(catIdx);
+          if (stepIndex === sequence.length - 1) {
+            hasTouredRef.current = true;
+          }
+        }, initialDelay + stepIndex * stepInterval);
+        tourTimersRef.current.push(timerId);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries.some(
+          (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35
+        );
+        if (isVisible) {
+          observer.disconnect();
+          startOneTimeTour();
+        }
+      },
+      { threshold: [0.35] }
+    );
+
+    observer.observe(target);
+
+    return () => {
+      observer.disconnect();
+      clearTourTimers();
+    };
+  }, []);
 
   // Smooth GSAP cross-fade on category switch (Desktop & Mobile Spotlight)
   useEffect(() => {
@@ -83,11 +149,11 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
         if (!panel) return;
         const tween = gsap.fromTo(
           panel,
-          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 0.15, y: 10 },
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.65,
+            duration: 0.45,
             ease: "expo.out",
             overwrite: "auto",
           }
@@ -221,8 +287,11 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
           </div>
         </div>
 
-        {/* PC View (>= 768px): Interactive Spotlight Master-Detail Showcase (Untouched) */}
-        <div className="hidden md:grid md:grid-cols-12 gap-10 items-start w-full">
+        {/* PC View (>= 768px): Interactive Spotlight Master-Detail Showcase */}
+        <div
+          ref={desktopShowcaseRef}
+          className="hidden md:grid md:grid-cols-12 gap-10 items-start w-full"
+        >
           {/* Desktop Category Selector Rail */}
           <div className="md:col-span-5 flex flex-col gap-2">
             {PRODUCT_CATEGORIES.map((category, idx) => {
@@ -231,8 +300,8 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
                 <button
                   key={category.id}
                   type="button"
-                  onClick={() => setActiveCatIdx(idx)}
-                  className={`px-6 py-4 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.98] ${
+                  onClick={() => handleSelectCategory(idx)}
+                  className={`px-6 py-4 rounded-2xl text-left flex items-center justify-between gap-3 transition-all duration-300 cursor-pointer active:scale-[0.98] ${
                     isActive
                       ? "accent-bg shadow-md"
                       : "tonal-well ink-primary hover:opacity-85"
@@ -254,42 +323,43 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
           </div>
 
           {/* Active Category Editorial Spotlight Stage */}
-          <div
-            ref={spotlightRef}
-            key={activeCategory.id}
-            className="md:col-span-7 tonal-card p-10 xl:p-12 rounded-3xl flex flex-col justify-between gap-8"
-          >
-            <div>
-              <div className="accent-text type-meta font-semibold">
-                {activeCategory.fabric}
-              </div>
-              <h3 className="ink-primary type-h3 font-semibold mt-1.5">
-                {activeCategory.title}
-              </h3>
-              <p className="ink-secondary type-body leading-relaxed mt-3 max-w-[50ch]">
-                {activeCategory.summary}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              {activeCategory.items.map((item) => (
-                <div
-                  key={item}
-                  className="tonal-well px-4 py-4 rounded-2xl ink-primary type-body font-medium"
-                >
-                  {item}
+          <div className="md:col-span-7 tonal-card p-10 xl:p-12 rounded-3xl">
+            <div
+              ref={spotlightRef}
+              className="flex flex-col justify-between gap-8"
+            >
+              <div>
+                <div className="accent-text type-meta font-semibold">
+                  {activeCategory.fabric}
                 </div>
-              ))}
-            </div>
+                <h3 className="ink-primary type-h3 font-semibold mt-1.5">
+                  {activeCategory.title}
+                </h3>
+                <p className="ink-secondary type-body leading-relaxed mt-3 max-w-[50ch]">
+                  {activeCategory.summary}
+                </p>
+              </div>
 
-            <div className="pt-1">
-              <a
-                href="#slide-5"
-                className="accent-text inline-flex items-center gap-1.5 type-meta font-semibold hover:opacity-80 transition-opacity"
-              >
-                <span>Explore 80 lookbook garments</span>
-                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.7} />
-              </a>
+              <div className="grid grid-cols-3 gap-4">
+                {activeCategory.items.map((item) => (
+                  <div
+                    key={item}
+                    className="tonal-well px-4 py-4 rounded-2xl ink-primary type-body font-medium"
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-1">
+                <a
+                  href="#slide-5"
+                  className="accent-text inline-flex items-center gap-1.5 type-meta font-semibold hover:opacity-80 transition-opacity"
+                >
+                  <span>Explore 80 lookbook garments</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.7} />
+                </a>
+              </div>
             </div>
           </div>
         </div>

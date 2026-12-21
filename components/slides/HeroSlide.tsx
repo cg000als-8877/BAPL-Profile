@@ -5,6 +5,8 @@ import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
 import { ArrowDownRight } from "lucide-react";
 
+const WEAVE_BANDS = Array.from({ length: 10 }, (_, idx) => idx);
+
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
@@ -33,38 +35,94 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
       </div>
 
-      {/* Desktop Full-Bleed Architectural Photograph with Seamless Bottom Dissolve */}
-      <div className="hidden md:block relative z-10 w-full aspect-[1915/821]">
-        <div className="hero-desktop-media-dissolve absolute inset-0 pointer-events-none">
-          <Image
-            src="/baplprofile.webp"
-            alt="Byzid Apparels factory building and export container logistics"
-            width={1915}
-            height={821}
-            priority
-            unoptimized
-            sizes="100vw"
-            className="w-full h-full object-cover object-center select-none pointer-events-none block"
-          />
-
-          {/* Localized Right Atmospheric Cinema Vignette (Preserves Clean Sky, Building & Truck Clarity) */}
+      {/* Desktop Full-Bleed Architectural Photograph with Crisp Diagonal Horizon Slice */}
+      <div
+        data-hero-desktop-stage
+        className="hidden md:block relative z-10 w-full aspect-[1915/821]"
+      >
+        <div className="hero-desktop-edge-angle relative w-full h-full overflow-hidden pointer-events-none">
+          {/* Unified Seamless Photo Base (Locks Crisp on Final Frame — Zero Seam Hairlines) */}
           <div
+            data-hero-desktop-media
+            className="absolute inset-0 pointer-events-none will-change-transform"
+          >
+            <Image
+              src="/baplprofile.webp"
+              alt="Byzid Apparels factory building and export container logistics"
+              width={1915}
+              height={821}
+              priority
+              unoptimized
+              sizes="100vw"
+              className="w-full h-full object-cover object-center select-none pointer-events-none block"
+            />
+
+            {/* Localized Right Atmospheric Cinema Vignette (Preserves Clean Sky, Building & Truck Clarity) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
+              }}
+            />
+          </div>
+
+          {/* Finalized Loom Weave — 10 Alternating Interlocking Textile Ribbons */}
+          <div
+            data-hero-kinetic-wrap
             aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
-            }}
-          />
+            className="absolute inset-0 pointer-events-none opacity-0"
+          >
+            {WEAVE_BANDS.map((idx) => {
+              const topPct = idx * 10;
+              const bottomPct = 100 - (idx + 1) * 10;
+              return (
+                <div
+                  key={idx}
+                  className="absolute inset-0 overflow-hidden pointer-events-none"
+                  style={{
+                    clipPath: `inset(${topPct}% 0% ${bottomPct}% 0%)`,
+                  }}
+                >
+                  <div
+                    data-weave-band={idx}
+                    className="relative w-full h-full will-change-transform"
+                  >
+                    <Image
+                      src="/baplprofile.webp"
+                      alt=""
+                      width={1915}
+                      height={821}
+                      priority
+                      unoptimized
+                      sizes="100vw"
+                      className="w-full h-full object-cover object-center select-none pointer-events-none block"
+                    />
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Overlay Foreground Layer (Vertically Centered Over Open Horizon) */}
-        <div className="absolute inset-0 z-10 flex flex-col justify-center px-[3.2vw] py-[2vw]">
+        <div
+          data-hero-desktop-overlay
+          className="absolute inset-0 z-10 flex flex-col justify-center px-[3.2vw] py-[2vw]"
+        >
           {/* Right-Anchored Editorial Typography Centered Vertically */}
           <div className="w-full flex justify-end items-center">
             <div className="w-full max-w-[46%] lg:max-w-[43%] xl:max-w-[39%] flex flex-col gap-[0.8vw]">
               <div
-                data-desktop-split="words"
+                data-hero-reveal
                 className="type-meta font-medium"
                 style={{ color: "var(--accent-night-soft)" }}
               >
@@ -72,7 +130,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
               </div>
 
               <h1
-                data-desktop-split="chars"
+                data-hero-reveal
                 className="text-white type-display"
               >
                 <span className="whitespace-nowrap">Exporting quality.</span>
@@ -86,13 +144,16 @@ export const HeroSlide: React.FC<SlideProps> = () => {
               </h1>
 
               <p
-                data-desktop-split="words"
+                data-hero-reveal
                 className="text-white/85 type-body max-w-[42ch]"
               >
                 BSCI and OEKO-TEX® certified knit, woven, and denim apparel from our 38,000 sq. ft. facility in Chattogram.
               </p>
 
-              <div className="flex flex-wrap items-center gap-[0.75vw] pt-[0.25vw]">
+              <div
+                data-hero-reveal
+                className="flex flex-wrap items-center gap-[0.75vw] pt-[0.25vw]"
+              >
                 <a
                   href="#slide-5"
                   className="accent-bg inline-flex items-center gap-2 px-[1.3vw] py-[0.65vw] rounded-xl lg:rounded-2xl type-body font-medium active:scale-[0.98] transition-all whitespace-nowrap"
@@ -109,7 +170,10 @@ export const HeroSlide: React.FC<SlideProps> = () => {
                 </a>
               </div>
 
-              <div className="grid grid-cols-3 gap-[1.1vw] pt-[0.6vw] tabular-nums">
+              <div
+                data-hero-reveal
+                className="grid grid-cols-3 gap-[1.1vw] pt-[0.6vw] tabular-nums"
+              >
                 <div>
                   <div className="text-white type-card-title leading-none whitespace-nowrap">
                     300,000

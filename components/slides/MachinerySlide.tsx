@@ -21,7 +21,7 @@ const MACHINERY_GROUPS = [
       "Interlock",
       "Interlock machine",
       "Flat lock",
-      "Bartag machine",
+      "Bartack machine",
     ],
   },
   {

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
@@ -225,13 +225,18 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
                           key={reg.key}
                           type="button"
                           onClick={() => handleCopy(reg.key, reg.value)}
+                          aria-label={isCopied ? `${reg.label} copied` : `Copy ${reg.label}`}
                           className="tonal-row w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left active:scale-[0.99]"
                         >
                           <span className="ink-muted">{reg.label}</span>
                           <span className="inline-flex items-center gap-2 font-semibold ink-primary tabular-nums">
                             <span>{reg.value}</span>
-                            <span className="accent-text text-[10px]">
-                              {isCopied ? "Copied" : "Copy"}
+                            <span className="accent-text inline-flex items-center justify-center shrink-0">
+                              {isCopied ? (
+                                <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              )}
                             </span>
                           </span>
                         </button>
