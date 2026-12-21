@@ -577,10 +577,10 @@ export const DeckContainer: React.FC = () => {
         </div>
 
         {/* Full-Bleed Architectural Horizon Wordmark Emerging Behind Layered Contours */}
-        <div className="relative w-full mt-5 pt-4 overflow-hidden select-none">
-          <HorizonWordmark className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[10.5vw]" />
-          <HorizonWaves heightClass="h-[54%]" />
-          <HorizonCredit className="bottom-2.5 text-[10px]" />
+        <div className="relative w-full mt-5 pt-3 overflow-hidden select-none">
+          <HorizonWordmark className="horizon-wordmark relative z-10 w-full text-center font-bold tracking-[-0.045em] leading-[0.82] whitespace-nowrap text-[12.4vw] pb-[5.8vw]" />
+          <HorizonWaves heightClass="h-[62%]" />
+          <HorizonCredit className="bottom-2 text-[9.5px]" />
         </div>
       </footer>
 
