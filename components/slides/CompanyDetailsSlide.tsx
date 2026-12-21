@@ -285,13 +285,20 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
                       key={reg.key}
                       type="button"
                       onClick={() => handleCopy(reg.key, reg.value)}
+                      aria-label={
+                        isCopied ? `${reg.label} copied` : `Copy ${reg.label}`
+                      }
                       className="tonal-row w-full flex items-center justify-between gap-4 px-4 py-3 rounded-xl type-body cursor-pointer text-left hover:opacity-90"
                     >
                       <span className="ink-muted">{reg.label}</span>
-                      <span className="inline-flex items-center gap-2 font-medium ink-primary tabular-nums">
+                      <span className="inline-flex items-center gap-2.5 font-medium ink-primary tabular-nums">
                         <span>{reg.value}</span>
-                        <span className="accent-text type-meta">
-                          {isCopied ? "Copied" : "Copy"}
+                        <span className="accent-text inline-flex items-center justify-center shrink-0">
+                          {isCopied ? (
+                            <Check className="w-4 h-4" strokeWidth={2} />
+                          ) : (
+                            <Copy className="w-4 h-4" strokeWidth={1.75} />
+                          )}
                         </span>
                       </span>
                     </button>
