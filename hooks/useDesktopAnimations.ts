@@ -55,29 +55,27 @@ export function useDesktopAnimations(containerRef: RefObject<HTMLElement | null>
               const tokens = splitTargets.get(entry.target);
               if (!tokens || tokens.length === 0) return;
 
-              if (entry.intersectionRatio >= 0.1) {
+              if (entry.isIntersecting) {
+                textObserver?.unobserve(entry.target);
                 splitTweens.get(entry.target)?.kill();
                 const tween = gsap.fromTo(
                   tokens,
                   { autoAlpha: 0 },
                   {
                     autoAlpha: 1,
-                    duration: 1.0,
-                    delay: 0.2 + Math.random() * 0.2,
-                    stagger: { each: 0.03, from: "random" },
+                    duration: 0.78,
+                    delay: 0.03,
+                    stagger: { each: 0.022, from: "random" },
                     ease: "expo.out",
+                    clearProps: "willChange",
                     overwrite: "auto",
                   }
                 );
                 splitTweens.set(entry.target, tween);
-              } else if (entry.intersectionRatio === 0) {
-                splitTweens.get(entry.target)?.kill();
-                splitTweens.delete(entry.target);
-                gsap.set(tokens, { autoAlpha: 0 });
               }
             });
           },
-          { threshold: [0, 0.1] }
+          { rootMargin: "40px 0px", threshold: 0.06 }
         );
 
         textElements.forEach((el) => {

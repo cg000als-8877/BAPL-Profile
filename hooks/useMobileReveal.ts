@@ -44,48 +44,46 @@ export function useMobileReveal(
             entries.forEach((entry) => {
               const el = entry.target as HTMLElement;
 
-              if (entry.intersectionRatio >= 0.08) {
+              if (entry.isIntersecting) {
                 activeTweens.get(el)?.kill();
-                const staggerDelay = Math.min(batchIndex * 0.09, 0.45);
+                observer.unobserve(el);
+                const staggerDelay = Math.min(batchIndex * 0.045, 0.16);
                 batchIndex += 1;
                 if (batchTimer) window.clearTimeout(batchTimer);
                 batchTimer = window.setTimeout(() => {
                   batchIndex = 0;
-                }, 160);
+                }, 120);
 
                 el.setAttribute("data-reveal-done", "true");
                 const tween = gsap.fromTo(
                   el,
-                  { autoAlpha: 0, y: 28, scale: 0.985 },
+                  { autoAlpha: 0, y: 20, scale: 0.99 },
                   {
                     autoAlpha: 1,
                     y: 0,
                     scale: 1,
-                    duration: 1.15,
-                    delay: 0.08 + staggerDelay,
+                    duration: 0.72,
+                    delay: 0.03 + staggerDelay,
                     ease: "expo.out",
+                    clearProps: "transform,willChange",
                     overwrite: "auto",
                   }
                 );
                 activeTweens.set(el, tween);
-              } else if (entry.intersectionRatio === 0) {
-                activeTweens.get(el)?.kill();
-                activeTweens.delete(el);
-                el.removeAttribute("data-reveal-done");
-                gsap.set(el, { autoAlpha: 0, y: 28, scale: 0.985 });
               }
             });
           },
           {
             root: null,
-            threshold: [0, 0.08],
+            rootMargin: "40px 0px",
+            threshold: 0.04,
           }
         );
 
         targets.forEach((el) => {
           el.setAttribute("data-reveal-ready", "true");
           if (el.getAttribute("data-reveal-done") !== "true") {
-            gsap.set(el, { autoAlpha: 0, y: 28, scale: 0.985 });
+            gsap.set(el, { autoAlpha: 0, y: 20, scale: 0.99 });
           }
           observer.observe(el);
         });

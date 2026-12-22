@@ -25,10 +25,29 @@ export const DesktopCursor: React.FC = () => {
         let primaryY = targetY;
         let rotation = 0;
         let isVisible = false;
+        let isTicking = false;
         let idleTimer: number | null = null;
+        let lastTarget: EventTarget | null = null;
+        let lastHoverMode = "default";
+        let lastDragging = "false";
+
+        const startTicker = () => {
+          if (!isTicking) {
+            isTicking = true;
+            gsap.ticker.add(tick);
+          }
+        };
+
+        const stopTicker = () => {
+          if (isTicking) {
+            isTicking = false;
+            gsap.ticker.remove(tick);
+          }
+        };
 
         const setOpacity = (visible: boolean) => {
           primaryEl.style.opacity = visible ? "1" : "0";
+          if (!visible) stopTicker();
         };
 
         const resetIdleTimer = () => {
@@ -42,6 +61,8 @@ export const DesktopCursor: React.FC = () => {
         };
 
         const syncHoverState = (target: EventTarget | null) => {
+          if (target === lastTarget) return;
+          lastTarget = target;
           const el = target instanceof Element ? target : null;
           if (!el) return;
 
@@ -64,8 +85,15 @@ export const DesktopCursor: React.FC = () => {
               ? "interactive"
               : "default";
 
-          primaryEl.setAttribute("data-hover", hoverMode);
-          primaryEl.setAttribute("data-dragging", isDraggingSlider ? "true" : "false");
+          if (hoverMode !== lastHoverMode) {
+            lastHoverMode = hoverMode;
+            primaryEl.setAttribute("data-hover", hoverMode);
+          }
+          const draggingStr = isDraggingSlider ? "true" : "false";
+          if (draggingStr !== lastDragging) {
+            lastDragging = draggingStr;
+            primaryEl.setAttribute("data-dragging", draggingStr);
+          }
         };
 
         const onPointerMove = (e: PointerEvent) => {
@@ -78,6 +106,7 @@ export const DesktopCursor: React.FC = () => {
             isVisible = true;
             setOpacity(true);
           }
+          startTicker();
           syncHoverState(e.target);
           resetIdleTimer();
         };
@@ -85,6 +114,7 @@ export const DesktopCursor: React.FC = () => {
         const onPointerDown = (e: PointerEvent) => {
           if (e.pointerType !== "mouse") return;
           primaryEl.setAttribute("data-pressed", "true");
+          lastTarget = null;
           syncHoverState(e.target);
           resetIdleTimer();
         };
@@ -93,7 +123,11 @@ export const DesktopCursor: React.FC = () => {
           primaryEl.setAttribute("data-pressed", "false");
           const isDraggingSlider =
             document.body.getAttribute("data-smooothy-dragging") === "true";
-          primaryEl.setAttribute("data-dragging", isDraggingSlider ? "true" : "false");
+          const draggingStr = isDraggingSlider ? "true" : "false";
+          if (draggingStr !== lastDragging) {
+            lastDragging = draggingStr;
+            primaryEl.setAttribute("data-dragging", draggingStr);
+          }
         };
 
         const onMouseLeave = () => {
@@ -104,7 +138,11 @@ export const DesktopCursor: React.FC = () => {
         const onSliderDragChange = () => {
           const isDragging =
             document.body.getAttribute("data-smooothy-dragging") === "true";
-          primaryEl.setAttribute("data-dragging", isDragging ? "true" : "false");
+          const draggingStr = isDragging ? "true" : "false";
+          if (draggingStr !== lastDragging) {
+            lastDragging = draggingStr;
+            primaryEl.setAttribute("data-dragging", draggingStr);
+          }
         };
 
         const tick = (_time: number, deltaTime: number) => {
@@ -127,7 +165,6 @@ export const DesktopCursor: React.FC = () => {
         window.addEventListener("pointerup", onPointerUp, { passive: true });
         document.addEventListener("mouseleave", onMouseLeave);
         window.addEventListener("smooothy:drag", onSliderDragChange);
-        gsap.ticker.add(tick);
 
         return () => {
           if (idleTimer !== null) {
@@ -138,7 +175,7 @@ export const DesktopCursor: React.FC = () => {
           window.removeEventListener("pointerup", onPointerUp);
           document.removeEventListener("mouseleave", onMouseLeave);
           window.removeEventListener("smooothy:drag", onSliderDragChange);
-          gsap.ticker.remove(tick);
+          stopTicker();
         };
       }
     );

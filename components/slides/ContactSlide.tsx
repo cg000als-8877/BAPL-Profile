@@ -49,7 +49,6 @@ const EXECUTIVE_CONTACTS: ExecutiveContact[] = [
 const Avatar3DIcon: React.FC<{ uid: string }> = ({ uid }) => {
   const headGradId = `avatarHead3d-${uid}`;
   const bodyGradId = `avatarBody3d-${uid}`;
-  const shadowId = `avatarDrop3d-${uid}`;
 
   return (
     <div
@@ -76,18 +75,9 @@ const Avatar3DIcon: React.FC<{ uid: string }> = ({ uid }) => {
             <stop offset="45%" stopColor="#dbe3ee" />
             <stop offset="100%" stopColor="#7f97b7" />
           </radialGradient>
-          <filter id={shadowId} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow
-              dx="0"
-              dy="3"
-              stdDeviation="2.5"
-              floodColor="#071120"
-              floodOpacity="0.45"
-            />
-          </filter>
         </defs>
 
-        <g filter={`url(#${shadowId})`}>
+        <g>
           <circle cx="32" cy="23.5" r="10.2" fill={`url(#${headGradId})`} />
           <path
             d="M11 64 C11 47.5, 20.4 39.5, 32 39.5 C43.6 39.5, 53 47.5, 53 64 Z"
@@ -157,13 +147,13 @@ export const ContactSlide: React.FC<SlideProps> = () => {
                 data-reveal
                 className="contact-spotlight-card tonal-card relative overflow-hidden p-5 md:p-8 xl:p-9 rounded-2xl md:rounded-3xl flex flex-col justify-between gap-5 md:gap-7 hover:-translate-y-0.5 transition-transform duration-300"
               >
-                {/* Soft Top-Right Palette Wash */}
+                {/* Soft Top-Right Palette Wash (Radial Falloff Only, Zero Blur Filter Shader) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full opacity-20 blur-2xl"
+                  className="pointer-events-none absolute -top-14 -right-14 w-52 h-52 rounded-full opacity-20"
                   style={{
                     background:
-                      "radial-gradient(circle, var(--accent-night-soft) 0%, transparent 72%)",
+                      "radial-gradient(circle, var(--accent-night-soft) 0%, transparent 68%)",
                   }}
                 />
 

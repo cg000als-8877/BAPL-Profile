@@ -127,14 +127,34 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
     let targetRy = 0;
     let curRx = 0;
     let curRy = 0;
-    let isTouching = false;
+    let isTickerActive = false;
+    let cachedRect: DOMRect | null = null;
+
+    const refreshRect = () => {
+      cachedRect = stage.getBoundingClientRect();
+    };
+
+    const startTicker = () => {
+      if (!isTickerActive) {
+        isTickerActive = true;
+        gsap.ticker.add(tick);
+      }
+    };
+
+    const stopTicker = () => {
+      if (isTickerActive) {
+        isTickerActive = false;
+        gsap.ticker.remove(tick);
+      }
+    };
 
     const updateTargetFromPoint = (
       clientX: number,
       clientY: number,
       isTouchInput: boolean
     ) => {
-      const rect = stage.getBoundingClientRect();
+      const rect = cachedRect ?? stage.getBoundingClientRect();
+      cachedRect = rect;
       if (rect.width === 0 || rect.height === 0) return;
 
       const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
@@ -144,38 +164,37 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
       const maxX = isTouchInput ? 7.5 : 5;
       targetRy = nx * maxY;
       targetRx = -ny * maxX;
+      startTicker();
     };
 
-    const onPointerDown = (e: PointerEvent) => {
-      const isTouch = e.pointerType !== "mouse";
-      if (isTouch) {
-        isTouching = true;
-      }
-      updateTargetFromPoint(e.clientX, e.clientY, isTouch);
+    const onPointerEnter = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      refreshRect();
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      const isTouch = e.pointerType !== "mouse";
-      if (isTouch && !isTouching) return;
-      updateTargetFromPoint(e.clientX, e.clientY, isTouch);
+      if (e.pointerType !== "mouse") return;
+      updateTargetFromPoint(e.clientX, e.clientY, false);
     };
 
     const resetTilt = () => {
-      isTouching = false;
+      cachedRect = null;
       targetRx = 0;
       targetRy = 0;
+      if (curRx !== 0 || curRy !== 0) {
+        startTicker();
+      }
     };
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        isTouching = true;
+        refreshRect();
         updateTargetFromPoint(e.touches[0].clientX, e.touches[0].clientY, true);
       }
     };
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        isTouching = true;
         updateTargetFromPoint(e.touches[0].clientX, e.touches[0].clientY, true);
       }
     };
@@ -192,15 +211,14 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
         Math.abs(curRx) < 0.01 &&
         Math.abs(curRy) < 0.01
       ) {
-        if (curRx !== 0 || curRy !== 0) {
-          curRx = 0;
-          curRy = 0;
-          tiltEl.style.transform =
-            "perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0)";
-          if (shadowEl) {
-            shadowEl.style.transform = "translate3d(0px, 0px, 0)";
-          }
+        curRx = 0;
+        curRy = 0;
+        tiltEl.style.transform =
+          "perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0)";
+        if (shadowEl) {
+          shadowEl.style.transform = "translate3d(0px, 0px, 0)";
         }
+        stopTicker();
         return;
       }
 
@@ -215,28 +233,23 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
       }
     };
 
-    stage.addEventListener("pointerdown", onPointerDown, { passive: true });
+    stage.addEventListener("pointerenter", onPointerEnter, { passive: true });
     stage.addEventListener("pointermove", onPointerMove, { passive: true });
-    stage.addEventListener("pointerup", resetTilt, { passive: true });
-    stage.addEventListener("pointercancel", resetTilt, { passive: true });
     stage.addEventListener("pointerleave", resetTilt);
     stage.addEventListener("touchstart", onTouchStart, { passive: true });
     stage.addEventListener("touchmove", onTouchMove, { passive: true });
     stage.addEventListener("touchend", resetTilt, { passive: true });
     stage.addEventListener("touchcancel", resetTilt, { passive: true });
-    gsap.ticker.add(tick);
 
     return () => {
-      stage.removeEventListener("pointerdown", onPointerDown);
+      stage.removeEventListener("pointerenter", onPointerEnter);
       stage.removeEventListener("pointermove", onPointerMove);
-      stage.removeEventListener("pointerup", resetTilt);
-      stage.removeEventListener("pointercancel", resetTilt);
       stage.removeEventListener("pointerleave", resetTilt);
       stage.removeEventListener("touchstart", onTouchStart);
       stage.removeEventListener("touchmove", onTouchMove);
       stage.removeEventListener("touchend", resetTilt);
       stage.removeEventListener("touchcancel", resetTilt);
-      gsap.ticker.remove(tick);
+      stopTicker();
       tiltEl.style.transform = "";
       if (shadowEl) shadowEl.style.transform = "";
     };
@@ -280,10 +293,10 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
               <div
                 ref={buildingShadowRef}
                 aria-hidden="true"
-                className="absolute inset-x-[12%] bottom-[4%] h-8 md:h-10 rounded-full blur-xl md:blur-2xl opacity-35 pointer-events-none"
+                className="absolute inset-x-[12%] bottom-[4%] h-10 md:h-12 rounded-full opacity-35 pointer-events-none will-change-transform"
                 style={{
                   background:
-                    "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.55) 0%, transparent 72%)",
+                    "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.52) 0%, rgba(15, 23, 42, 0.16) 45%, transparent 74%)",
                 }}
               />
               <div

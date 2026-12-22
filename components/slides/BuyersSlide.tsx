@@ -96,13 +96,32 @@ const BUYER_ROWS = [BUYER_LOGOS.slice(0, 8), BUYER_LOGOS.slice(8, 16)];
 
 export const BuyersSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const mobileMarqueeRef = useRef<HTMLDivElement>(null);
   const desktopWallRef = useRef<HTMLDivElement>(null);
   const spotlightBodyRef = useRef<HTMLDivElement>(null);
 
   const [activeMobileId, setActiveMobileId] = useState<number | null>(null);
   const [spotlightBuyerId, setSpotlightBuyerId] = useState<number>(1);
+  const [isMobileMarqueePaused, setIsMobileMarqueePaused] = useState(true);
 
   useMobileReveal(containerRef);
+
+  // Pause mobile buyer marquee tracks when offscreen to free mobile GPU
+  useEffect(() => {
+    const el = mobileMarqueeRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsMobileMarqueePaused(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsMobileMarqueePaused(!entries.some((e) => e.isIntersecting));
+      },
+      { rootMargin: "250px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Desktop GSAP staggered brand wall entrance
   useEffect(() => {
@@ -251,7 +270,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 pt-4 pb-10 md:px-0 md:pt-2 md:pb-20 lg:pt-3 xl:pt-3 xl:pb-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
+        className="relative w-full px-4 pt-16 pb-10 md:px-0 md:pt-2 md:pb-20 lg:pt-3 xl:pt-3 xl:pb-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
       >
         {/* Header */}
         <div
@@ -274,7 +293,11 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
 
         {/* Mobile View (< 768px): Dual-Row Full-Bleed Marquee + Vanilla Centered Export Summary */}
         <div className="flex md:hidden flex-col gap-6 w-full">
-          <div className="marquee-viewport -mx-4 flex flex-col gap-3 overflow-hidden py-1 select-none">
+          <div
+            ref={mobileMarqueeRef}
+            data-marquee-paused={isMobileMarqueePaused ? "true" : "false"}
+            className="marquee-viewport -mx-4 flex flex-col gap-3 overflow-hidden py-1 select-none"
+          >
             <div className="flex w-max marquee-track-left will-change-transform">
               {[...BUYER_ROWS[0], ...BUYER_ROWS[0]].map((buyer, idx) =>
                 renderMobileMarqueeTile(buyer, `m1-${buyer.id}-${idx}`)

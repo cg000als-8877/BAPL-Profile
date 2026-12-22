@@ -98,10 +98,18 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
         scrollTrigger: {
           trigger: stageEl,
           start: "top top",
-          end: () =>
-            `+=${Math.round(window.innerHeight * (isDesktop ? 0.85 : 0.68))}`,
+          end: () => {
+            if (isDesktop) {
+              return `+=${Math.round(window.innerHeight * 0.85)}`;
+            }
+            const dist = Math.max(
+              window.innerHeight * 0.68,
+              window.innerHeight - stageEl.offsetHeight + 48
+            );
+            return `+=${Math.round(dist)}`;
+          },
           pin: true,
-          scrub: isDesktop ? 0.78 : 0.55,
+          scrub: isDesktop ? 0.32 : 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -118,8 +126,8 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           },
           snap: {
             snapTo: [0, 1],
-            duration: { min: 0.28, max: isDesktop ? 0.85 : 0.6 },
-            delay: 0.06,
+            duration: { min: 0.2, max: isDesktop ? 0.55 : 0.45 },
+            delay: 0.04,
             ease: "power3.inOut",
           },
         },
@@ -152,39 +160,60 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
         );
       }
 
-      tl.fromTo(
-        plaqueEl,
-        {
-          autoAlpha: 1,
-          y: computeCenterOffset,
-          scale: computeIntroScale,
-          transformOrigin: "50% 50%",
-        },
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          transformOrigin: "50% 50%",
-          duration: 0.8,
-          ease: "power2.inOut",
-        },
-        0
-      );
-
-      if (plaqueLogisticsEl) {
+      if (isDesktop) {
         tl.fromTo(
-          plaqueLogisticsEl,
+          plaqueEl,
           {
             autoAlpha: 1,
-            height: () => plaqueLogisticsEl.scrollHeight,
+            y: computeCenterOffset,
+            scale: computeIntroScale,
+            transformOrigin: "50% 50%",
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            transformOrigin: "50% 50%",
+            duration: 0.8,
+            ease: "power2.inOut",
+          },
+          0
+        );
+
+        if (plaqueLogisticsEl) {
+          tl.fromTo(
+            plaqueLogisticsEl,
+            {
+              autoAlpha: 1,
+              y: 0,
+            },
+            {
+              autoAlpha: 0,
+              y: -6,
+              duration: 0.24,
+              ease: "power2.out",
+            },
+            0.18
+          );
+        }
+      } else {
+        // Mobile: plaque shows on front screen only and dissolves cleanly as Hero blooms
+        tl.fromTo(
+          plaqueEl,
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            transformOrigin: "50% 50%",
           },
           {
             autoAlpha: 0,
-            height: 0,
-            duration: 0.28,
-            ease: "power2.inOut",
+            y: -22,
+            scale: 0.94,
+            duration: 0.34,
+            ease: "power2.out",
           },
-          0.2
+          0
         );
       }
 
@@ -268,7 +297,7 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
     <div className="relative w-full">
       <div
         ref={stageRef}
-        className="relative min-h-[100svh] md:min-h-screen flex flex-col w-full"
+        className="relative min-h-0 md:min-h-screen flex flex-col w-full"
       >
         {children}
       </div>

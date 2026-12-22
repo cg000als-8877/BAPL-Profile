@@ -172,7 +172,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
       {/* Mobile Unslopped Editorial Layout (Compact Header Top + Centered Headline & Ground Specs/CTAs Bottom) */}
       <div
         ref={containerRef}
-        className="relative z-10 w-full h-full px-4 pt-5 pb-4 flex md:hidden flex-col justify-between"
+        className="relative z-10 w-full flex-1 px-4 pt-5 pb-4 flex md:hidden flex-col justify-between"
       >
         {/* Top Sky Zone: Compact Brand Bar */}
         <header

@@ -8,6 +8,8 @@ export const ThemeToggle: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
 
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const livePosRef = useRef<{ x: number; y: number } | null>(null);
   const isDraggingRef = useRef(false);
   const startPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const startTouchRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -74,22 +76,26 @@ export const ThemeToggle: React.FC = () => {
     applyTheme(initialTheme);
 
     // Initial position: Bottom-right corner (16-20px from screen edges)
-    const initX = Math.max(16, window.innerWidth - 64);
-    const initY = Math.max(16, window.innerHeight - 76);
-    setPosition({ x: initX, y: initY });
+    const initPos = {
+      x: Math.max(16, window.innerWidth - 64),
+      y: Math.max(16, window.innerHeight - 76),
+    };
+    livePosRef.current = initPos;
+    setPosition(initPos);
 
     const handleResize = () => {
       setPosition((prev) => {
-        if (!hasDraggedRef.current || !prev) {
-          return {
-            x: Math.max(16, window.innerWidth - 64),
-            y: Math.max(16, window.innerHeight - 76),
-          };
-        }
-        return {
-          x: Math.min(Math.max(12, prev.x), window.innerWidth - 60),
-          y: Math.min(Math.max(12, prev.y), window.innerHeight - 72),
-        };
+        const next = !hasDraggedRef.current || !prev
+          ? {
+              x: Math.max(16, window.innerWidth - 64),
+              y: Math.max(16, window.innerHeight - 76),
+            }
+          : {
+              x: Math.min(Math.max(12, prev.x), window.innerWidth - 60),
+              y: Math.min(Math.max(12, prev.y), window.innerHeight - 72),
+            };
+        livePosRef.current = next;
+        return next;
       });
     };
 
@@ -121,12 +127,16 @@ export const ThemeToggle: React.FC = () => {
     const newX = Math.min(Math.max(8, startPosRef.current.x + dx), window.innerWidth - 56);
     const newY = Math.min(Math.max(8, startPosRef.current.y + dy), window.innerHeight - 56);
 
-    setPosition({ x: newX, y: newY });
+    livePosRef.current = { x: newX, y: newY };
+    if (wrapperRef.current) {
+      wrapperRef.current.style.transform = `translate3d(${newX}px, ${newY}px, 0)`;
+    }
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
+    if (livePosRef.current) setPosition(livePosRef.current);
 
     const duration = Date.now() - startTimeRef.current;
     if (!hasDraggedRef.current || duration < 250) {
@@ -156,12 +166,16 @@ export const ThemeToggle: React.FC = () => {
       const newX = Math.min(Math.max(8, startPosRef.current.x + dx), window.innerWidth - 56);
       const newY = Math.min(Math.max(8, startPosRef.current.y + dy), window.innerHeight - 56);
 
-      setPosition({ x: newX, y: newY });
+      livePosRef.current = { x: newX, y: newY };
+      if (wrapperRef.current) {
+        wrapperRef.current.style.transform = `translate3d(${newX}px, ${newY}px, 0)`;
+      }
     };
 
     const handleMouseUp = () => {
       if (isDraggingRef.current) {
         isDraggingRef.current = false;
+        if (livePosRef.current) setPosition(livePosRef.current);
         const duration = Date.now() - startTimeRef.current;
         if (!hasDraggedRef.current || duration < 250) {
           toggleTheme();
@@ -179,10 +193,12 @@ export const ThemeToggle: React.FC = () => {
 
   return (
     <div
+      ref={wrapperRef}
       style={{
         position: "fixed",
-        left: `${position.x}px`,
-        top: `${position.y}px`,
+        left: 0,
+        top: 0,
+        transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         zIndex: 9999,
         touchAction: "none",
       }}

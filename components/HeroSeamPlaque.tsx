@@ -51,12 +51,13 @@ export const HeroSeamPlaque: React.FC = () => {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const isDesktop = window.innerWidth >= 768;
         gsap.set(smokeEl, { autoAlpha: 0, scale: 0.72, y: 18 });
         gsap.set(smokeChars, {
           autoAlpha: 0,
-          y: 26,
-          scale: 1.24,
-          filter: "blur(22px)",
+          y: 20,
+          scale: 1.18,
+          filter: isDesktop ? "blur(12px)" : "blur(6px)",
           rotation: (i: number) => (i % 2 === 0 ? -4 : 4),
           transformOrigin: "50% 60%",
         });
@@ -71,11 +72,14 @@ export const HeroSeamPlaque: React.FC = () => {
         let stopSmokeAudio: (() => void) | null = null;
         const isReloadedScrolledDown = window.scrollY >= 40;
         const seqTl = gsap.timeline({
-          delay: isReloadedScrolledDown ? 0 : 0.25,
+          delay: isReloadedScrolledDown ? 0 : 0.2,
           onStart: () => {
             if (window.scrollY < 40) {
               stopSmokeAudio = playHeroSmokeSound();
             }
+          },
+          onComplete: () => {
+            gsap.set(smokeChars, { clearProps: "filter,willChange" });
           },
         });
 
@@ -168,7 +172,7 @@ export const HeroSeamPlaque: React.FC = () => {
   return (
     <div
       data-hero-plaque-wrap
-      className="no-print flex flex-1 items-center justify-center relative z-30 pt-10 pb-6 md:pt-6 lg:pt-8 md:pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform"
+      className="no-print absolute inset-x-0 top-0 h-[100svh] md:static md:h-auto flex md:flex-1 items-center justify-center z-30 px-2 md:px-0 md:pt-6 lg:pt-8 md:pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform [@media(prefers-reduced-motion:reduce)]:hidden md:[@media(prefers-reduced-motion:reduce)]:flex"
     >
       <div
         ref={anchorRef}
@@ -179,7 +183,7 @@ export const HeroSeamPlaque: React.FC = () => {
         <div
           ref={smokeRef}
           aria-hidden="true"
-          className="hero-smoke-plume absolute -inset-x-6 md:-inset-x-12 -inset-y-6 md:-inset-y-8 blur-2xl pointer-events-none z-0"
+          className="hero-smoke-plume absolute -inset-x-6 md:-inset-x-12 -inset-y-6 md:-inset-y-8 pointer-events-none z-0"
         />
 
         {/* Top Spaced Micro-Eyebrow Strip (Aligned Left & Right to Title Edges, Zero Dots) */}

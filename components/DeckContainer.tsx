@@ -41,33 +41,56 @@ const DESKTOP_NAV_ITEMS = [
  * Dual-layer C1-continuous periodic SVG waves gliding gently in opposite directions
  * behind the Horizon footer wordmark on both mobile and desktop.
  */
-const HorizonWaves: React.FC<{ heightClass: string }> = ({ heightClass }) => (
-  <div
-    aria-hidden="true"
-    className={`absolute inset-x-0 bottom-0 w-full ${heightClass} z-20 overflow-hidden pointer-events-none`}
-  >
-    <svg
-      viewBox="0 0 2880 180"
-      preserveAspectRatio="none"
-      className="horizon-wave-anim-back absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
+const HorizonWaves: React.FC<{ heightClass: string }> = ({ heightClass }) => {
+  const waveBoxRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(true);
+
+  useEffect(() => {
+    const el = waveBoxRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setPaused(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setPaused(!entries.some((e) => e.isIntersecting));
+      },
+      { rootMargin: "250px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={waveBoxRef}
+      data-marquee-paused={paused ? "true" : "false"}
+      aria-hidden="true"
+      className={`absolute inset-x-0 bottom-0 w-full ${heightClass} z-20 overflow-hidden pointer-events-none`}
     >
-      <path
-        className="horizon-wave-back"
-        d="M 0 68 C 240 26, 480 118, 720 74 C 960 30, 1200 110, 1440 68 C 1680 26, 1920 118, 2160 74 C 2400 30, 2640 110, 2880 68 L 2880 180 L 0 180 Z"
-      />
-    </svg>
-    <svg
-      viewBox="0 0 2880 180"
-      preserveAspectRatio="none"
-      className="horizon-wave-anim-front absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
-    >
-      <path
-        className="horizon-wave-front"
-        d="M 0 102 C 240 136, 480 60, 720 98 C 960 136, 1200 68, 1440 102 C 1680 136, 1920 60, 2160 98 C 2400 136, 2640 68, 2880 102 L 2880 180 L 0 180 Z"
-      />
-    </svg>
-  </div>
-);
+      <svg
+        viewBox="0 0 2880 180"
+        preserveAspectRatio="none"
+        className="horizon-wave-anim-back absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
+      >
+        <path
+          className="horizon-wave-back"
+          d="M 0 68 C 240 26, 480 118, 720 74 C 960 30, 1200 110, 1440 68 C 1680 26, 1920 118, 2160 74 C 2400 30, 2640 110, 2880 68 L 2880 180 L 0 180 Z"
+        />
+      </svg>
+      <svg
+        viewBox="0 0 2880 180"
+        preserveAspectRatio="none"
+        className="horizon-wave-anim-front absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
+      >
+        <path
+          className="horizon-wave-front"
+          d="M 0 102 C 240 136, 480 60, 720 98 C 960 136, 1200 68, 1440 102 C 1680 136, 1920 60, 2160 98 C 2400 136, 2640 68, 2880 102 L 2880 180 L 0 180 Z"
+        />
+      </svg>
+    </div>
+  );
+};
 
 /**
  * Compact footer developer credit centered cleanly over the dark Horizon wave base.
@@ -219,7 +242,7 @@ export const DeckContainer: React.FC = () => {
 
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({
-        lerp: 0.1,
+        lerp: 0.14,
         smoothWheel: true,
         anchors: true,
       });
@@ -299,27 +322,38 @@ export const DeckContainer: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Desktop-only sticky minimal header visibility once scrolled past Hero
+  // Desktop-only sticky minimal header visibility once scrolled past Hero (zero scroll-frame layout reads)
   useEffect(() => {
-    const onScroll = () => {
-      if (window.innerWidth < 768) {
+    const heroEl = slideRefs.current[0];
+    if (!heroEl || typeof window === "undefined") return;
+
+    const mq = window.matchMedia("(min-width: 768px)");
+    let observer: IntersectionObserver | null = null;
+
+    const setup = () => {
+      observer?.disconnect();
+      if (!mq.matches) {
         setShowStickyNav(false);
         return;
       }
-      const heroEl = slideRefs.current[0];
-      if (!heroEl || window.scrollY <= 20) {
-        setShowStickyNav(false);
-        return;
-      }
-      const heroBottom = heroEl.getBoundingClientRect().bottom;
-      setShowStickyNav(heroBottom < window.innerHeight * 0.32);
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          const pastHero =
+            !entry.isIntersecting && entry.boundingClientRect.bottom < window.innerHeight * 0.4;
+          setShowStickyNav(pastHero && window.scrollY > 20);
+        },
+        { threshold: [0, 0.32] }
+      );
+      observer.observe(heroEl);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+
+    setup();
+    mq.addEventListener("change", setup);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      observer?.disconnect();
+      mq.removeEventListener("change", setup);
     };
   }, []);
 
@@ -328,7 +362,7 @@ export const DeckContainer: React.FC = () => {
       {/* Desktop-Only Floating Minimal Sticky Header on Scroll (Zero Borders, Zero Dots) */}
       <nav
         aria-label="Floating section navigation"
-        className={`no-print hidden md:flex fixed top-4 left-1/2 -translate-x-1/2 z-[9970] tonal-card rounded-full p-1.5 items-center gap-1 shadow-xl transition-all duration-300 ${
+        className={`no-print hidden md:flex fixed top-4 left-1/2 -translate-x-1/2 z-[9970] tonal-card tonal-floating-hud rounded-full p-1.5 items-center gap-1 shadow-xl transition-all duration-300 ${
           showStickyNav
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 -translate-y-4 pointer-events-none"
@@ -364,10 +398,10 @@ export const DeckContainer: React.FC = () => {
           <span>PDF</span>
         </a>
       </nav>
-      {/* Subtle Multi-Color Atmospheric & Craft Canvas (Shows through frosted cards) */}
+      {/* Subtle Multi-Color Atmospheric & Craft Canvas (Isolated Single Composite Layer) */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none transform-gpu"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none [contain:strict]"
       >
         <div className="ambient-orb-1 top-[20%] -left-24 w-[360px] h-[360px] md:w-[680px] md:h-[680px]" />
         <div className="ambient-orb-2 top-[28%] -right-24 w-[360px] h-[360px] md:w-[640px] md:h-[640px]" />
@@ -479,7 +513,7 @@ export const DeckContainer: React.FC = () => {
       {/* Mobile Horizon Wordmark Footer (Zero Card, Seamless Canvas-to-Oxford Horizon) */}
       <footer
         ref={footerRef}
-        className="horizon-footer block md:hidden w-full pt-8 relative z-10 select-none overflow-hidden"
+        className="horizon-footer block md:hidden w-full pt-10 relative z-10 select-none overflow-hidden"
       >
         <div data-reveal className="px-6 flex flex-col gap-6">
           {/* Top Bar: Brand Identity + Back to Top */}

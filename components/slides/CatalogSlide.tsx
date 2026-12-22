@@ -58,7 +58,7 @@ const PinterestFrameItem: React.FC<FrameProps> = ({
             alt={label}
             fill
             unoptimized
-            loading={eager ? "eager" : undefined}
+            loading={eager ? "eager" : "lazy"}
             decoding="async"
             onError={handleError}
             sizes="(max-width: 768px) 33vw, 15vw"
@@ -119,6 +119,7 @@ const LightboxImage: React.FC<{ id: number; label: string }> = ({
 
 export const CatalogSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const desktopMarqueeRef = useRef<HTMLDivElement>(null);
   const mobileGridRef = useRef<HTMLDivElement>(null);
   const batchStartIdRef = useRef<number>(Number.POSITIVE_INFINITY);
 
@@ -127,8 +128,48 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
   const [animatedCutoffId, setAnimatedCutoffId] = useState(27);
   const [isMobile, setIsMobile] = useState(false);
   const [selectedLookId, setSelectedLookId] = useState<number | null>(null);
+  const [isDesktopMarqueePaused, setIsDesktopMarqueePaused] = useState(true);
+  const [preloadLookbook, setPreloadLookbook] = useState(false);
 
   useMobileReveal(containerRef);
+
+  // Pause desktop 3-row lookbook marquee when offscreen & defer 160-image decode until near viewport
+  useEffect(() => {
+    const slideEl = containerRef.current;
+    const marqueeEl = desktopMarqueeRef.current;
+    if (!slideEl || typeof IntersectionObserver === "undefined") {
+      setIsDesktopMarqueePaused(false);
+      setPreloadLookbook(true);
+      return;
+    }
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPreloadLookbook(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    preloadObserver.observe(slideEl);
+
+    let pauseObserver: IntersectionObserver | null = null;
+    if (marqueeEl) {
+      pauseObserver = new IntersectionObserver(
+        (entries) => {
+          setIsDesktopMarqueePaused(!entries.some((e) => e.isIntersecting));
+        },
+        { rootMargin: "250px 0px" }
+      );
+      pauseObserver.observe(marqueeEl);
+    }
+
+    return () => {
+      preloadObserver.disconnect();
+      pauseObserver?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -270,7 +311,11 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
         </div>
 
         {/* Desktop 3-Row Infinite Loop Marquee (Rows 1 & 3 from Right, Row 2 from Left) */}
-        <div className="hidden md:flex flex-col gap-3 w-full">
+        <div
+          ref={desktopMarqueeRef}
+          data-marquee-paused={isDesktopMarqueePaused ? "true" : "false"}
+          className="hidden md:flex flex-col gap-3 w-full"
+        >
           {desktopFrameRows.map((rowFrames, rowIdx) => {
             const fromLeft = rowIdx === 1;
             return (
@@ -293,7 +338,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                         label={frame.label}
                         aspectClass="catalog-frame-ratio"
                         enableMobileReveal={false}
-                        eager
+                        eager={preloadLookbook}
                         onSelect={setSelectedLookId}
                       />
                     </div>
@@ -325,7 +370,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                       aspectClass={aspect}
                       enableMobileReveal={frame.id <= initialRevealCap}
                       batchNew={isNewlyLoaded}
-                      eager
+                      eager={preloadLookbook}
                       onSelect={setSelectedLookId}
                     />
                   );
