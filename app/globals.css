@@ -1029,18 +1029,22 @@ html.dark .progress-fill-depth {
 }
 
 .intro-blob-morph {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
   animation: introBlobMorph 13s ease-in-out infinite;
 }
 
 .intro-blob-morph-alt {
+  border-radius: 61% 39% 46% 54% / 55% 36% 64% 45%;
   animation: introBlobMorphAlt 15s ease-in-out infinite;
 }
 
 .intro-float-slow {
+  border-radius: 54% 46% 42% 58% / 48% 56% 44% 52%;
   animation: introFloatSlow 7.5s ease-in-out infinite;
 }
 
 .intro-float-reverse {
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
   animation: introFloatReverse 8.5s ease-in-out infinite;
 }
 
@@ -1112,6 +1116,32 @@ html.night-mode .intro-liquid-pill-gold,
 html.dark .intro-liquid-pill-gold {
   background: linear-gradient(135deg, rgba(244, 207, 122, 0.2) 0%, rgba(184, 118, 28, 0.14) 100%);
   box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="day"] .intro-liquid-pill-cobalt,
+html.day-mode .intro-liquid-pill-cobalt {
+  background: linear-gradient(135deg, rgba(72, 114, 168, 0.22) 0%, rgba(132, 162, 198, 0.12) 100%);
+  box-shadow: 0 20px 46px -16px rgba(27, 54, 93, 0.16);
+}
+
+html:not([data-theme="day"]) .intro-liquid-pill-cobalt,
+html.night-mode .intro-liquid-pill-cobalt,
+html.dark .intro-liquid-pill-cobalt {
+  background: linear-gradient(135deg, rgba(124, 166, 214, 0.18) 0%, rgba(44, 72, 110, 0.16) 100%);
+  box-shadow: 0 20px 46px -16px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="day"] .intro-liquid-pill-slate,
+html.day-mode .intro-liquid-pill-slate {
+  background: linear-gradient(135deg, rgba(142, 156, 176, 0.2) 0%, rgba(208, 214, 224, 0.14) 100%);
+  box-shadow: 0 18px 40px -16px rgba(27, 54, 93, 0.12);
+}
+
+html:not([data-theme="day"]) .intro-liquid-pill-slate,
+html.night-mode .intro-liquid-pill-slate,
+html.dark .intro-liquid-pill-slate {
+  background: linear-gradient(135deg, rgba(164, 184, 208, 0.14) 0%, rgba(58, 76, 102, 0.14) 100%);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45);
 }
 
 /* Desktop & Mobile Editorial Lockup Responsive Typography */
