@@ -4,22 +4,22 @@ import React from "react";
 
 const LIQUID_BLOBS = [
   // Top-Left cluster (Large Navy anchor + Small Gold counterweight)
-  "intro-liquid-pill-navy intro-blob-morph top-[7%] left-[6%] w-[27vw] h-[13vh] md:top-[8%] md:left-[7%] md:w-[14.5vw] md:h-[19vh] opacity-90",
-  "intro-liquid-pill-gold intro-blob-morph-alt top-[19%] left-[29%] w-[13vw] h-[6.5vh] md:top-[22%] md:left-[24%] md:w-[6.2vw] md:h-[8.5vh] opacity-85",
+  "intro-liquid-pill-navy intro-blob-morph top-[6%] left-[5%] w-[32vw] h-[12.5vh] md:top-[8%] md:left-[7%] md:w-[14.5vw] md:h-[19vh] opacity-90",
+  "intro-liquid-pill-gold intro-blob-morph-alt top-[26%] right-[8%] w-[20vw] h-[8.5vh] md:top-[22%] md:left-[24%] md:right-auto md:w-[6.2vw] md:h-[8.5vh] opacity-85",
 
   // Top-Center & Top-Right cluster (Balances top weight evenly across upper horizon)
-  "intro-liquid-pill-slate intro-blob-morph top-[10%] left-[52%] w-[14vw] h-[7vh] md:top-[10%] md:left-[49%] md:w-[7vw] md:h-[9.5vh] opacity-80 [animation-delay:-4s]",
-  "intro-liquid-pill-cobalt intro-blob-morph-alt top-[6%] right-[11%] w-[22vw] h-[10.5vh] md:top-[9%] md:right-[13%] md:w-[11.5vw] md:h-[15vh] opacity-85",
-  "intro-liquid-pill-gold intro-blob-morph top-[18%] right-[4%] w-[12vw] h-[6vh] md:top-[23%] md:right-[5%] md:w-[5.5vw] md:h-[7.5vh] opacity-85 [animation-delay:-7s]",
+  "intro-liquid-pill-slate intro-blob-morph top-[23%] left-[16%] w-[18vw] h-[7.5vh] md:top-[10%] md:left-[49%] md:w-[7vw] md:h-[9.5vh] opacity-80 [animation-delay:-4s]",
+  "intro-liquid-pill-cobalt intro-blob-morph-alt top-[5%] right-[5%] w-[25vw] h-[11.5vh] md:top-[9%] md:right-[13%] md:w-[11.5vw] md:h-[15vh] opacity-85",
+  "intro-liquid-pill-gold intro-blob-morph top-[13%] left-[46%] w-[15vw] h-[6.5vh] md:top-[23%] md:left-auto md:right-[5%] md:w-[5.5vw] md:h-[7.5vh] opacity-85 [animation-delay:-7s]",
 
   // Bottom-Left cluster (Balances bottom-right gold weight)
-  "intro-liquid-pill-cobalt intro-blob-morph bottom-[12%] left-[6%] w-[24vw] h-[11.5vh] md:bottom-[11%] md:left-[9%] md:w-[12.5vw] md:h-[16.5vh] opacity-85",
-  "intro-liquid-pill-gold intro-blob-morph-alt bottom-[25%] left-[24%] w-[11vw] h-[5.8vh] md:bottom-[26%] md:left-[23%] md:w-[5.2vw] md:h-[7vh] opacity-80 [animation-delay:-5s]",
+  "intro-liquid-pill-cobalt intro-blob-morph bottom-[9%] left-[6%] w-[27vw] h-[11.5vh] md:bottom-[11%] md:left-[9%] md:w-[12.5vw] md:h-[16.5vh] opacity-85",
+  "intro-liquid-pill-gold intro-blob-morph-alt bottom-[29%] left-[13%] w-[15vw] h-[7vh] md:bottom-[26%] md:left-[23%] md:w-[5.2vw] md:h-[7vh] opacity-80 [animation-delay:-5s]",
 
   // Bottom-Center & Bottom-Right cluster (Large Gold anchor + Small Navy & Slate accents)
-  "intro-liquid-pill-slate intro-blob-morph bottom-[16%] left-[44%] w-[13vw] h-[6.5vh] md:bottom-[17%] md:left-[46%] md:w-[6.5vw] md:h-[8.5vh] opacity-80 [animation-delay:-2s]",
-  "intro-liquid-pill-navy intro-blob-morph-alt bottom-[23%] right-[26%] w-[12vw] h-[6vh] md:bottom-[24%] md:right-[24%] md:w-[6vw] md:h-[8vh] opacity-85 [animation-delay:-8s]",
-  "intro-liquid-pill-gold intro-blob-morph-alt bottom-[9%] right-[6%] w-[27vw] h-[13vh] md:bottom-[10%] md:right-[8%] md:w-[14.5vw] md:h-[19vh] opacity-90",
+  "intro-liquid-pill-slate intro-blob-morph bottom-[16%] left-[44%] w-[17vw] h-[7vh] md:bottom-[17%] md:left-[46%] md:w-[6.5vw] md:h-[8.5vh] opacity-80 [animation-delay:-2s]",
+  "intro-liquid-pill-navy intro-blob-morph-alt bottom-[25%] right-[15%] w-[18vw] h-[7.5vh] md:bottom-[24%] md:right-[24%] md:w-[6vw] md:h-[8vh] opacity-85 [animation-delay:-8s]",
+  "intro-liquid-pill-gold intro-blob-morph-alt bottom-[10%] right-[5%] w-[31vw] h-[12.5vh] md:bottom-[10%] md:right-[8%] md:w-[14.5vw] md:h-[19vh] opacity-90",
 ];
 
 /**
