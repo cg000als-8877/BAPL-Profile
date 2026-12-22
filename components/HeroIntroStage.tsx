@@ -58,6 +58,9 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
       const plaqueLogisticsEl = stageEl.querySelector<HTMLElement>(
         "[data-plaque-logistics]"
       );
+      const ambianceEl = stageEl.querySelector<HTMLElement>(
+        "[data-intro-ambiance]"
+      );
 
       if (!heroStageEl || !heroMediaEl || !plaqueEl) return;
 
@@ -132,7 +135,24 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           ease: "power2.out",
         },
         0
-      ).fromTo(
+      );
+
+      // Smoothly dissolve & clear opening blobs/ambiance on first scroll
+      if (ambianceEl) {
+        tl.fromTo(
+          ambianceEl,
+          { autoAlpha: 1, scale: 1 },
+          {
+            autoAlpha: 0,
+            scale: 1.08,
+            duration: 0.26,
+            ease: "power2.out",
+          },
+          0
+        );
+      }
+
+      tl.fromTo(
         plaqueEl,
         {
           autoAlpha: 1,
@@ -218,6 +238,7 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
             cueInnerEl,
             plaqueEl,
             ...(plaqueLogisticsEl ? [plaqueLogisticsEl] : []),
+            ...(ambianceEl ? [ambianceEl] : []),
             heroStageEl,
             heroMediaEl,
             ...heroRevealEls,

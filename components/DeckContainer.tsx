@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { HeroSlide } from "./slides/HeroSlide";
 import { HeroSeamPlaque } from "./HeroSeamPlaque";
 import { HeroIntroStage } from "./HeroIntroStage";
+import { IntroAmbiance } from "./IntroAmbiance";
 import { CertificationsSlide } from "./slides/CertificationsSlide";
 import { BuyersSlide } from "./slides/BuyersSlide";
 import { ProductsSlide } from "./slides/ProductsSlide";
@@ -378,8 +379,10 @@ export const DeckContainer: React.FC = () => {
         <div className="bg-layer-grid absolute inset-0" />
       </div>
 
-      {/* 1. Hook: PC Opening Smoke Intro Stage -> Clean Horizon Seam */}
+      {/* 1. Hook: Opening Smoke Intro Stage -> Iris Bloom Hero Seam */}
       <HeroIntroStage>
+        <IntroAmbiance />
+
         <section
           ref={(el) => { slideRefs.current[0] = el; }}
           id="slide-1"
@@ -388,7 +391,7 @@ export const DeckContainer: React.FC = () => {
           <HeroSlide isActive={currentSlide === 0} onNext={handleNext} />
         </section>
 
-        {/* Desktop-Only Floating Nameplate Straddling Hero & Under-Hero Seam */}
+        {/* Floating Nameplate Straddling Opening Screen & Hero Horizon Seam */}
         <HeroSeamPlaque />
       </HeroIntroStage>
 
