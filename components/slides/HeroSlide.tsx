@@ -5,8 +5,6 @@ import Image from "next/image";
 import { AspectWrapper } from "../AspectWrapper";
 import { ArrowDownRight } from "lucide-react";
 
-const WEAVE_BANDS = Array.from({ length: 10 }, (_, idx) => idx);
-
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
@@ -38,10 +36,9 @@ export const HeroSlide: React.FC<SlideProps> = () => {
       {/* Desktop Full-Bleed Architectural Photograph with Clean Horizontal Horizon */}
       <div
         data-hero-desktop-stage
-        className="hidden md:block relative z-10 w-full aspect-[1915/821]"
+        className="hidden md:block relative z-10 w-full aspect-[1915/821] overflow-hidden"
       >
         <div className="hero-desktop-edge-clean relative w-full h-full overflow-hidden pointer-events-none">
-          {/* Unified Seamless Photo Base (Locks Crisp on Final Frame — Zero Seam Hairlines) */}
           <div
             data-hero-desktop-media
             className="absolute inset-0 pointer-events-none will-change-transform"
@@ -66,50 +63,6 @@ export const HeroSlide: React.FC<SlideProps> = () => {
                   "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
               }}
             />
-          </div>
-
-          {/* Finalized Loom Weave — 10 Alternating Interlocking Textile Ribbons */}
-          <div
-            data-hero-kinetic-wrap
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none opacity-0"
-          >
-            {WEAVE_BANDS.map((idx) => {
-              const topPct = idx * 10;
-              const bottomPct = 100 - (idx + 1) * 10;
-              return (
-                <div
-                  key={idx}
-                  className="absolute inset-0 overflow-hidden pointer-events-none"
-                  style={{
-                    clipPath: `inset(${topPct}% 0% ${bottomPct}% 0%)`,
-                  }}
-                >
-                  <div
-                    data-weave-band={idx}
-                    className="relative w-full h-full will-change-transform"
-                  >
-                    <Image
-                      src="/baplprofile.webp"
-                      alt=""
-                      width={1915}
-                      height={821}
-                      priority
-                      unoptimized
-                      sizes="100vw"
-                      className="w-full h-full object-cover object-center select-none pointer-events-none block"
-                    />
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "radial-gradient(ellipse 56% 85% at 83% 52%, rgba(11, 17, 32, 0.78) 0%, rgba(11, 17, 32, 0.44) 55%, transparent 100%)",
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </div>
 

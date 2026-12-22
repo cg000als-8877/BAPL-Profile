@@ -378,7 +378,7 @@ export const DeckContainer: React.FC = () => {
         <div className="bg-layer-grid absolute inset-0" />
       </div>
 
-      {/* 1. Hook: PC Opening Smoke Intro Stage -> Hero & Diagonal Horizon Seam */}
+      {/* 1. Hook: PC Opening Smoke Intro Stage -> Clean Horizon Seam */}
       <HeroIntroStage>
         <section
           ref={(el) => { slideRefs.current[0] = el; }}

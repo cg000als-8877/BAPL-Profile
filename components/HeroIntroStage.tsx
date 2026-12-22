@@ -18,10 +18,10 @@ interface HeroIntroStageProps {
 /**
  * Desktop-only (>= 768px) choreographed opening stage over the drafting grid:
  * - At scroll = 0: enlarged centered "BYZID APPARELS PVT LTD / Since 1995"
- *   smoke-reveal lockup and quiet scroll prompt.
- * - On first scroll down: the lockup scales smoothly down into place below the
- *   diagonal Hero horizon while the Hero photograph weaves shut from 10
- *   alternating horizontal ribbons (Loom Weave) and right-side copy sweeps in.
+ *   smoke-reveal lockup + quiet scroll prompt.
+ * - On scroll down: lockup scales down smoothly into its balanced spot below
+ *   the Hero image while the Hero blooms open via a smooth Iris Bloom aperture
+ *   centered from the factory rooftop sign and right-side copy sweeps into view.
  * - Mobile (< 768px): transparent passthrough with zero pinning.
  */
 export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
@@ -48,12 +48,6 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
         const heroMediaEl = stageEl.querySelector<HTMLElement>(
           "[data-hero-desktop-media]"
         );
-        const kineticWrapEl = stageEl.querySelector<HTMLElement>(
-          "[data-hero-kinetic-wrap]"
-        );
-        const weaveBands = Array.from(
-          stageEl.querySelectorAll<HTMLElement>("[data-weave-band]")
-        );
         const heroRevealEls = Array.from(
           stageEl.querySelectorAll<HTMLElement>("[data-hero-reveal]")
         );
@@ -67,9 +61,8 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           "[data-plaque-logistics]"
         );
 
-        if (!heroStageEl || !heroMediaEl || !kineticWrapEl || !plaqueEl) return;
+        if (!heroStageEl || !heroMediaEl || !plaqueEl) return;
 
-        // Cue gentle arrival after initial smoke title clears
         const cueIntro = gsap.fromTo(
           cueInnerEl,
           { autoAlpha: 0, y: 12 },
@@ -100,9 +93,9 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           scrollTrigger: {
             trigger: stageEl,
             start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * 0.86)}`,
+            end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
             pin: true,
-            scrub: 0.72,
+            scrub: 0.78,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -136,27 +129,25 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
             ease: "power2.out",
           },
           0
-        )
-          .fromTo(
-            plaqueEl,
-            {
-              autoAlpha: 1,
-              y: computeCenterOffset,
-              scale: computeIntroScale,
-              transformOrigin: "50% 50%",
-            },
-            {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              transformOrigin: "50% 50%",
-              duration: 0.82,
-              ease: "power2.inOut",
-            },
-            0
-          );
+        ).fromTo(
+          plaqueEl,
+          {
+            autoAlpha: 1,
+            y: computeCenterOffset,
+            scale: computeIntroScale,
+            transformOrigin: "50% 50%",
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            transformOrigin: "50% 50%",
+            duration: 0.8,
+            ease: "power2.inOut",
+          },
+          0
+        );
 
-        // Hide port/airport subline cleanly as the Hero reveals its own 12 km / 18 km stats
         if (plaqueLogisticsEl) {
           tl.fromTo(
             plaqueLogisticsEl,
@@ -174,59 +165,39 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           );
         }
 
-        tl
-          // Keep unified base layer off until kinetic weave finishes interlocking
-          .set(heroMediaEl, { autoAlpha: 0 }, 0)
+        // Camera Iris Bloom opening smoothly from the factory building rooftop sign
+        tl.fromTo(
+          heroStageEl,
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.08, ease: "none" },
+          0.06
+        )
           .fromTo(
-            heroStageEl,
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.05, ease: "none" },
-            0.05
-          )
-          .fromTo(
-            kineticWrapEl,
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.05, ease: "none" },
-            0.05
-          )
-          .fromTo(
-            weaveBands,
+            heroMediaEl,
             {
-              xPercent: (i: number) => (i % 2 === 0 ? -104 : 104),
-              scale: 1.07,
+              clipPath: "circle(0% at 30% 24%)",
+              scale: 1.14,
             },
             {
-              xPercent: 0,
+              clipPath: "circle(130% at 46% 48%)",
               scale: 1,
-              duration: 0.56,
-              stagger: { each: 0.025, from: "center" },
-              ease: "power3.out",
+              duration: 0.72,
+              ease: "power2.inOut",
             },
             0.08
           )
-          // Cross-lock into the single seamless Hero base layer once ribbons meet
-          .to(
-            heroMediaEl,
-            { autoAlpha: 1, duration: 0.05, ease: "none" },
-            0.74
-          )
-          .to(
-            kineticWrapEl,
-            { autoAlpha: 0, duration: 0.06, ease: "none" },
-            0.76
-          )
-          // Right-hand hero copy & CTAs sweep into place cleanly
+          // Hero right-hand headline, CTAs & logistics sweep in cleanly after photo clears
           .fromTo(
             heroRevealEls,
             { autoAlpha: 0, y: 24 },
             {
               autoAlpha: 1,
               y: 0,
-              duration: 0.34,
-              stagger: 0.05,
+              duration: 0.36,
+              stagger: 0.055,
               ease: "power3.out",
             },
-            0.56
+            0.54
           );
 
         ScrollTrigger.refresh();
@@ -243,12 +214,11 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
               ...(plaqueLogisticsEl ? [plaqueLogisticsEl] : []),
               heroStageEl,
               heroMediaEl,
-              kineticWrapEl,
-              ...weaveBands,
               ...heroRevealEls,
             ],
             {
-              clearProps: "opacity,visibility,transform,transformOrigin,height",
+              clearProps:
+                "opacity,visibility,transform,transformOrigin,clipPath,height",
             }
           );
         };
