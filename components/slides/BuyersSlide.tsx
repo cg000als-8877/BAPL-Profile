@@ -251,7 +251,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-0 md:pt-14 md:pb-20 lg:pt-16 xl:pt-20 xl:pb-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
+        className="relative w-full px-4 py-10 md:px-0 md:pt-2 md:pb-20 lg:pt-3 xl:pt-3 xl:pb-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
       >
         {/* Header */}
         <div

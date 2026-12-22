@@ -22,7 +22,7 @@ export const HeroSeamPlaque: React.FC = () => {
   const eyebrowRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const sinceRef = useRef<HTMLDivElement>(null);
-  const noteRef = useRef<HTMLParagraphElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
 
   useIsomorphicLayoutEffect(() => {
     const anchor = anchorRef.current;
@@ -170,7 +170,7 @@ export const HeroSeamPlaque: React.FC = () => {
   return (
     <div
       data-hero-plaque-wrap
-      className="no-print hidden md:flex justify-center relative z-30 mt-2 pt-8 lg:pt-10 pb-8 lg:pb-12 overflow-visible pointer-events-none select-none will-change-transform"
+      className="no-print hidden md:flex md:flex-1 items-center justify-center relative z-30 pt-6 lg:pt-8 pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform"
     >
       <div
         ref={anchorRef}
@@ -234,13 +234,23 @@ export const HeroSeamPlaque: React.FC = () => {
             Since 1995
           </div>
 
-          <p
+          <div
             ref={noteRef}
             className="hero-seam-note pt-[1.5vw] lg:pt-[1.8vw] max-w-[42ch] text-left leading-[1.45] font-normal"
           >
-            Three decades of export precision, crafting knit, woven, and denim
-            apparel for retail houses in the USA &amp; Europe.
-          </p>
+            <p className="m-0">
+              Three decades of export precision, crafting knit, woven, and denim
+              apparel for retail houses in the USA &amp; Europe.
+            </p>
+            <div
+              data-plaque-logistics
+              className="overflow-hidden"
+            >
+              <div className="accent-text pt-1.5 text-[0.85em] font-semibold tracking-[0.05em] tabular-nums whitespace-nowrap">
+                12 km from Sea Port / 18 km from Airport
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

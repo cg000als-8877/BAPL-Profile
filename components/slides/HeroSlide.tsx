@@ -35,12 +35,12 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
       </div>
 
-      {/* Desktop Full-Bleed Architectural Photograph with Crisp Diagonal Horizon Slice */}
+      {/* Desktop Full-Bleed Architectural Photograph with Clean Horizontal Horizon */}
       <div
         data-hero-desktop-stage
         className="hidden md:block relative z-10 w-full aspect-[1915/821]"
       >
-        <div className="hero-desktop-edge-angle relative w-full h-full overflow-hidden pointer-events-none">
+        <div className="hero-desktop-edge-clean relative w-full h-full overflow-hidden pointer-events-none">
           {/* Unified Seamless Photo Base (Locks Crisp on Final Frame — Zero Seam Hairlines) */}
           <div
             data-hero-desktop-media
@@ -172,7 +172,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
 
               <div
                 data-hero-reveal
-                className="grid grid-cols-3 gap-[1.1vw] pt-[0.6vw] tabular-nums"
+                className="grid grid-cols-3 gap-x-[1.1vw] gap-y-[0.95vw] pt-[0.6vw] tabular-nums"
               >
                 <div>
                   <div className="text-white type-card-title leading-none whitespace-nowrap">
@@ -191,6 +191,18 @@ export const HeroSlide: React.FC<SlideProps> = () => {
                     USA &amp; EU
                   </div>
                   <div className="text-white/70 type-meta mt-1 whitespace-nowrap">Exports</div>
+                </div>
+                <div>
+                  <div className="text-white type-card-title leading-none whitespace-nowrap">
+                    12 km
+                  </div>
+                  <div className="text-white/70 type-meta mt-1 whitespace-nowrap">To sea port</div>
+                </div>
+                <div>
+                  <div className="text-white type-card-title leading-none whitespace-nowrap">
+                    18 km
+                  </div>
+                  <div className="text-white/70 type-meta mt-1 whitespace-nowrap">To airport</div>
                 </div>
               </div>
             </div>

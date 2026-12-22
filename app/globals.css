@@ -958,9 +958,22 @@ html.dark .progress-fill-depth {
     pointer-events: none !important;
   }
 
-  /* Finalized Desktop Hero Asymmetric Diagonal Horizon Slice (PC View Only) */
-  .hero-desktop-edge-angle {
-    clip-path: polygon(0 0, 100% 0, 100% 89%, 0 100%);
+  /* Clean Horizontal Hero Bottom Micro-Feather (No Diagonal Slant, Truck 100% Crisp) */
+  .hero-desktop-edge-clean {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 94%,
+      rgba(0, 0, 0, 0.45) 97.8%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 94%,
+      rgba(0, 0, 0, 0.45) 97.8%,
+      transparent 100%
+    );
   }
 
   /* Prevent 1-frame flash of Hero stage or unscaled Plaque before GSAP initializes on PC */

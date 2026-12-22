@@ -63,6 +63,9 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
         const plaqueAnchorEl = stageEl.querySelector<HTMLElement>(
           "[data-hero-plaque-anchor]"
         );
+        const plaqueLogisticsEl = stageEl.querySelector<HTMLElement>(
+          "[data-plaque-logistics]"
+        );
 
         if (!heroStageEl || !heroMediaEl || !kineticWrapEl || !plaqueEl) return;
 
@@ -151,7 +154,27 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
               ease: "power2.inOut",
             },
             0
-          )
+          );
+
+        // Hide port/airport subline cleanly as the Hero reveals its own 12 km / 18 km stats
+        if (plaqueLogisticsEl) {
+          tl.fromTo(
+            plaqueLogisticsEl,
+            {
+              autoAlpha: 1,
+              height: () => plaqueLogisticsEl.scrollHeight,
+            },
+            {
+              autoAlpha: 0,
+              height: 0,
+              duration: 0.28,
+              ease: "power2.inOut",
+            },
+            0.2
+          );
+        }
+
+        tl
           // Keep unified base layer off until kinetic weave finishes interlocking
           .set(heroMediaEl, { autoAlpha: 0 }, 0)
           .fromTo(
@@ -217,6 +240,7 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
               cueOuterEl,
               cueInnerEl,
               plaqueEl,
+              ...(plaqueLogisticsEl ? [plaqueLogisticsEl] : []),
               heroStageEl,
               heroMediaEl,
               kineticWrapEl,
@@ -224,7 +248,7 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
               ...heroRevealEls,
             ],
             {
-              clearProps: "opacity,visibility,transform,transformOrigin",
+              clearProps: "opacity,visibility,transform,transformOrigin,height",
             }
           );
         };
@@ -236,7 +260,10 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
 
   return (
     <div className="relative w-full">
-      <div ref={stageRef} className="relative md:min-h-screen w-full">
+      <div
+        ref={stageRef}
+        className="relative md:min-h-screen md:flex md:flex-col w-full"
+      >
         {children}
       </div>
 
