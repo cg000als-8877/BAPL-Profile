@@ -50,9 +50,7 @@ export const HeroSeamPlaque: React.FC = () => {
 
     const mm = gsap.matchMedia();
 
-    mm.add(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-      () => {
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.set(smokeEl, { autoAlpha: 0, scale: 0.72, y: 18 });
         gsap.set(smokeChars, {
           autoAlpha: 0,
@@ -170,24 +168,24 @@ export const HeroSeamPlaque: React.FC = () => {
   return (
     <div
       data-hero-plaque-wrap
-      className="no-print hidden md:flex md:flex-1 items-center justify-center relative z-30 pt-6 lg:pt-8 pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform"
+      className="no-print flex flex-1 items-center justify-center relative z-30 pt-10 pb-6 md:pt-6 lg:pt-8 md:pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform"
     >
       <div
         ref={anchorRef}
         data-hero-plaque-anchor
-        className="relative inline-flex flex-col items-stretch max-w-[92vw] px-4"
+        className="relative inline-flex flex-col items-stretch max-w-[96vw] md:max-w-[92vw] px-2 md:px-4"
       >
         {/* Atmospheric Smoke Mist Plume Behind Title */}
         <div
           ref={smokeRef}
           aria-hidden="true"
-          className="hero-smoke-plume absolute -inset-x-12 -inset-y-8 blur-2xl pointer-events-none z-0"
+          className="hero-smoke-plume absolute -inset-x-6 md:-inset-x-12 -inset-y-6 md:-inset-y-8 blur-2xl pointer-events-none z-0"
         />
 
         {/* Top Spaced Micro-Eyebrow Strip (Aligned Left & Right to Title Edges, Zero Dots) */}
         <div
           ref={eyebrowRef}
-          className="hero-seam-eyebrow relative z-10 flex items-center justify-between gap-8 pb-1.5 lg:pb-2 uppercase font-semibold tracking-[0.22em]"
+          className="hero-seam-eyebrow relative z-10 flex items-center justify-between gap-3 md:gap-8 pb-1 md:pb-1.5 lg:pb-2 uppercase font-semibold tracking-[0.1em] md:tracking-[0.22em] whitespace-nowrap"
         >
           <span>Chattogram, Bangladesh</span>
           <span>BSCI &amp; OEKO-TEX® Certified</span>
@@ -226,26 +224,23 @@ export const HeroSeamPlaque: React.FC = () => {
         </div>
 
         {/* Lower Asymmetric Layer: Overlapping Calligraphy Left + Editorial Copy Right */}
-        <div className="relative z-20 flex items-start justify-between gap-6 lg:gap-10 -mt-[1.15vw] lg:-mt-[1.35vw]">
+        <div className="relative z-20 flex flex-col md:flex-row items-center md:items-start md:justify-between gap-1.5 md:gap-6 lg:gap-10 -mt-2 md:-mt-[1.15vw] lg:-mt-[1.35vw]">
           <div
             ref={sinceRef}
-            className="hero-seam-since -rotate-[4deg] origin-left pl-3 pr-8 py-2 whitespace-nowrap shrink-0"
+            className="hero-seam-since -rotate-[4deg] origin-left self-start pl-2 md:pl-3 pr-6 md:pr-8 py-1 md:py-2 whitespace-nowrap shrink-0"
           >
             Since 1995
           </div>
 
           <div
             ref={noteRef}
-            className="hero-seam-note pt-[1.5vw] lg:pt-[1.8vw] max-w-[42ch] text-left leading-[1.45] font-normal"
+            className="hero-seam-note pt-0.5 md:pt-[1.5vw] lg:pt-[1.8vw] max-w-[38ch] md:max-w-[42ch] text-center md:text-left leading-[1.45] font-normal"
           >
             <p className="m-0">
               Three decades of export precision, crafting knit, woven, and denim
               apparel for retail houses in the USA &amp; Europe.
             </p>
-            <div
-              data-plaque-logistics
-              className="overflow-hidden"
-            >
+            <div data-plaque-logistics className="overflow-hidden">
               <div className="accent-text pt-1.5 text-[0.85em] font-semibold tracking-[0.05em] tabular-nums whitespace-nowrap">
                 12 km from Sea Port / 18 km from Airport
               </div>

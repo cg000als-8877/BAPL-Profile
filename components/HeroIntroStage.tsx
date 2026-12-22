@@ -16,13 +16,11 @@ interface HeroIntroStageProps {
 }
 
 /**
- * Desktop-only (>= 768px) choreographed opening stage over the drafting grid:
- * - At scroll = 0: enlarged centered "BYZID APPARELS PVT LTD / Since 1995"
- *   smoke-reveal lockup + quiet scroll prompt.
- * - On scroll down: lockup scales down smoothly into its balanced spot below
- *   the Hero image while the Hero blooms open via a smooth Iris Bloom aperture
- *   centered from the factory rooftop sign and right-side copy sweeps into view.
- * - Mobile (< 768px): transparent passthrough with zero pinning.
+ * Choreographed opening stage over the drafting grid (Desktop & Mobile):
+ * - At scroll = 0: centered "BYZID APPARELS PVT LTD / Since 1995" smoke-reveal
+ *   lockup + quiet scroll prompt over the clean grid.
+ * - On first scroll down: lockup glides smoothly down below the Hero image
+ *   while the Hero blooms open via Iris Bloom centered from the rooftop sign.
  */
 export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -39,190 +37,207 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
 
     const mm = gsap.matchMedia();
 
-    mm.add(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const heroStageEl = stageEl.querySelector<HTMLElement>(
-          "[data-hero-desktop-stage]"
-        );
-        const heroMediaEl = stageEl.querySelector<HTMLElement>(
-          "[data-hero-desktop-media]"
-        );
-        const heroRevealEls = Array.from(
-          stageEl.querySelectorAll<HTMLElement>("[data-hero-reveal]")
-        );
-        const plaqueEl = stageEl.querySelector<HTMLElement>(
-          "[data-hero-plaque-wrap]"
-        );
-        const plaqueAnchorEl = stageEl.querySelector<HTMLElement>(
-          "[data-hero-plaque-anchor]"
-        );
-        const plaqueLogisticsEl = stageEl.querySelector<HTMLElement>(
-          "[data-plaque-logistics]"
-        );
+    const setupIrisIntro = (isDesktop: boolean) => {
+      const heroStageEl = stageEl.querySelector<HTMLElement>(
+        isDesktop ? "[data-hero-desktop-stage]" : "[data-hero-mobile-stage]"
+      );
+      const heroMediaEl = stageEl.querySelector<HTMLElement>(
+        isDesktop ? "[data-hero-desktop-media]" : "[data-hero-mobile-media]"
+      );
+      const heroRevealEls = Array.from(
+        stageEl.querySelectorAll<HTMLElement>(
+          isDesktop ? "[data-hero-reveal]" : "[data-hero-mobile-reveal]"
+        )
+      );
+      const plaqueEl = stageEl.querySelector<HTMLElement>(
+        "[data-hero-plaque-wrap]"
+      );
+      const plaqueAnchorEl = stageEl.querySelector<HTMLElement>(
+        "[data-hero-plaque-anchor]"
+      );
+      const plaqueLogisticsEl = stageEl.querySelector<HTMLElement>(
+        "[data-plaque-logistics]"
+      );
 
-        if (!heroStageEl || !heroMediaEl || !plaqueEl) return;
+      if (!heroStageEl || !heroMediaEl || !plaqueEl) return;
 
-        const cueIntro = gsap.fromTo(
-          cueInnerEl,
-          { autoAlpha: 0, y: 12 },
+      const cueIntro = gsap.fromTo(
+        cueInnerEl,
+        { autoAlpha: 0, y: 12 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.9,
+          delay: window.scrollY < 40 ? 2.15 : 0,
+          ease: "expo.out",
+        }
+      );
+
+      const computeCenterOffset = () => {
+        const naturalCenter = plaqueEl.offsetTop + plaqueEl.offsetHeight / 2;
+        return window.innerHeight / 2 - naturalCenter;
+      };
+
+      const computeIntroScale = () => {
+        if (!plaqueAnchorEl || plaqueAnchorEl.offsetWidth === 0) {
+          return isDesktop ? 1.52 : 1.04;
+        }
+        const maxScale = isDesktop ? 1.62 : 1.06;
+        const targetFill = isDesktop ? 0.86 : 0.94;
+        return Math.min(
+          maxScale,
+          (window.innerWidth * targetFill) / plaqueAnchorEl.offsetWidth
+        );
+      };
+
+      let hasPlayedUnfoldAudio = false;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: stageEl,
+          start: "top top",
+          end: () =>
+            `+=${Math.round(window.innerHeight * (isDesktop ? 0.85 : 0.68))}`,
+          pin: true,
+          scrub: isDesktop ? 0.78 : 0.55,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (
+              self.direction > 0 &&
+              self.progress >= 0.08 &&
+              !hasPlayedUnfoldAudio
+            ) {
+              hasPlayedUnfoldAudio = true;
+              playHeroUnfoldSound();
+            } else if (self.progress <= 0.02) {
+              hasPlayedUnfoldAudio = false;
+            }
+          },
+          snap: {
+            snapTo: [0, 1],
+            duration: { min: 0.28, max: isDesktop ? 0.85 : 0.6 },
+            delay: 0.06,
+            ease: "power3.inOut",
+          },
+        },
+      });
+
+      tl.fromTo(
+        cueOuterEl,
+        { autoAlpha: 1, y: 0 },
+        {
+          autoAlpha: 0,
+          y: 14,
+          duration: 0.18,
+          ease: "power2.out",
+        },
+        0
+      ).fromTo(
+        plaqueEl,
+        {
+          autoAlpha: 1,
+          y: computeCenterOffset,
+          scale: computeIntroScale,
+          transformOrigin: "50% 50%",
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          transformOrigin: "50% 50%",
+          duration: 0.8,
+          ease: "power2.inOut",
+        },
+        0
+      );
+
+      if (plaqueLogisticsEl) {
+        tl.fromTo(
+          plaqueLogisticsEl,
           {
             autoAlpha: 1,
-            y: 0,
-            duration: 0.9,
-            delay: window.scrollY < 40 ? 2.15 : 0,
-            ease: "expo.out",
-          }
-        );
-
-        const computeCenterOffset = () => {
-          const naturalCenter = plaqueEl.offsetTop + plaqueEl.offsetHeight / 2;
-          return window.innerHeight / 2 - naturalCenter;
-        };
-
-        const computeIntroScale = () => {
-          if (!plaqueAnchorEl || plaqueAnchorEl.offsetWidth === 0) return 1.52;
-          return Math.min(
-            1.62,
-            (window.innerWidth * 0.86) / plaqueAnchorEl.offsetWidth
-          );
-        };
-
-        let hasPlayedUnfoldAudio = false;
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: stageEl,
-            start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
-            pin: true,
-            scrub: 0.78,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              if (
-                self.direction > 0 &&
-                self.progress >= 0.08 &&
-                !hasPlayedUnfoldAudio
-              ) {
-                hasPlayedUnfoldAudio = true;
-                playHeroUnfoldSound();
-              } else if (self.progress <= 0.02) {
-                hasPlayedUnfoldAudio = false;
-              }
-            },
-            snap: {
-              snapTo: [0, 1],
-              duration: { min: 0.35, max: 0.85 },
-              delay: 0.05,
-              ease: "power3.inOut",
-            },
+            height: () => plaqueLogisticsEl.scrollHeight,
           },
-        });
-
-        tl.fromTo(
-          cueOuterEl,
-          { autoAlpha: 1, y: 0 },
           {
             autoAlpha: 0,
-            y: 14,
-            duration: 0.18,
-            ease: "power2.out",
+            height: 0,
+            duration: 0.28,
+            ease: "power2.inOut",
           },
-          0
-        ).fromTo(
-          plaqueEl,
+          0.2
+        );
+      }
+
+      // Iris Bloom opening smoothly from the factory building rooftop sign
+      tl.fromTo(
+        heroStageEl,
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.08, ease: "none" },
+        0.06
+      )
+        .fromTo(
+          heroMediaEl,
           {
-            autoAlpha: 1,
-            y: computeCenterOffset,
-            scale: computeIntroScale,
-            transformOrigin: "50% 50%",
+            clipPath: isDesktop
+              ? "circle(0% at 30% 24%)"
+              : "circle(0% at 38% 24%)",
+            scale: 1.14,
           },
+          {
+            clipPath: isDesktop
+              ? "circle(130% at 46% 48%)"
+              : "circle(140% at 50% 48%)",
+            scale: 1,
+            duration: 0.72,
+            ease: "power2.inOut",
+          },
+          0.08
+        )
+        .fromTo(
+          heroRevealEls,
+          { autoAlpha: 0, y: 20 },
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
-            transformOrigin: "50% 50%",
-            duration: 0.8,
-            ease: "power2.inOut",
+            duration: 0.36,
+            stagger: 0.055,
+            ease: "power3.out",
           },
-          0
+          0.54
         );
 
-        if (plaqueLogisticsEl) {
-          tl.fromTo(
-            plaqueLogisticsEl,
-            {
-              autoAlpha: 1,
-              height: () => plaqueLogisticsEl.scrollHeight,
-            },
-            {
-              autoAlpha: 0,
-              height: 0,
-              duration: 0.28,
-              ease: "power2.inOut",
-            },
-            0.2
-          );
-        }
+      ScrollTrigger.refresh();
 
-        // Camera Iris Bloom opening smoothly from the factory building rooftop sign
-        tl.fromTo(
-          heroStageEl,
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.08, ease: "none" },
-          0.06
-        )
-          .fromTo(
+      return () => {
+        cueIntro.kill();
+        tl.scrollTrigger?.kill();
+        tl.kill();
+        gsap.set(
+          [
+            cueOuterEl,
+            cueInnerEl,
+            plaqueEl,
+            ...(plaqueLogisticsEl ? [plaqueLogisticsEl] : []),
+            heroStageEl,
             heroMediaEl,
-            {
-              clipPath: "circle(0% at 30% 24%)",
-              scale: 1.14,
-            },
-            {
-              clipPath: "circle(130% at 46% 48%)",
-              scale: 1,
-              duration: 0.72,
-              ease: "power2.inOut",
-            },
-            0.08
-          )
-          // Hero right-hand headline, CTAs & logistics sweep in cleanly after photo clears
-          .fromTo(
-            heroRevealEls,
-            { autoAlpha: 0, y: 24 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.36,
-              stagger: 0.055,
-              ease: "power3.out",
-            },
-            0.54
-          );
+            ...heroRevealEls,
+          ],
+          {
+            clearProps:
+              "opacity,visibility,transform,transformOrigin,clipPath,height",
+          }
+        );
+      };
+    };
 
-        ScrollTrigger.refresh();
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => setupIrisIntro(true)
+    );
 
-        return () => {
-          cueIntro.kill();
-          tl.scrollTrigger?.kill();
-          tl.kill();
-          gsap.set(
-            [
-              cueOuterEl,
-              cueInnerEl,
-              plaqueEl,
-              ...(plaqueLogisticsEl ? [plaqueLogisticsEl] : []),
-              heroStageEl,
-              heroMediaEl,
-              ...heroRevealEls,
-            ],
-            {
-              clearProps:
-                "opacity,visibility,transform,transformOrigin,clipPath,height",
-            }
-          );
-        };
-      }
+    mm.add(
+      "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      () => setupIrisIntro(false)
     );
 
     return () => mm.revert();
@@ -232,26 +247,26 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
     <div className="relative w-full">
       <div
         ref={stageRef}
-        className="relative md:min-h-screen md:flex md:flex-col w-full"
+        className="relative min-h-[100svh] md:min-h-screen flex flex-col w-full"
       >
         {children}
       </div>
 
-      {/* Quiet Centered Scroll Prompt on Initial Load (PC View Only) */}
+      {/* Quiet Centered Scroll Prompt on Initial Load (PC & Mobile) */}
       <div
         ref={cueOuterRef}
         aria-hidden="true"
-        className="no-print hidden md:block fixed bottom-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none select-none"
+        className="no-print block fixed bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none select-none"
       >
         <div
           ref={cueInnerRef}
-          className="flex flex-col items-center gap-1.5 opacity-0"
+          className="flex flex-col items-center gap-1 md:gap-1.5 opacity-0"
         >
-          <span className="eyebrow-text text-[11px] font-semibold uppercase tracking-[0.22em]">
+          <span className="eyebrow-text text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.2em] md:tracking-[0.22em]">
             Scroll to explore
           </span>
           <ArrowDown
-            className="w-4 h-4 accent-text animate-bounce"
+            className="w-3.5 h-3.5 md:w-4 md:h-4 accent-text animate-bounce"
             strokeWidth={1.6}
           />
         </div>

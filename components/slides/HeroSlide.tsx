@@ -16,8 +16,14 @@ export const HeroSlide: React.FC<SlideProps> = () => {
   return (
     <AspectWrapper className="relative overflow-hidden w-full aspect-[9/16] md:aspect-[1915/821] hero-slide-wrapper">
       {/* Mobile Background Photograph & Calm Edge Scrims */}
-      <div className="block md:hidden absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 w-full h-full overflow-hidden mobile-hero-img-anim">
+      <div
+        data-hero-mobile-stage
+        className="block md:hidden absolute inset-0 z-0 overflow-hidden pointer-events-none"
+      >
+        <div
+          data-hero-mobile-media
+          className="absolute inset-0 w-full h-full overflow-hidden mobile-hero-img-anim will-change-transform"
+        >
           <Image
             src="/mobile-view.webp"
             alt="Byzid Apparels multi-story garment manufacturing facility"
@@ -28,9 +34,9 @@ export const HeroSlide: React.FC<SlideProps> = () => {
             className="object-cover select-none pointer-events-none"
             style={{ objectPosition: "center top" }}
           />
+          <div className="absolute top-0 left-0 right-0 h-[18%] bg-gradient-to-b from-[#0b1120]/55 via-[#0b1120]/18 to-transparent pointer-events-none" />
+          <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
         </div>
-        <div className="absolute top-0 left-0 right-0 h-[18%] bg-gradient-to-b from-[#0b1120]/55 via-[#0b1120]/18 to-transparent pointer-events-none" />
-        <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
       </div>
 
       {/* Desktop Full-Bleed Architectural Photograph with Clean Horizontal Horizon */}
@@ -169,7 +175,10 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         className="relative z-10 w-full h-full px-4 pt-5 pb-4 flex md:hidden flex-col justify-between"
       >
         {/* Top Sky Zone: Compact Brand Bar */}
-        <header className="w-full flex items-center justify-between gap-2">
+        <header
+          data-hero-mobile-reveal
+          className="w-full flex items-center justify-between gap-2"
+        >
           <div className="flex items-center gap-2 min-w-0">
             <div className="hero-logo-day w-8 h-8 rounded-lg p-1 items-center justify-center shrink-0">
               <Image
@@ -204,21 +213,15 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         </header>
 
         {/* Bottom Ground Zone: Centered Headline, Logistics Baseline & CTAs */}
-        <div className="flex flex-col gap-3.5 w-full">
+        <div data-hero-mobile-reveal className="flex flex-col gap-3.5 w-full">
           <div className="flex flex-col items-center text-center mx-auto w-full">
-            <h1
-              data-desktop-split="chars"
-              className="title-text text-[1.6rem] sm:text-[1.75rem] font-medium tracking-[-0.03em] leading-[1.08]"
-            >
+            <h1 className="title-text text-[1.6rem] sm:text-[1.75rem] font-medium tracking-[-0.03em] leading-[1.08]">
               Exporting quality.
               <br />
               <span className="accent-text">Delivering trust.</span>
             </h1>
 
-            <p
-              data-desktop-split="words"
-              className="ink-secondary text-xs font-normal leading-relaxed mt-2.5"
-            >
+            <p className="ink-secondary text-xs font-normal leading-relaxed mt-2.5">
               BSCI &amp; OEKO-TEX® certified knit, woven &amp;
               <br />
               denim apparel in Chattogram.

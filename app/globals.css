@@ -975,39 +975,60 @@ html.dark .progress-fill-depth {
       transparent 100%
     );
   }
+}
 
-  /* Prevent 1-frame flash of Hero stage or unscaled Plaque before GSAP initializes on PC */
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    [data-hero-desktop-stage],
-    [data-hero-plaque-wrap] {
-      opacity: 0;
-    }
+/* Prevent 1-frame flash of Hero stages or unscaled Plaque before GSAP initializes */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-desktop-stage],
+  [data-hero-mobile-stage],
+  [data-hero-mobile-reveal],
+  [data-hero-plaque-wrap] {
+    opacity: 0;
   }
+}
 
-  /* Finalized Desktop Hero-Seam Editorial Lockup (Eyebrow + Block Title + Overlapping Calligraphy + Note) */
+/* Desktop & Mobile Editorial Lockup Responsive Typography */
+.hero-seam-eyebrow {
+  font-size: clamp(0.5rem, 2.15vw, 0.75rem);
+  will-change: transform, opacity;
+}
+
+.hero-seam-title {
+  font-size: clamp(1.42rem, 6.7vw, 3.1rem);
+  letter-spacing: -0.035em;
+  will-change: transform, opacity;
+}
+
+.hero-seam-since {
+  font-family: var(--font-calligraphy), cursive;
+  font-size: clamp(2.1rem, 9.8vw, 3.3rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  will-change: transform, opacity, clip-path;
+}
+
+.hero-seam-note {
+  font-size: clamp(0.72rem, 3.1vw, 0.875rem);
+  will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
   .hero-seam-eyebrow {
     font-size: clamp(0.625rem, 0.78vw, 0.875rem);
-    will-change: transform, opacity;
   }
 
   .hero-seam-title {
     font-size: clamp(1.65rem, 4.9vw, 5.15rem);
-    letter-spacing: -0.035em;
-    will-change: transform, opacity;
   }
 
   .hero-seam-since {
-    font-family: var(--font-calligraphy), cursive;
     font-size: clamp(2.15rem, 4.75vw, 5.1rem);
-    line-height: 0.95;
-    letter-spacing: 0.01em;
-    will-change: transform, opacity, clip-path;
   }
 
   .hero-seam-note {
     font-size: clamp(0.72rem, 0.88vw, 0.95rem);
-    will-change: transform, opacity;
   }
+}
 
   html[data-theme="day"] .hero-seam-eyebrow,
   html.day-mode .hero-seam-eyebrow {
@@ -1106,7 +1127,6 @@ html.dark .progress-fill-depth {
   html.dark .hero-seam-note {
     color: var(--ink-night-secondary);
   }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Prevent FOUC before SplitText / DrawSVG initializes across Desktop & Mobile */
