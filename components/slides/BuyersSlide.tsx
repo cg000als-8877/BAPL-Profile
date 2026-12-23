@@ -295,6 +295,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
         <div className="flex md:hidden flex-col gap-6 w-full">
           <div
             ref={mobileMarqueeRef}
+            data-reveal
             data-marquee-paused={isMobileMarqueePaused ? "true" : "false"}
             className="marquee-viewport -mx-4 flex flex-col gap-3 overflow-hidden py-1 select-none"
           >

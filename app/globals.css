@@ -979,13 +979,19 @@ html.dark .progress-fill-depth {
   }
 }
 
-/* Prevent 1-frame flash of Hero stages or unscaled Plaque before GSAP initializes */
+/* Prevent 1-frame flash of Hero stages, Plaque, or below-fold Buyers before GSAP pins */
 @media (prefers-reduced-motion: no-preference) {
   [data-hero-desktop-stage],
   [data-hero-mobile-stage],
   [data-hero-mobile-reveal],
   [data-hero-plaque-wrap] {
     opacity: 0;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  [data-intro-outer]:not([data-intro-pinned="true"]) {
+    min-height: 100svh;
   }
 }
 
@@ -1311,6 +1317,26 @@ html.dark .intro-liquid-pill-slate {
   html.dark .hero-seam-note {
     color: var(--ink-night-secondary);
   }
+
+/* Mobile Finalized Kinetic Opening Screen Numeral */
+html[data-theme="day"] .hero-kinetic-numeral,
+html.day-mode .hero-kinetic-numeral {
+  font-size: clamp(8.5rem, 48vw, 13rem);
+  background: linear-gradient(180deg, rgba(232, 184, 92, 0.28) 0%, rgba(204, 132, 38, 0.04) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html:not([data-theme="day"]) .hero-kinetic-numeral,
+html.night-mode .hero-kinetic-numeral,
+html.dark .hero-kinetic-numeral {
+  font-size: clamp(8.5rem, 48vw, 13rem);
+  background: linear-gradient(180deg, rgba(244, 207, 122, 0.22) 0%, rgba(141, 169, 196, 0.04) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Prevent FOUC before SplitText / DrawSVG initializes across Desktop & Mobile */

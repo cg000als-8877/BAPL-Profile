@@ -23,15 +23,23 @@ interface HeroIntroStageProps {
  *   while the Hero blooms open via Iris Bloom centered from the rooftop sign.
  */
 export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
+  const outerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cueOuterRef = useRef<HTMLDivElement>(null);
   const cueInnerRef = useRef<HTMLDivElement>(null);
 
   useIsomorphicLayoutEffect(() => {
+    const outerEl = outerRef.current;
     const stageEl = stageRef.current;
     const cueOuterEl = cueOuterRef.current;
     const cueInnerEl = cueInnerRef.current;
-    if (!stageEl || !cueOuterEl || !cueInnerEl || typeof window === "undefined") {
+    if (
+      !outerEl ||
+      !stageEl ||
+      !cueOuterEl ||
+      !cueInnerEl ||
+      typeof window === "undefined"
+    ) {
       return;
     }
 
@@ -255,9 +263,11 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           0.54
         );
 
+      outerEl.setAttribute("data-intro-pinned", "true");
       ScrollTrigger.refresh();
 
       return () => {
+        outerEl.removeAttribute("data-intro-pinned");
         cueIntro.kill();
         tl.scrollTrigger?.kill();
         tl.kill();
@@ -294,7 +304,7 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
   }, []);
 
   return (
-    <div className="relative w-full">
+    <div ref={outerRef} data-intro-outer className="relative w-full">
       <div
         ref={stageRef}
         className="relative min-h-0 md:min-h-screen flex flex-col w-full"

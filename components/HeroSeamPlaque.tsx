@@ -3,6 +3,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { playHeroSmokeSound } from "@/lib/heroSound";
+import { MobileIntroShowcase } from "./MobileIntroShowcase";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -50,14 +51,13 @@ export const HeroSeamPlaque: React.FC = () => {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const isDesktop = window.innerWidth >= 768;
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.set(smokeEl, { autoAlpha: 0, scale: 0.72, y: 18 });
         gsap.set(smokeChars, {
           autoAlpha: 0,
           y: 20,
           scale: 1.18,
-          filter: isDesktop ? "blur(12px)" : "blur(6px)",
+          filter: "blur(12px)",
           rotation: (i: number) => (i % 2 === 0 ? -4 : 4),
           transformOrigin: "50% 60%",
         });
@@ -172,12 +172,18 @@ export const HeroSeamPlaque: React.FC = () => {
   return (
     <div
       data-hero-plaque-wrap
-      className="no-print absolute inset-x-0 top-0 h-[100svh] md:static md:h-auto flex md:flex-1 items-center justify-center z-30 px-2 md:px-0 md:pt-6 lg:pt-8 md:pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform [@media(prefers-reduced-motion:reduce)]:hidden md:[@media(prefers-reduced-motion:reduce)]:flex"
+      className="no-print absolute inset-x-0 top-0 h-[100svh] md:static md:h-auto flex md:flex-1 items-center justify-center z-30 md:pt-6 lg:pt-8 md:pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform [@media(prefers-reduced-motion:reduce)]:hidden md:[@media(prefers-reduced-motion:reduce)]:flex"
     >
+      {/* Mobile Finalized Kinetic Opening Screen */}
+      <div className="relative flex md:hidden w-full h-full">
+        <MobileIntroShowcase />
+      </div>
+
+      {/* Desktop Editorial Smoke Lockup (100% Unchanged) */}
       <div
         ref={anchorRef}
         data-hero-plaque-anchor
-        className="relative inline-flex flex-col items-stretch max-w-[96vw] md:max-w-[92vw] px-2 md:px-4"
+        className="relative hidden md:inline-flex flex-col items-stretch max-w-[92vw] px-4"
       >
         {/* Atmospheric Smoke Mist Plume Behind Title */}
         <div
