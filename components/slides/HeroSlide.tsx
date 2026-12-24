@@ -14,7 +14,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <AspectWrapper className="relative overflow-hidden w-full aspect-[9/16] md:aspect-[1915/821] hero-slide-wrapper">
+    <AspectWrapper className="relative overflow-hidden w-full aspect-[941/1672] md:aspect-[1915/821] hero-slide-wrapper">
       {/* Mobile Background Photograph & Calm Edge Scrims */}
       <div
         data-hero-mobile-stage
@@ -22,17 +22,17 @@ export const HeroSlide: React.FC<SlideProps> = () => {
       >
         <div
           data-hero-mobile-media
-          className="absolute inset-0 w-full h-full overflow-hidden mobile-hero-img-anim will-change-transform"
+          className="absolute inset-0 w-full h-full overflow-hidden will-change-transform"
         >
           <Image
             src="/mobile-view.webp"
             alt="Byzid Apparels multi-story garment manufacturing facility"
-            fill
+            width={941}
+            height={1672}
             priority
             unoptimized
             sizes="100vw"
-            className="object-cover select-none pointer-events-none"
-            style={{ objectPosition: "center top" }}
+            className="w-full h-full object-fill select-none pointer-events-none block"
           />
           <div className="absolute top-0 left-0 right-0 h-[18%] bg-gradient-to-b from-[#0b1120]/55 via-[#0b1120]/18 to-transparent pointer-events-none" />
           <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
@@ -42,7 +42,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
       {/* Desktop Full-Bleed Architectural Photograph with Clean Horizontal Horizon */}
       <div
         data-hero-desktop-stage
-        className="hidden md:block relative z-10 w-full aspect-[1915/821] md:min-h-[420px] md:max-h-[70dvh] overflow-hidden"
+        className="hidden md:block relative z-10 w-full aspect-[1915/821] overflow-hidden"
       >
         <div className="hero-desktop-edge-clean relative w-full h-full overflow-hidden pointer-events-none">
           <div
@@ -57,7 +57,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
               priority
               unoptimized
               sizes="100vw"
-              className="w-full h-full object-cover object-center select-none pointer-events-none block"
+              className="w-full h-full object-fill select-none pointer-events-none block"
             />
 
             {/* Localized Right Atmospheric Cinema Vignette (Preserves Clean Sky, Building & Truck Clarity) */}

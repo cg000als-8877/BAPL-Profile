@@ -236,13 +236,11 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
             clipPath: isDesktop
               ? "circle(0% at 30% 24%)"
               : "circle(0% at 38% 24%)",
-            scale: 1.14,
           },
           {
             clipPath: isDesktop
               ? "circle(130% at 46% 48%)"
               : "circle(140% at 50% 48%)",
-            scale: 1,
             duration: 0.72,
             ease: "power2.inOut",
           },
