@@ -933,19 +933,13 @@ html.dark .progress-fill-depth {
     flex-shrink: 0;
   }
 
-  /* Desktop 3-Row Lookbook Frame Sizing (Explicit vw for seamless w-max marquee loops) */
+  /* Desktop 3-Row Lookbook Frame Sizing (Uniform 8-Across Proportion Across Tablet, Laptop & Desktop) */
   .catalog-frame-slot {
     flex: 0 0 auto;
-    width: 22vw;
+    width: 13.5vw;
   }
 
   @media (min-width: 1024px) {
-    .catalog-frame-slot {
-      width: 15vw;
-    }
-  }
-
-  @media (min-width: 1280px) {
     .catalog-frame-slot {
       width: 12.5vw;
     }
@@ -989,7 +983,7 @@ html.dark .progress-fill-depth {
   }
 }
 
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   [data-intro-outer]:not([data-intro-pinned="true"]) {
     min-height: 100svh;
   }

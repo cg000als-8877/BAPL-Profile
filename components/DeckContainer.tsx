@@ -273,7 +273,7 @@ export const DeckContainer: React.FC = () => {
     const target = slideRefs.current[index];
     if (target) {
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(target);
+        lenisRef.current.scrollTo(target, { offset: -24 });
         return;
       }
       target.scrollIntoView({
@@ -622,11 +622,11 @@ export const DeckContainer: React.FC = () => {
       </footer>
 
       {/* Desktop Horizon Wordmark Footer (PC View Only — Zero Card, Zero Borders, Zero Dots) */}
-      <footer className="horizon-footer hidden md:block w-full pt-16 relative z-10 select-none overflow-hidden">
-        <div className="px-12 lg:px-16 xl:px-24">
-          <div className="grid grid-cols-12 gap-10 xl:gap-12 items-start">
+      <footer className="horizon-footer hidden md:block w-full pt-20 relative z-10 select-none overflow-hidden">
+        <div className="px-10 lg:px-16 xl:px-24">
+          <div className="grid md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
             {/* Brand & Compliance Summary */}
-            <div className="col-span-4 flex flex-col items-start gap-4">
+            <div className="lg:col-span-4 flex flex-col items-start gap-4">
               <div>
                 <div className="ink-primary text-xl lg:text-2xl font-bold tracking-tight">
                   Byzid Apparels (Pvt.) Ltd.
@@ -653,7 +653,7 @@ export const DeckContainer: React.FC = () => {
             </div>
 
             {/* Explore Links */}
-            <nav aria-label="Desktop footer explore" className="col-span-2 flex flex-col items-start">
+            <nav aria-label="Desktop footer explore" className="lg:col-span-2 flex flex-col items-start">
               <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
                 Explore
               </div>
@@ -675,7 +675,7 @@ export const DeckContainer: React.FC = () => {
             </nav>
 
             {/* Manufacturing Links */}
-            <nav aria-label="Desktop footer manufacturing" className="col-span-2 flex flex-col items-start">
+            <nav aria-label="Desktop footer manufacturing" className="lg:col-span-2 flex flex-col items-start">
               <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-3">
                 Manufacturing
               </div>
@@ -698,7 +698,7 @@ export const DeckContainer: React.FC = () => {
             </nav>
 
             {/* Headquarters, Trade Desk & Back to Top */}
-            <div className="col-span-4 flex items-start justify-between gap-6">
+            <div className="lg:col-span-4 flex items-start justify-between gap-6">
               <div className="flex flex-col gap-4">
                 <div>
                   <div className="ink-muted text-[11px] font-semibold uppercase tracking-wider mb-2">

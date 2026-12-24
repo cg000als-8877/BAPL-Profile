@@ -109,7 +109,7 @@ export const ContactSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-8 md:gap-12 xl:gap-14 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-10 lg:px-16 xl:px-24 md:py-20 flex flex-col gap-8 md:gap-12 overflow-visible"
       >
         {/* Header */}
         <div

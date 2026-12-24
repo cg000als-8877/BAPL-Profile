@@ -42,7 +42,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
       {/* Desktop Full-Bleed Architectural Photograph with Clean Horizontal Horizon */}
       <div
         data-hero-desktop-stage
-        className="hidden md:block relative z-10 w-full aspect-[1915/821] overflow-hidden"
+        className="hidden md:block relative z-10 w-full aspect-[1915/821] md:min-h-[420px] md:max-h-[70dvh] overflow-hidden"
       >
         <div className="hero-desktop-edge-clean relative w-full h-full overflow-hidden pointer-events-none">
           <div
@@ -79,7 +79,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
         >
           {/* Right-Anchored Editorial Typography Centered Vertically */}
           <div className="w-full flex justify-end items-center">
-            <div className="w-full max-w-[46%] lg:max-w-[43%] xl:max-w-[39%] flex flex-col gap-[0.8vw]">
+            <div className="w-full max-w-[54%] lg:max-w-[45%] xl:max-w-[39%] flex flex-col gap-[0.8vw]">
               <div
                 data-hero-reveal
                 className="type-meta font-medium"

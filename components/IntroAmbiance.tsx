@@ -32,7 +32,7 @@ export const IntroAmbiance: React.FC = () => {
     <div
       data-intro-ambiance
       aria-hidden="true"
-      className="no-print hidden md:block absolute inset-0 z-[5] overflow-hidden pointer-events-none select-none [contain:layout_style_paint] will-change-transform"
+      className="no-print hidden md:block absolute inset-x-0 top-0 h-[100dvh] z-[5] overflow-hidden pointer-events-none select-none [contain:layout_style_paint] will-change-transform"
     >
       {/* 4-Corner Soft Atmospheric Aurora Washes (closest-side gradients, 100% edgeless) */}
       <div className="intro-aurora-navy intro-float-slow absolute -top-[12%] -left-[14%] w-[84vw] h-[48vh] md:w-[54vw] md:h-[60vh] will-change-transform" />

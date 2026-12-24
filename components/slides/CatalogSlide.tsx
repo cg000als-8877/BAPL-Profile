@@ -289,7 +289,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-0 md:py-16 xl:py-20 flex flex-col gap-6 md:gap-8 xl:gap-10 overflow-visible"
+        className="relative w-full px-4 py-10 md:px-0 md:py-20 flex flex-col gap-6 md:gap-10 overflow-visible"
       >
         {/* Header */}
         <div
@@ -331,7 +331,7 @@ export const CatalogSlide: React.FC<SlideProps> = () => {
                   {[...rowFrames, ...rowFrames].map((frame, dupIdx) => (
                     <div
                       key={`${rowIdx}-${frame.id}-${dupIdx}`}
-                      className="catalog-frame-slot px-2 select-none"
+                      className="catalog-frame-slot px-1.5 lg:px-2 select-none"
                     >
                       <PinterestFrameItem
                         id={frame.id}

@@ -172,7 +172,7 @@ export const HeroSeamPlaque: React.FC = () => {
   return (
     <div
       data-hero-plaque-wrap
-      className="no-print absolute inset-x-0 top-0 h-[100svh] md:static md:h-auto flex md:flex-1 items-center justify-center z-30 md:pt-6 lg:pt-8 md:pb-6 lg:pb-8 overflow-visible pointer-events-none select-none will-change-transform [@media(prefers-reduced-motion:reduce)]:hidden md:[@media(prefers-reduced-motion:reduce)]:flex"
+      className="no-print absolute inset-x-0 top-0 h-[100svh] md:static md:h-auto flex items-center justify-center z-30 md:pt-12 md:pb-10 overflow-visible pointer-events-none select-none will-change-transform [@media(prefers-reduced-motion:reduce)]:hidden md:[@media(prefers-reduced-motion:reduce)]:flex"
     >
       {/* Mobile Finalized Kinetic Opening Screen */}
       <div className="relative flex md:hidden w-full h-full">

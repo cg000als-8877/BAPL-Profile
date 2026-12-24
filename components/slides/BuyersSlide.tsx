@@ -270,7 +270,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 pt-16 pb-10 md:px-0 md:pt-2 md:pb-20 lg:pt-3 xl:pt-3 xl:pb-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
+        className="relative w-full px-4 pt-16 pb-10 md:px-0 md:pt-12 md:pb-20 flex flex-col gap-6 md:gap-10"
       >
         {/* Header */}
         <div
@@ -325,13 +325,13 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
           </div>
         </div>
 
-        {/* PC View (>= 768px): Monochrome-to-Color Brand Wall + Live Origin Spotlight Panel */}
+        {/* PC View (>= 768px): Original 4x4 Monochrome-to-Color Brand Wall + Live Origin Spotlight Panel */}
         <div
           ref={desktopWallRef}
-          className="hidden md:grid md:grid-cols-12 gap-8 items-stretch w-full md:px-12 lg:px-16 xl:px-24"
+          className="hidden md:grid md:grid-cols-12 gap-4 lg:gap-7 xl:gap-8 items-stretch w-full md:px-8 lg:px-16 xl:px-24"
         >
-          {/* Left 4x4 Brand Grid */}
-          <div className="md:col-span-8 grid grid-cols-4 gap-3.5">
+          {/* Left 4x4 Brand Grid (Preserves 4x4 layout across Tablet, Small Laptop & Desktop) */}
+          <div className="md:col-span-8 grid grid-cols-4 gap-2 lg:gap-3.5">
             {BUYER_LOGOS.map((buyer) => {
               const selected = spotlightBuyerId === buyer.id;
               return (
@@ -341,13 +341,13 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
                   data-buyer-tile
                   onMouseEnter={() => setSpotlightBuyerId(buyer.id)}
                   onClick={() => setSpotlightBuyerId(buyer.id)}
-                  className={`relative block w-full bg-white rounded-2xl aspect-[2.1/1] cursor-pointer border-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`relative block w-full bg-white rounded-xl lg:rounded-2xl aspect-[2.1/1] cursor-pointer border-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     selected
-                      ? "-translate-y-2 scale-[1.03] shadow-[0_14px_28px_-8px_rgba(15,23,42,0.18)] z-10"
-                      : "opacity-75 grayscale hover:grayscale-0 hover:opacity-100 hover:-translate-y-2 hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.14)]"
+                      ? "-translate-y-1.5 lg:-translate-y-2 scale-[1.03] shadow-[0_14px_28px_-8px_rgba(15,23,42,0.18)] z-10"
+                      : "opacity-75 grayscale hover:grayscale-0 hover:opacity-100 hover:-translate-y-1.5 lg:hover:-translate-y-2 hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.14)]"
                   }`}
                 >
-                  <div className="absolute inset-3.5 lg:inset-4">
+                  <div className="absolute inset-2 lg:inset-3.5 xl:inset-4">
                     <Image
                       src={buyer.src}
                       alt={buyer.name}
@@ -365,8 +365,8 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
           </div>
 
           {/* Right Live Spotlight + Export Legacy Panel */}
-          <div className="md:col-span-4 tonal-card p-6 lg:p-8 rounded-3xl flex flex-col justify-between gap-6">
-            <div ref={spotlightBodyRef} key={spotlightBuyer.id} className="flex flex-col gap-4">
+          <div className="md:col-span-4 tonal-card p-4 lg:p-6 xl:p-8 rounded-2xl lg:rounded-3xl flex flex-col justify-between gap-4 lg:gap-6">
+            <div ref={spotlightBodyRef} key={spotlightBuyer.id} className="flex flex-col gap-3 lg:gap-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="accent-text type-meta font-semibold">
                   Selected retail partner
@@ -378,8 +378,8 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
                 </div>
               </div>
 
-              <div className="relative block w-full bg-white rounded-2xl aspect-[2.4/1] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                <div className="absolute inset-4">
+              <div className="relative block w-full bg-white rounded-xl lg:rounded-2xl aspect-[2.4/1] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <div className="absolute inset-2.5 lg:inset-4">
                   <Image
                     src={spotlightBuyer.src}
                     alt={spotlightBuyer.name}
@@ -401,7 +401,7 @@ export const BuyersSlide: React.FC<SlideProps> = () => {
               </div>
             </div>
 
-            <div className="tonal-well p-4 rounded-2xl flex flex-col gap-1.5">
+            <div className="tonal-well p-3 lg:p-4 rounded-xl lg:rounded-2xl flex flex-col gap-1 lg:gap-1.5">
               <span className="ink-primary type-body font-semibold">
                 30+ years of export manufacturing
               </span>

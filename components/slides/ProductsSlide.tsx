@@ -196,7 +196,7 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-12 lg:px-16 xl:px-24 md:py-20 xl:py-24 flex flex-col gap-6 md:gap-10 xl:gap-12"
+        className="relative w-full px-4 py-10 md:px-10 lg:px-16 xl:px-24 md:py-20 flex flex-col gap-6 md:gap-10"
       >
         {/* Header */}
         <div
@@ -340,11 +340,11 @@ export const ProductsSlide: React.FC<SlideProps> = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-2.5 lg:gap-4">
                 {activeCategory.items.map((item) => (
                   <div
                     key={item}
-                    className="tonal-well px-4 py-4 rounded-2xl ink-primary type-body font-medium"
+                    className="tonal-well px-3 py-3 lg:px-4 lg:py-4 rounded-xl lg:rounded-2xl ink-primary type-body font-medium"
                   >
                     {item}
                   </div>

@@ -107,12 +107,10 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
           trigger: stageEl,
           start: "top top",
           end: () => {
-            if (isDesktop) {
-              return `+=${Math.round(window.innerHeight * 0.85)}`;
-            }
+            const baseRatio = isDesktop ? 0.85 : 0.68;
             const dist = Math.max(
-              window.innerHeight * 0.68,
-              window.innerHeight - stageEl.offsetHeight + 48
+              window.innerHeight * baseRatio,
+              window.innerHeight - stageEl.offsetHeight + 64
             );
             return `+=${Math.round(dist)}`;
           },
@@ -307,7 +305,7 @@ export const HeroIntroStage: React.FC<HeroIntroStageProps> = ({ children }) => {
     <div ref={outerRef} data-intro-outer className="relative w-full">
       <div
         ref={stageRef}
-        className="relative min-h-0 md:min-h-screen flex flex-col w-full"
+        className="relative min-h-0 flex flex-col w-full"
       >
         {children}
       </div>
