@@ -1,470 +1,681 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import Image from "next/image";
+import React, {
+  useRef,
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+} from "react";
 import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
-import { ImageIcon, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  PRODUCT_CATEGORIES,
+  PRODUCT_ITEMS,
+  PRODUCTS_BY_CATEGORY,
+  type ProductCategory,
+  type ProductCategoryId,
+  type ProductItem,
+} from "@/lib/productCatalog";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 interface SlideProps {
   isActive: boolean;
   onNext?: () => void;
 }
 
-interface FrameProps {
-  id: number;
-  label: string;
+const PREVIEW_COUNT_PER_CATEGORY = 4;
+
+const TAB_ITEMS: Array<{ id: ProductCategoryId; label: string; count: number }> = [
+  { id: "all", label: "All", count: PRODUCT_ITEMS.length },
+  ...PRODUCT_CATEGORIES.map((cat) => ({
+    id: cat.id,
+    label: cat.label,
+    count: PRODUCTS_BY_CATEGORY[cat.id].length,
+  })),
+];
+
+/**
+ * Lossless studio garment tile.
+ * Serves the exact original high-resolution JPG (zero re-compression) with native
+ * lazy loading, async decoding, explicit width/height (zero CLS), and smooth fade-in.
+ */
+const ProductCard: React.FC<{
+  item: ProductItem;
   aspectClass: string;
-  onSelect: (id: number) => void;
-  enableMobileReveal?: boolean;
-  eager?: boolean;
-  batchNew?: boolean;
-}
+  onSelect: (item: ProductItem) => void;
+  priority?: boolean;
+}> = ({ item, aspectClass, onSelect, priority = false }) => {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
 
-const PinterestFrameItem: React.FC<FrameProps> = ({
-  id,
-  label,
-  aspectClass,
-  onSelect,
-  enableMobileReveal = true,
-  eager = false,
-  batchNew = false,
-}) => {
-  const [imgSrc, setImgSrc] = useState<string>(`/Product Images/${id}.webp`);
-  const [hasError, setHasError] = useState(false);
-
-  const handleError = () => {
-    if (imgSrc.endsWith(".webp")) {
-      setImgSrc(`/Product Images/${id}.png`);
-    } else {
-      setHasError(true);
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
     }
-  };
+  }, [item.src]);
 
   return (
     <button
       type="button"
-      {...(enableMobileReveal ? { "data-reveal": true } : {})}
-      {...(batchNew ? { "data-batch-new": String(id) } : {})}
-      onClick={() => onSelect(id)}
-      className={`catalog-frame-card group relative block w-full ${aspectClass} rounded-xl md:rounded-2xl overflow-hidden select-none border-0 md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer`}
+      onClick={() => onSelect(item)}
+      aria-label={`Inspect ${item.title} (${item.categoryLabel})`}
+      className="group flex flex-col w-full text-left cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none active:scale-[0.985] transition-transform"
     >
-      {!hasError ? (
-        <div className="absolute inset-1.5 md:inset-2.5 rounded-lg overflow-hidden">
-          <Image
-            src={imgSrc}
-            alt={label}
-            fill
-            unoptimized
-            loading={eager ? "eager" : "lazy"}
+      <div
+        className={`catalog-studio-card relative w-full ${aspectClass} rounded-2xl overflow-hidden md:group-hover:-translate-y-1`}
+      >
+        {/* Subtle neutral loading shimmer underneath image until decoded */}
+        {!loaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#f6f5f2] transition-opacity duration-300"
+          />
+        )}
+
+        <div className="absolute inset-2.5 sm:inset-3 md:inset-4 flex items-center justify-center">
+          <img
+            ref={imgRef}
+            src={item.src}
+            alt={item.title}
+            width={item.width}
+            height={item.height}
+            loading={priority ? "eager" : "lazy"}
             decoding="async"
-            onError={handleError}
-            sizes="(max-width: 768px) 33vw, 15vw"
-            className="object-contain object-center"
+            draggable={false}
+            onLoad={() => setLoaded(true)}
+            className={`max-w-full max-h-full w-auto h-auto object-contain select-none transition-all duration-500 ease-out md:group-hover:scale-[1.035] ${
+              loaded ? "opacity-100" : "opacity-0"
+            }`}
           />
         </div>
-      ) : (
-        <div className="absolute inset-1.5 md:inset-2.5 rounded-lg bg-[#eef1f6] flex flex-col items-center justify-center text-center p-1">
-          <ImageIcon className="w-4 h-4 text-slate-400 mb-1" strokeWidth={1.5} />
-          <span className="text-[10px] font-medium text-slate-500">
-            {label}
-          </span>
-        </div>
-      )}
+      </div>
+
+      {/* Minimal Borderless Caption */}
+      <div className="pt-2.5 px-1 flex items-baseline justify-between gap-2">
+        <span className="ink-primary text-xs sm:text-[13px] md:text-sm font-medium leading-snug truncate">
+          {item.title}
+        </span>
+        <span className="ink-muted text-[10px] sm:text-[11px] font-medium tabular-nums shrink-0">
+          {String(item.indexInCategory).padStart(2, "0")}
+        </span>
+      </div>
     </button>
   );
 };
 
-const LightboxImage: React.FC<{ id: number; label: string }> = ({
-  id,
-  label,
-}) => {
-  const [src, setSrc] = useState(`/Product Images/${id}.webp`);
-  const [failed, setFailed] = useState(false);
+/**
+ * Full-resolution interactive inspector dialog using native <dialog>,
+ * light-dismiss (closedby="any" + Safari fallback), scroll containment,
+ * and click-to-zoom 1x/2x fabric texture loupe.
+ */
+const ProductLightbox: React.FC<{
+  items: ProductItem[];
+  activeIndex: number | null;
+  onClose: () => void;
+  onNavigate: (nextIndex: number) => void;
+}> = ({ items, activeIndex, onClose, onNavigate }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  const currentItem =
+    activeIndex !== null && items[activeIndex] ? items[activeIndex] : null;
+
+  // Open / close native top-layer modal dialog
   useEffect(() => {
-    setSrc(`/Product Images/${id}.webp`);
-    setFailed(false);
-  }, [id]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-  if (failed) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 gap-2">
-        <ImageIcon className="w-8 h-8" strokeWidth={1.5} />
-        <span className="text-xs font-medium">{label}</span>
-      </div>
-    );
-  }
+    if (currentItem) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [currentItem]);
+
+  // Reset zoom & fade state when switching items, prefetch adjacent originals only
+  useEffect(() => {
+    setIsZoomed(false);
+    setZoomOrigin({ x: 50, y: 50 });
+    const el = imgRef.current;
+    setImgLoaded(Boolean(el && el.complete && el.naturalWidth > 0));
+
+    if (activeIndex === null || typeof window === "undefined") return;
+    const neighbors = [items[activeIndex - 1], items[activeIndex + 1]].filter(
+      Boolean
+    ) as ProductItem[];
+    neighbors.forEach((n) => {
+      const pre = new window.Image();
+      pre.decoding = "async";
+      pre.src = n.src;
+    });
+  }, [activeIndex, items]);
+
+  // Safari fallback for closedby="any" light dismiss
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+
+    const onClick = (event: MouseEvent) => {
+      if (event.target !== dialog) return;
+      const rect = contentRef.current?.getBoundingClientRect();
+      if (
+        rect &&
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      ) {
+        return;
+      }
+      dialog.close();
+    };
+
+    dialog.addEventListener("click", onClick);
+    return () => dialog.removeEventListener("click", onClick);
+  }, []);
+
+  // Arrow-key browsing while modal is open (Esc is handled natively by <dialog>)
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft" && activeIndex > 0) {
+        e.preventDefault();
+        onNavigate(activeIndex - 1);
+      } else if (e.key === "ArrowRight" && activeIndex < items.length - 1) {
+        e.preventDefault();
+        onNavigate(activeIndex + 1);
+      } else if (e.key === "+" || e.key === "=") {
+        setIsZoomed(true);
+      } else if (e.key === "-") {
+        setIsZoomed(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, items.length, onNavigate]);
+
+  const updateOriginFromPointer = (clientX: number, clientY: number) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    setZoomOrigin({ x, y });
+  };
+
+  const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isZoomed) {
+      updateOriginFromPointer(e.clientX, e.clientY);
+      setIsZoomed(true);
+    } else {
+      setIsZoomed(false);
+    }
+  };
+
+  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isZoomed) return;
+    updateOriginFromPointer(e.clientX, e.clientY);
+  };
+
+  const canPrev = activeIndex !== null && activeIndex > 0;
+  const canNext = activeIndex !== null && activeIndex < items.length - 1;
 
   return (
-    <Image
-      src={src}
-      alt={label}
-      fill
-      unoptimized
-      onError={() => {
-        if (src.endsWith(".webp")) {
-          setSrc(`/Product Images/${id}.png`);
-        } else {
-          setFailed(true);
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: "any" } as Record<string, string>)}
+      aria-label={currentItem ? `${currentItem.title} preview` : "Garment preview"}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) {
+          dialogRef.current?.close();
         }
       }}
-      sizes="(max-width: 768px) 92vw, 520px"
-      className="object-contain object-center p-4"
-    />
+      className="catalog-dialog z-[9990]"
+    >
+      {currentItem && (
+        <div
+          ref={contentRef}
+          className="relative w-full max-w-2xl px-4 py-6 sm:px-6 flex flex-col items-center gap-3.5 mobile-scale-in"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Top Bar */}
+          <div className="w-full flex items-center justify-between gap-3 px-0.5">
+            <div className="min-w-0 flex items-center gap-2.5">
+              <span className="accent-tint px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0">
+                {currentItem.categoryLabel}
+              </span>
+              <span className="ink-primary text-sm md:text-base font-semibold truncate">
+                {currentItem.title}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                aria-label={isZoomed ? "Zoom out" : "Zoom in to inspect texture"}
+                aria-pressed={isZoomed}
+                onClick={() => setIsZoomed((prev) => !prev)}
+                className="tonal-well w-9 h-9 rounded-full flex items-center justify-center ink-primary border-0 active:scale-95 transition-transform cursor-pointer"
+              >
+                {isZoomed ? (
+                  <ZoomOut className="w-4 h-4" strokeWidth={1.6} />
+                ) : (
+                  <ZoomIn className="w-4 h-4" strokeWidth={1.6} />
+                )}
+              </button>
+
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => dialogRef.current?.close()}
+                className="tonal-well w-9 h-9 rounded-full flex items-center justify-center ink-primary border-0 active:scale-95 transition-transform cursor-pointer"
+              >
+                <X className="w-4 h-4" strokeWidth={1.7} />
+              </button>
+            </div>
+          </div>
+
+          {/* Pure White Studio Stage with Click-to-Zoom Loupe */}
+          <div
+            ref={stageRef}
+            onClick={handleStageClick}
+            onMouseMove={handleStageMove}
+            className={`catalog-studio-card relative w-full h-[62dvh] max-h-[640px] rounded-2xl md:rounded-3xl overflow-hidden flex items-center justify-center p-4 sm:p-6 select-none ${
+              isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+            }`}
+          >
+            <img
+              ref={imgRef}
+              src={currentItem.src}
+              alt={currentItem.title}
+              width={currentItem.width}
+              height={currentItem.height}
+              decoding="async"
+              draggable={false}
+              onLoad={() => setImgLoaded(true)}
+              style={{
+                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                transform: isZoomed ? "scale(2.15)" : "scale(1)",
+              }}
+              className={`max-w-full max-h-full w-auto h-auto object-contain will-change-transform ${
+                isZoomed ? "transition-none" : "transition-[transform,opacity] duration-300"
+              } ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+            />
+          </div>
+
+          {/* Bottom Controls */}
+          <div className="w-full flex items-center justify-between gap-4 px-0.5">
+            <span className="ink-muted text-xs font-medium tabular-nums">
+              {String((activeIndex ?? 0) + 1).padStart(2, "0")} /{" "}
+              {String(items.length).padStart(2, "0")}
+            </span>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                aria-label="Previous garment"
+                disabled={!canPrev}
+                onClick={() => canPrev && onNavigate((activeIndex ?? 0) - 1)}
+                className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center ink-primary border-0 active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" strokeWidth={1.6} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next garment"
+                disabled={!canNext}
+                onClick={() => canNext && onNavigate((activeIndex ?? 0) + 1)}
+                className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center ink-primary border-0 active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" strokeWidth={1.6} />
+              </button>
+            </div>
+
+            <span className="hidden sm:inline ink-muted text-[11px] font-medium whitespace-nowrap">
+              {isZoomed ? "Move to inspect texture" : "Click image to zoom"}
+            </span>
+          </div>
+        </div>
+      )}
+    </dialog>
   );
 };
 
 export const CatalogSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const desktopMarqueeRef = useRef<HTMLDivElement>(null);
-  const mobileGridRef = useRef<HTMLDivElement>(null);
-  const batchStartIdRef = useRef<number>(Number.POSITIVE_INFINITY);
+  const gridContainerRef = useRef<HTMLDivElement>(null);
+  const tabScrollerRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const [visibleCount, setVisibleCount] = useState(27);
-  const [initialRevealCap, setInitialRevealCap] = useState(27);
-  const [animatedCutoffId, setAnimatedCutoffId] = useState(27);
-  const [isMobile, setIsMobile] = useState(false);
-  const [selectedLookId, setSelectedLookId] = useState<number | null>(null);
-  const [isDesktopMarqueePaused, setIsDesktopMarqueePaused] = useState(true);
-  const [preloadLookbook, setPreloadLookbook] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<ProductCategoryId>("all");
+  const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(
+    null
+  );
 
   useMobileReveal(containerRef);
 
-  // Pause desktop 3-row lookbook marquee when offscreen & defer 160-image decode until near viewport
+  // Fallback scroll-edge fade detection for browsers without scroll-driven animations
   useEffect(() => {
-    const slideEl = containerRef.current;
-    const marqueeEl = desktopMarqueeRef.current;
-    if (!slideEl || typeof IntersectionObserver === "undefined") {
-      setIsDesktopMarqueePaused(false);
-      setPreloadLookbook(true);
-      return;
-    }
+    const scroller = tabScrollerRef.current;
+    if (!scroller || typeof window === "undefined") return;
+    if (CSS.supports("animation-timeline", "scroll()")) return;
 
-    const preloadObserver = new IntersectionObserver(
+    const first = scroller.firstElementChild;
+    const last = scroller.lastElementChild;
+    if (!first || !last) return;
+
+    const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setPreloadLookbook(true);
-          preloadObserver.disconnect();
+        for (const { target, intersectionRatio } of entries) {
+          scroller.classList.toggle(
+            target === first ? "more-start" : "more-end",
+            intersectionRatio < 1
+          );
         }
       },
-      { rootMargin: "900px 0px" }
+      { root: scroller, threshold: 1, rootMargin: "1px" }
     );
-    preloadObserver.observe(slideEl);
 
-    let pauseObserver: IntersectionObserver | null = null;
-    if (marqueeEl) {
-      pauseObserver = new IntersectionObserver(
-        (entries) => {
-          setIsDesktopMarqueePaused(!entries.some((e) => e.isIntersecting));
-        },
-        { rootMargin: "250px 0px" }
-      );
-      pauseObserver.observe(marqueeEl);
-    }
-
-    return () => {
-      preloadObserver.disconnect();
-      pauseObserver?.disconnect();
-    };
+    observer.observe(first);
+    observer.observe(last);
+    return () => observer.disconnect();
   }, []);
 
+  // Gentle fade-in transition when switching categories (respects reduced motion)
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    checkMobile();
-    if (window.innerWidth < 768) {
-      setVisibleCount(12);
-      setInitialRevealCap(12);
-      setAnimatedCutoffId(12);
-    }
-
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  // Animate ONLY newly appended Load More cards on mobile without touching already-loaded ones
-  useEffect(() => {
-    const grid = mobileGridRef.current;
-    if (!grid || typeof window === "undefined") return;
-    if (visibleCount <= batchStartIdRef.current) return;
-
-    const newCards = Array.from(
-      grid.querySelectorAll<HTMLElement>("[data-batch-new]")
-    ).sort((a, b) => {
-      const idA = Number(a.getAttribute("data-batch-new") ?? 0);
-      const idB = Number(b.getAttribute("data-batch-new") ?? 0);
-      return idA - idB;
-    });
-
-    if (newCards.length === 0) return;
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reducedMotion) {
-      newCards.forEach((el) => el.removeAttribute("data-batch-new"));
-      return;
-    }
+    const el = gridContainerRef.current;
+    if (!el || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const tween = gsap.fromTo(
-      newCards,
-      { autoAlpha: 0, y: 26, scale: 0.94 },
+      el,
+      { autoAlpha: 0, y: 12 },
       {
         autoAlpha: 1,
         y: 0,
-        scale: 1,
-        duration: 0.72,
-        stagger: 0.04,
+        duration: 0.42,
         ease: "expo.out",
         clearProps: "transform",
         overwrite: "auto",
-        onComplete: () => {
-          newCards.forEach((el) => el.removeAttribute("data-batch-new"));
-        },
       }
     );
 
     return () => {
       tween.kill();
     };
-  }, [visibleCount]);
+  }, [activeCategory]);
 
-  const totalFrames = Array.from({ length: 80 }, (_, i) => ({
-    id: i + 1,
-    label: `Look ${String(i + 1).padStart(2, "0")}`,
-  }));
+  const activeCategoryMeta: ProductCategory | null = useMemo(() => {
+    if (activeCategory === "all") return null;
+    return PRODUCT_CATEGORIES.find((c) => c.id === activeCategory) ?? null;
+  }, [activeCategory]);
 
-  const desktopFrameRows = [
-    totalFrames.slice(0, 27),
-    totalFrames.slice(27, 54),
-    totalFrames.slice(54, 80),
-  ];
+  const activeGridItems: ProductItem[] = useMemo(() => {
+    if (activeCategory === "all") return PRODUCT_ITEMS;
+    return PRODUCTS_BY_CATEGORY[activeCategory];
+  }, [activeCategory]);
 
-  const visibleFrames = totalFrames.slice(0, visibleCount);
-  const lightboxTotalCount = isMobile ? visibleFrames.length : totalFrames.length;
+  const handleSelectCategory = useCallback(
+    (categoryId: ProductCategoryId, scrollToTop = false) => {
+      setActiveCategory(categoryId);
+      setActiveLightboxIndex(null);
 
-  useEffect(() => {
-    if (selectedLookId === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedLookId(null);
-      if (e.key === "ArrowLeft") {
-        setSelectedLookId((prev) => (prev && prev > 1 ? prev - 1 : prev));
+      const idx = TAB_ITEMS.findIndex((t) => t.id === categoryId);
+      const tabBtn = tabButtonRefs.current[idx];
+      if (tabBtn) {
+        tabBtn.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+          behavior: "smooth",
+        });
       }
-      if (e.key === "ArrowRight") {
-        setSelectedLookId((prev) =>
-          prev && prev < lightboxTotalCount ? prev + 1 : prev
-        );
+
+      if (scrollToTop && containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        if (rect.top < 0) {
+          containerRef.current.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedLookId, lightboxTotalCount]);
+    },
+    []
+  );
 
-  const aspectPatterns = [
-    ["aspect-[3/4.2]", "aspect-[3/4]", "aspect-[2/3]", "aspect-[4/5]"],
-    ["aspect-[2/3]", "aspect-[4/5]", "aspect-[3/4.2]", "aspect-[3/4]"],
-    ["aspect-[3/4]", "aspect-[2/3]", "aspect-[4/5]", "aspect-[3/4.2]"],
-    ["aspect-[4/5]", "aspect-[3/4.2]", "aspect-[3/4]", "aspect-[2/3]"],
-    ["aspect-[3/4.2]", "aspect-[2/3]", "aspect-[3/4]", "aspect-[4/5]"],
-    ["aspect-[2/3]", "aspect-[3/4.2]", "aspect-[4/5]", "aspect-[3/4]"],
-    ["aspect-[3/4]", "aspect-[4/5]", "aspect-[2/3]", "aspect-[3/4.2]"],
-    ["aspect-[4/5]", "aspect-[3/4]", "aspect-[3/4.2]", "aspect-[2/3]"],
-    ["aspect-[3/4.2]", "aspect-[4/5]", "aspect-[2/3]", "aspect-[3/4]"],
-  ];
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % TAB_ITEMS.length;
+    else if (e.key === "ArrowLeft")
+      nextIdx = (idx - 1 + TAB_ITEMS.length) % TAB_ITEMS.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = TAB_ITEMS.length - 1;
 
-  const handleLoadMore = () => {
-    const increment = isMobile ? 12 : 27;
-    batchStartIdRef.current = visibleCount;
-    setAnimatedCutoffId(visibleCount);
-    setVisibleCount((prev) => Math.min(prev + increment, 80));
+    if (nextIdx === null) return;
+    e.preventDefault();
+    const nextTab = TAB_ITEMS[nextIdx];
+    handleSelectCategory(nextTab.id);
+    tabButtonRefs.current[nextIdx]?.focus();
   };
+
+  const handleOpenLightbox = useCallback(
+    (item: ProductItem) => {
+      const idx = activeGridItems.findIndex((p) => p.id === item.id);
+      if (idx !== -1) {
+        setActiveLightboxIndex(idx);
+      }
+    },
+    [activeGridItems]
+  );
 
   return (
     <AspectWrapper>
       <div
         ref={containerRef}
-        className="relative w-full px-4 py-10 md:px-0 md:py-20 flex flex-col gap-6 md:gap-10 overflow-visible"
+        className="relative w-full px-4 py-12 sm:px-6 md:px-10 lg:px-16 xl:px-24 md:py-24 flex flex-col gap-7 md:gap-11 overflow-visible"
       >
         {/* Header */}
         <div
           data-reveal
-          className="flex flex-col items-center text-center gap-1 md:gap-1.5 md:px-12 lg:px-16 xl:px-24"
+          className="flex flex-col items-center text-center gap-2 md:gap-2.5 max-w-2xl mx-auto"
         >
+          <span className="eyebrow-text text-[11px] md:text-xs font-semibold uppercase tracking-[0.14em]">
+            Product archive
+          </span>
           <h2
             data-desktop-split="words"
             className="title-text text-2xl sm:text-3xl type-h2 font-bold tracking-tight"
           >
             Garment lookbook
           </h2>
-          <span className="hidden md:block type-meta ink-muted tabular-nums">
-            80 signature garments, hover to pause or click to inspect
-          </span>
-          <span className="block md:hidden text-xs ink-muted tabular-nums">
-            Showing {visibleFrames.length} of 80 looks, tap any image to preview
-          </span>
+          <p className="ink-secondary text-xs sm:text-sm type-body max-w-xl">
+            82 high-resolution studio garments organized across 8 categories. Select
+            a type to browse or click any piece to inspect fabric texture.
+          </p>
         </div>
 
-        {/* Desktop 3-Row Infinite Loop Marquee (Rows 1 & 3 from Right, Row 2 from Left) */}
-        <div
-          ref={desktopMarqueeRef}
-          data-marquee-paused={isDesktopMarqueePaused ? "true" : "false"}
-          className="hidden md:flex flex-col gap-3 w-full"
-        >
-          {desktopFrameRows.map((rowFrames, rowIdx) => {
-            const fromLeft = rowIdx === 1;
-            return (
-              <div
-                key={rowIdx}
-                className="catalog-marquee-row w-full overflow-hidden py-0.5 select-none"
-              >
-                <div
-                  className={`flex w-max will-change-transform [backface-visibility:hidden] ${
-                    fromLeft ? "catalog-marquee-right" : "catalog-marquee-left"
+        {/* Single-Row Accessible Category Tab Strip (Zero Borders, Zero Dots) */}
+        <div data-reveal className="w-full flex justify-center">
+          <div
+            ref={tabScrollerRef}
+            role="tablist"
+            aria-label="Filter garment categories"
+            className="catalog-tablist-scroller flex items-center gap-1.5 sm:gap-2 max-w-full px-1 py-1"
+          >
+            {TAB_ITEMS.map((tab, idx) => {
+              const isSelected = activeCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabButtonRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => handleSelectCategory(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  style={{ scrollSnapAlign: "start" }}
+                  className={`flex-none inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer border-0 transition-all duration-200 active:scale-[0.96] ${
+                    isSelected
+                      ? "accent-bg shadow-md"
+                      : "tonal-well ink-secondary hover:opacity-85"
                   }`}
                 >
-                  {[...rowFrames, ...rowFrames].map((frame, dupIdx) => (
-                    <div
-                      key={`${rowIdx}-${frame.id}-${dupIdx}`}
-                      className="catalog-frame-slot px-1.5 lg:px-2 select-none"
-                    >
-                      <PinterestFrameItem
-                        id={frame.id}
-                        label={frame.label}
-                        aspectClass="catalog-frame-ratio"
-                        enableMobileReveal={false}
-                        eager={preloadLookbook}
-                        onSelect={setSelectedLookId}
-                      />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[10px] sm:text-[11px] tabular-nums ${
+                      isSelected ? "opacity-80" : "opacity-60"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Categorized Display Area */}
+        <div
+          ref={gridContainerRef}
+          role="tabpanel"
+          aria-label={
+            activeCategoryMeta
+              ? `${activeCategoryMeta.label} garments`
+              : "All garment categories"
+          }
+          className="w-full"
+        >
+          {activeCategory === "all" ? (
+            /* ALL VIEW: 8 Art-Directed Category Shelves (4 Balanced Pieces Each) */
+            <div className="flex flex-col gap-12 md:gap-16">
+              {PRODUCT_CATEGORIES.map((category, catIdx) => {
+                const allItems = PRODUCTS_BY_CATEGORY[category.id];
+                const previewItems = allItems.slice(0, PREVIEW_COUNT_PER_CATEGORY);
+                const isDeferred = catIdx > 0;
+
+                return (
+                  <div
+                    key={category.id}
+                    style={
+                      isDeferred
+                        ? ({
+                            "--shelf-intrinsic-h": category.intrinsicHeightHint,
+                          } as React.CSSProperties)
+                        : undefined
+                    }
+                    className={`flex flex-col gap-4 md:gap-5 ${
+                      isDeferred ? "catalog-shelf-deferred" : ""
+                    }`}
+                  >
+                    {/* Shelf Header */}
+                    <div className="flex items-end justify-between gap-4 px-0.5">
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <div className="flex items-baseline gap-2.5">
+                          <h3 className="title-text text-lg sm:text-xl md:text-2xl font-semibold tracking-tight">
+                            {category.label}
+                          </h3>
+                          <span className="ink-muted text-xs font-medium tabular-nums">
+                            {allItems.length} styles
+                          </span>
+                        </div>
+                        <p className="ink-secondary text-xs sm:text-[13px] truncate">
+                          {category.description}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectCategory(category.id, true)}
+                        className="tonal-card inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold accent-text whitespace-nowrap shrink-0 cursor-pointer hover:opacity-85 active:scale-[0.97] transition-all"
+                      >
+                        <span>View all {allItems.length}</span>
+                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
+                      </button>
                     </div>
+
+                    {/* Balanced 2x2 Mobile / 4x1 Desktop Studio Grid */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                      {previewItems.map((item) => (
+                        <ProductCard
+                          key={item.id}
+                          item={item}
+                          aspectClass={category.cardAspectClass}
+                          onSelect={handleOpenLightbox}
+                          priority={false}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* CATEGORY VIEW: Complete Studio Grid for Selected Type */
+            activeCategoryMeta && (
+              <div className="flex flex-col gap-5 md:gap-7">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-0.5">
+                  <div className="flex flex-col gap-0.5">
+                    <h3 className="title-text text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight">
+                      {activeCategoryMeta.label}
+                    </h3>
+                    <p className="ink-secondary text-xs sm:text-sm">
+                      {activeCategoryMeta.description}
+                    </p>
+                  </div>
+                  <span className="ink-muted text-xs font-medium tabular-nums">
+                    Showing all {activeGridItems.length} studio pieces
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+                  {activeGridItems.map((item, idx) => (
+                    <ProductCard
+                      key={item.id}
+                      item={item}
+                      aspectClass={activeCategoryMeta.cardAspectClass}
+                      onSelect={handleOpenLightbox}
+                      priority={idx < 4}
+                    />
                   ))}
                 </div>
               </div>
-            );
-          })}
+            )
+          )}
         </div>
-
-        {/* Mobile 3-Column Masonry Lookbook */}
-        <div
-          ref={mobileGridRef}
-          className="grid md:hidden grid-cols-3 gap-2.5 w-full items-start"
-        >
-          {Array.from({ length: 3 }, (_, colIdx) => (
-            <div key={colIdx} className="flex flex-col gap-2.5 w-full">
-              {visibleFrames
-                .filter((_, idx) => idx % 3 === colIdx)
-                .map((frame, itemIdx) => {
-                  const patterns = aspectPatterns[colIdx];
-                  const aspect = patterns[itemIdx % patterns.length];
-                  const isNewlyLoaded = frame.id > animatedCutoffId;
-                  return (
-                    <PinterestFrameItem
-                      key={frame.id}
-                      id={frame.id}
-                      label={frame.label}
-                      aspectClass={aspect}
-                      enableMobileReveal={frame.id <= initialRevealCap}
-                      batchNew={isNewlyLoaded}
-                      eager={preloadLookbook}
-                      onSelect={setSelectedLookId}
-                    />
-                  );
-                })}
-            </div>
-          ))}
-        </div>
-
-        {/* Load More Button (Mobile Only) */}
-        {visibleCount < 80 && (
-          <div data-reveal className="pt-1 flex md:hidden justify-center">
-            <button
-              type="button"
-              onClick={handleLoadMore}
-              className="accent-bg inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm border-0 active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <span>Load more</span>
-              <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* Full-Screen Borderless Lookbook Lightbox (Desktop & Mobile) */}
-      {selectedLookId !== null &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            className="lightbox-backdrop fixed inset-0 z-[9990] backdrop-blur-md flex flex-col items-center justify-center p-4 mobile-scale-in"
-            onClick={() => setSelectedLookId(null)}
-          >
-            <div
-              className="relative w-full max-w-sm md:max-w-md flex flex-col items-center gap-3"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="w-full flex items-center justify-between px-1">
-                <span className="ink-primary text-xs md:text-sm font-semibold tabular-nums">
-                  Look {String(selectedLookId).padStart(2, "0")} / {selectedLookId} of{" "}
-                  {lightboxTotalCount}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Close preview"
-                  onClick={() => setSelectedLookId(null)}
-                  className="tonal-well w-9 h-9 rounded-full flex items-center justify-center border-0 active:scale-95 transition-transform cursor-pointer"
-                >
-                  <X className="w-4 h-4" strokeWidth={1.5} />
-                </button>
-              </div>
-
-              <div className="tonal-card relative w-full aspect-[3/4] max-h-[68dvh] rounded-2xl overflow-hidden shadow-xl">
-                <LightboxImage
-                  id={selectedLookId}
-                  label={`Look ${String(selectedLookId).padStart(2, "0")}`}
-                />
-              </div>
-
-              <div className="flex flex-col items-center gap-2 pt-1">
-                <div className="flex items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    aria-label="Previous look"
-                    disabled={selectedLookId <= 1}
-                    onClick={() =>
-                      setSelectedLookId((prev) =>
-                        prev && prev > 1 ? prev - 1 : prev
-                      )
-                    }
-                    className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next look"
-                    disabled={selectedLookId >= lightboxTotalCount}
-                    onClick={() =>
-                      setSelectedLookId((prev) =>
-                        prev && prev < lightboxTotalCount ? prev + 1 : prev
-                      )
-                    }
-                    className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center border-0 active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
-                  </button>
-                </div>
-                <span className="hidden md:block text-[11px] type-meta ink-muted">
-                  Esc to close / Arrow keys to browse
-                </span>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {/* Native Modal Lightbox with Texture Loupe Zoom */}
+      <ProductLightbox
+        items={activeGridItems}
+        activeIndex={activeLightboxIndex}
+        onClose={() => setActiveLightboxIndex(null)}
+        onNavigate={setActiveLightboxIndex}
+      />
     </AspectWrapper>
   );
 };
