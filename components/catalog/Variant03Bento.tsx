@@ -219,7 +219,7 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
         style={{ overflowAnchor: "none" }}
         className="flex flex-col gap-3 w-full"
       >
-        {PRODUCT_CATEGORIES.map((cat, idx) => {
+        {PRODUCT_CATEGORIES.map((cat) => {
           const items = PRODUCTS_BY_CATEGORY[cat.id];
           const isExpanded = mobileExpanded.includes(cat.id);
           const fan = items.slice(0, 3);
@@ -233,23 +233,14 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
                 type="button"
                 aria-expanded={isExpanded}
                 onClick={() => toggleMobileCat(cat.id)}
-                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer border-0 bg-transparent"
+                className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer border-0 bg-transparent"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className={`text-lg font-bold tabular-nums tracking-tight shrink-0 ${
-                      isExpanded ? "accent-text" : "ink-muted"
-                    }`}
-                  >
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="title-text text-base font-semibold leading-tight truncate">
-                      {cat.label}
-                    </div>
-                    <div className="ink-muted text-[11px] font-medium tabular-nums">
-                      {items.length} studio styles
-                    </div>
+                <div className="min-w-0">
+                  <div className="title-text text-[1.05rem] font-semibold leading-tight truncate">
+                    {cat.label}
+                  </div>
+                  <div className="ink-muted text-[11px] font-medium tabular-nums mt-0.5">
+                    {items.length} studio styles
                   </div>
                 </div>
 
@@ -292,7 +283,7 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
                   gridTemplateRows: isExpanded ? "1fr" : "0fr",
                   transition: "grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
-                className="grid"
+                className="grid rounded-b-3xl overflow-hidden"
               >
                 <div className="overflow-hidden min-h-0">
                   <div
