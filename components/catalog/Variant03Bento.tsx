@@ -192,7 +192,15 @@ const MobileSpotlightGallery: React.FC<{
 export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
   const isMobile = useViewportIsMobile();
   const [openCat, setOpenCat] = useState<SpecificCatId>("tops");
+  // Independent mobile expand state so opening a lower category NEVER collapses one above it and jumps upward
+  const [mobileExpanded, setMobileExpanded] = useState<SpecificCatId[]>(["tops"]);
   const drawerRef = useRef<HTMLDivElement>(null);
+
+  const toggleMobileCat = (id: SpecificCatId) => {
+    setMobileExpanded((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const openItems = useMemo(() => PRODUCTS_BY_CATEGORY[openCat], [openCat]);
   const openMeta = useMemo(
@@ -207,21 +215,24 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
      ────────────────────────────────────────────────────────── */
   if (isMobile) {
     return (
-      <div className="flex flex-col gap-3 w-full">
+      <div
+        style={{ overflowAnchor: "none" }}
+        className="flex flex-col gap-3 w-full"
+      >
         {PRODUCT_CATEGORIES.map((cat, idx) => {
           const items = PRODUCTS_BY_CATEGORY[cat.id];
-          const isExpanded = openCat === cat.id;
+          const isExpanded = mobileExpanded.includes(cat.id);
           const fan = items.slice(0, 3);
 
           return (
             <div
               key={cat.id}
-              className="tonal-card rounded-3xl overflow-hidden transition-all"
+              className="tonal-card rounded-3xl overflow-hidden transition-all duration-500"
             >
               <button
                 type="button"
                 aria-expanded={isExpanded}
-                onClick={() => setOpenCat(cat.id)}
+                onClick={() => toggleMobileCat(cat.id)}
                 className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer border-0 bg-transparent"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -244,28 +255,30 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
 
                 {/* Overlapping 3-Piece Fan Preview */}
                 <div className="flex items-center gap-2 shrink-0">
-                  {!isExpanded && (
-                    <div className="relative flex items-center h-12 w-24">
-                      {fan.map((it, fIdx) => (
-                        <div
-                          key={it.id}
-                          style={{
-                            right: `${(2 - fIdx) * 18}px`,
-                            transform: `rotate(${(fIdx - 1) * 8}deg)`,
-                            zIndex: fIdx + 1,
-                          }}
-                          className="absolute w-11 h-12 rounded-lg bg-white shadow-sm flex items-center justify-center p-1"
-                        >
-                          <StudioImage
-                            item={it}
-                            className="max-w-full max-h-full w-auto h-auto object-contain"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <div
+                    className={`relative flex items-center h-12 w-24 transition-opacity duration-500 ${
+                      isExpanded ? "opacity-0 pointer-events-none" : "opacity-100"
+                    }`}
+                  >
+                    {fan.map((it, fIdx) => (
+                      <div
+                        key={it.id}
+                        style={{
+                          right: `${(2 - fIdx) * 18}px`,
+                          transform: `rotate(${(fIdx - 1) * 8}deg)`,
+                          zIndex: fIdx + 1,
+                        }}
+                        className="absolute w-11 h-12 rounded-lg bg-white shadow-sm flex items-center justify-center p-1"
+                      >
+                        <StudioImage
+                          item={it}
+                          className="max-w-full max-h-full w-auto h-auto object-contain"
+                        />
+                      </div>
+                    ))}
+                  </div>
                   <ChevronDown
-                    className={`w-4 h-4 ink-secondary transition-transform duration-300 ${
+                    className={`w-4 h-4 ink-secondary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isExpanded ? "rotate-180" : ""
                     }`}
                     strokeWidth={1.8}
@@ -273,26 +286,43 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
                 </div>
               </button>
 
-              {isExpanded && (
-                <div className="pb-4 pt-1 flex flex-col gap-3">
-                  <div className="px-4 ink-secondary text-xs text-center">
-                    {cat.description}
+              {/* Smooth Slow Downward Reveal using CSS grid-template-rows */}
+              <div
+                style={{
+                  gridTemplateRows: isExpanded ? "1fr" : "0fr",
+                  transition: "grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+                className="grid"
+              >
+                <div className="overflow-hidden min-h-0">
+                  <div
+                    style={{
+                      opacity: isExpanded ? 1 : 0,
+                      transform: isExpanded ? "translateY(0px)" : "translateY(-10px)",
+                      transition:
+                        "opacity 520ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                    className="pb-4 pt-1 flex flex-col gap-3"
+                  >
+                    <div className="px-4 ink-secondary text-xs text-center">
+                      {cat.description}
+                    </div>
+                    <MobileSpotlightGallery
+                      key={cat.id}
+                      items={items}
+                      aspectClass={cat.cardAspectClass}
+                      stageHeightClass={
+                        cat.id === "shorts"
+                          ? "h-[52vw] min-h-[195px] max-h-[240px]"
+                          : cat.id === "dresses" || cat.id === "joggers"
+                          ? "h-[76vw] min-h-[285px] max-h-[345px]"
+                          : "h-[64vw] min-h-[245px] max-h-[300px]"
+                      }
+                      onInspect={onInspect}
+                    />
                   </div>
-                  <MobileSpotlightGallery
-                    key={cat.id}
-                    items={items}
-                    aspectClass={cat.cardAspectClass}
-                    stageHeightClass={
-                      cat.id === "shorts"
-                        ? "h-[52vw] min-h-[195px] max-h-[240px]"
-                        : cat.id === "dresses" || cat.id === "joggers"
-                        ? "h-[76vw] min-h-[285px] max-h-[345px]"
-                        : "h-[64vw] min-h-[245px] max-h-[300px]"
-                    }
-                    onInspect={onInspect}
-                  />
                 </div>
-              )}
+              </div>
             </div>
           );
         })}

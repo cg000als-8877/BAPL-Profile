@@ -33,9 +33,18 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
   const desktopCardRef = useRef<HTMLDivElement>(null);
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [openSection, setOpenSection] = useState<
-    "corporate" | "licenses" | null
-  >("corporate");
+  const [openSections, setOpenSections] = useState<
+    Array<"corporate" | "licenses">
+  >(["corporate"]);
+
+  const toggleSection = (key: "corporate" | "licenses") => {
+    setOpenSections((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
+    );
+  };
+
+  const isCorporateOpen = openSections.includes("corporate");
+  const isLicensesOpen = openSections.includes("licenses");
 
   useMobileReveal(containerRef);
 
@@ -127,16 +136,15 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
           className="tonal-card p-5 md:p-9 xl:p-10 rounded-2xl md:rounded-3xl w-full select-text"
         >
           {/* Mobile Compact Expandable Sections Inside One Single Card */}
-          <div className="flex md:hidden flex-col gap-3">
+          <div
+            style={{ overflowAnchor: "none" }}
+            className="flex md:hidden flex-col gap-3"
+          >
             <div className="tonal-well rounded-xl overflow-hidden">
               <button
                 type="button"
-                onClick={() =>
-                  setOpenSection(
-                    openSection === "corporate" ? null : "corporate"
-                  )
-                }
-                aria-expanded={openSection === "corporate"}
+                onClick={() => toggleSection("corporate")}
+                aria-expanded={isCorporateOpen}
                 className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left"
               >
                 <div>
@@ -148,22 +156,30 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 accent-text shrink-0 transition-transform duration-300 ${
-                    openSection === "corporate" ? "rotate-180" : "rotate-0"
+                  className={`w-4 h-4 accent-text shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isCorporateOpen ? "rotate-180" : "rotate-0"
                   }`}
                   strokeWidth={1.75}
                 />
               </button>
 
               <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  openSection === "corporate"
-                    ? "grid-rows-[1fr] opacity-100"
-                    : "grid-rows-[0fr] opacity-0"
-                }`}
+                style={{
+                  gridTemplateRows: isCorporateOpen ? "1fr" : "0fr",
+                  transition: "grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+                className="grid"
               >
-                <div className="overflow-hidden">
-                  <div className="px-3 pb-3 space-y-1">
+                <div className="overflow-hidden min-h-0">
+                  <div
+                    style={{
+                      opacity: isCorporateOpen ? 1 : 0,
+                      transform: isCorporateOpen ? "translateY(0px)" : "translateY(-10px)",
+                      transition:
+                        "opacity 520ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                    className="px-3 pb-3 space-y-1"
+                  >
                     {CORPORATE_ITEMS.map((item) => (
                       <div
                         key={item.label}
@@ -187,10 +203,8 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
             <div className="tonal-well rounded-xl overflow-hidden">
               <button
                 type="button"
-                onClick={() =>
-                  setOpenSection(openSection === "licenses" ? null : "licenses")
-                }
-                aria-expanded={openSection === "licenses"}
+                onClick={() => toggleSection("licenses")}
+                aria-expanded={isLicensesOpen}
                 className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left"
               >
                 <div>
@@ -202,22 +216,30 @@ export const CompanyDetailsSlide: React.FC<SlideProps> = () => {
                   </div>
                 </div>
                 <ChevronDown
-                  className={`w-4 h-4 accent-text shrink-0 transition-transform duration-300 ${
-                    openSection === "licenses" ? "rotate-180" : "rotate-0"
+                  className={`w-4 h-4 accent-text shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isLicensesOpen ? "rotate-180" : "rotate-0"
                   }`}
                   strokeWidth={1.75}
                 />
               </button>
 
               <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  openSection === "licenses"
-                    ? "grid-rows-[1fr] opacity-100"
-                    : "grid-rows-[0fr] opacity-0"
-                }`}
+                style={{
+                  gridTemplateRows: isLicensesOpen ? "1fr" : "0fr",
+                  transition: "grid-template-rows 680ms cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+                className="grid"
               >
-                <div className="overflow-hidden">
-                  <div className="px-3 pb-3 space-y-1">
+                <div className="overflow-hidden min-h-0">
+                  <div
+                    style={{
+                      opacity: isLicensesOpen ? 1 : 0,
+                      transform: isLicensesOpen ? "translateY(0px)" : "translateY(-10px)",
+                      transition:
+                        "opacity 520ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                    className="px-3 pb-3 space-y-1"
+                  >
                     {REGISTRATION_ITEMS.map((reg) => {
                       const isCopied = copiedKey === reg.key;
                       return (
