@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, ArrowRight, ArrowLeft } from "lucide-react";
 
 function getRegionalAutoTheme(): "night" | "day" {
   const hour = new Date().getHours();
@@ -29,6 +29,7 @@ function resolveInitialTheme(): "night" | "day" {
 export const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<"night" | "day">("day");
   const [mounted, setMounted] = useState(false);
+  const [showHint, setShowHint] = useState(true);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -71,6 +72,7 @@ export const ThemeToggle: React.FC = () => {
       return;
     }
     lastToggleTimeRef.current = now;
+    setShowHint(false);
 
     setTheme((prevTheme) => {
       const nextTheme = prevTheme === "night" ? "day" : "night";
@@ -136,8 +138,13 @@ export const ThemeToggle: React.FC = () => {
     };
 
     window.addEventListener("resize", handleResize);
+    // Gently auto-dismiss after 8s so it never clutters reading if untouched
+    const hintTimer = window.setTimeout(() => {
+      setShowHint(false);
+    }, 8000);
     return () => {
       window.clearInterval(clockInterval);
+      window.clearTimeout(hintTimer);
       window.removeEventListener("resize", handleResize);
     };
   }, [applyTheme]);
@@ -161,6 +168,7 @@ export const ThemeToggle: React.FC = () => {
     // Generous threshold to distinguish between a tap vs intentional drag
     if (Math.hypot(dx, dy) > 12) {
       hasDraggedRef.current = true;
+      setShowHint(false);
     }
 
     const newX = Math.min(Math.max(8, startPosRef.current.x + dx), window.innerWidth - 56);
@@ -200,6 +208,7 @@ export const ThemeToggle: React.FC = () => {
 
       if (Math.hypot(dx, dy) > 8) {
         hasDraggedRef.current = true;
+        setShowHint(false);
       }
 
       const newX = Math.min(Math.max(8, startPosRef.current.x + dx), window.innerWidth - 56);
@@ -230,6 +239,9 @@ export const ThemeToggle: React.FC = () => {
 
   if (!mounted || !position) return null;
 
+  const isOnLeftHalf =
+    typeof window !== "undefined" && position.x < window.innerWidth / 2;
+
   return (
     <div
       ref={wrapperRef}
@@ -248,6 +260,60 @@ export const ThemeToggle: React.FC = () => {
       onMouseDown={handleMouseDown}
       title={`Tap or drag to switch to ${theme === "night" ? "Day" : "Night"} Mode`}
     >
+      {/* Minimal Borderless Guide Bubble Pointing to the Theme Button */}
+      {showHint && (
+        <div
+          role="status"
+          aria-live="polite"
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowHint(false);
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => {
+            e.stopPropagation();
+            setShowHint(false);
+          }}
+          className={`mobile-scale-in absolute top-1/2 -translate-y-1/2 flex items-center cursor-pointer ${
+            isOnLeftHalf ? "left-full ml-3" : "right-full mr-3"
+          }`}
+        >
+          <div
+            className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl backdrop-blur-md text-[11px] sm:text-xs font-medium leading-none whitespace-nowrap border-0 ${
+              theme === "day"
+                ? "bg-white/90 text-[#121417] shadow-[0_2px_10px_rgba(15,23,42,0.08),_0_10px_24px_-6px_rgba(15,23,42,0.16)]"
+                : "bg-[#202631]/92 text-[#f1efe9] shadow-[0_10px_28px_-6px_rgba(0,0,0,0.65)]"
+            }`}
+          >
+            {isOnLeftHalf && (
+              <ArrowLeft
+                className="w-3.5 h-3.5 accent-text shrink-0"
+                strokeWidth={1.9}
+              />
+            )}
+            <span className="hidden sm:inline">Click to switch day &amp; night</span>
+            <span className="inline sm:hidden">Tap for day &amp; night</span>
+            {!isOnLeftHalf && (
+              <ArrowRight
+                className="w-3.5 h-3.5 accent-text shrink-0"
+                strokeWidth={1.9}
+              />
+            )}
+
+            {/* Seamless Borderless Speech Pointer Tail */}
+            <span
+              aria-hidden="true"
+              className={`absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 pointer-events-none ${
+                isOnLeftHalf ? "-left-1" : "-right-1"
+              } ${
+                theme === "day" ? "bg-white/90" : "bg-[#202631]/92"
+              }`}
+            />
+          </div>
+        </div>
+      )}
+
       <button
         type="button"
         aria-label={`Switch to ${theme === "night" ? "Day" : "Night"} Mode`}
