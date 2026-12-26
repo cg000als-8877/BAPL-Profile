@@ -278,7 +278,7 @@
   }
 
   #slide-1 .slide-content-wrapper {
-    aspect-ratio: 941 / 1672;
+    aspect-ratio: 1088 / 1952;
   }
 }
 
@@ -784,6 +784,35 @@ html.dark .horizon-wordmark {
   color: rgba(241, 239, 233, 0.92);
 }
 
+/* Desktop Hero Day / Night Smooth Crossfade (Zero Compression, Instant Theme Sync) */
+.hero-desktop-img-day,
+.hero-desktop-img-night {
+  transition: opacity 650ms var(--ease-standard);
+  will-change: opacity;
+}
+
+html[data-theme="day"] .hero-desktop-img-day,
+html.day-mode .hero-desktop-img-day {
+  opacity: 1;
+}
+
+html[data-theme="day"] .hero-desktop-img-night,
+html.day-mode .hero-desktop-img-night {
+  opacity: 0;
+}
+
+html:not([data-theme="day"]) .hero-desktop-img-day,
+html.night-mode .hero-desktop-img-day,
+html.dark .hero-desktop-img-day {
+  opacity: 0;
+}
+
+html:not([data-theme="day"]) .hero-desktop-img-night,
+html.night-mode .hero-desktop-img-night,
+html.dark .hero-desktop-img-night {
+  opacity: 1;
+}
+
 /* Hero Top Logo Day / Night Switching (Zero-Border Frosted Contrast) */
 .hero-logo-day,
 .hero-logo-night {
@@ -861,8 +890,13 @@ html.dark .progress-fill-depth {
     overflow-x: clip !important;
   }
 
+  body {
+    overflow-y: visible !important;
+  }
+
   .snap-container {
     overflow-x: clip !important;
+    overflow-y: visible !important;
   }
 
   /* Strict 6-Step Fluid Desktop Typography (Auto-scales across Tablet / Laptop / Desktop) */
@@ -989,7 +1023,7 @@ html.dark .progress-fill-depth {
   }
 }
 
-.slide:not(#slide-1) {
+.slide:not(#slide-1):not(.slide-catalog) {
   contain: layout style;
 }
 

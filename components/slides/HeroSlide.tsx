@@ -14,7 +14,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <AspectWrapper className="relative overflow-hidden w-full aspect-[941/1672] md:aspect-[1915/821] hero-slide-wrapper">
+    <AspectWrapper className="relative overflow-hidden w-full aspect-[1088/1952] md:aspect-[2352/1008] hero-slide-wrapper">
       {/* Mobile Background Photograph & Calm Edge Scrims */}
       <div
         data-hero-mobile-stage
@@ -25,14 +25,24 @@ export const HeroSlide: React.FC<SlideProps> = () => {
           className="absolute inset-0 w-full h-full overflow-hidden will-change-transform"
         >
           <Image
-            src="/mobile-view.webp"
-            alt="Byzid Apparels multi-story garment manufacturing facility"
-            width={941}
-            height={1672}
+            src="/mobile%20view%20day%20mode.webp"
+            alt="Byzid Apparels multi-story garment manufacturing facility in daylight"
+            width={1088}
+            height={1952}
             priority
             unoptimized
             sizes="100vw"
-            className="w-full h-full object-fill select-none pointer-events-none block"
+            className="hero-desktop-img-day absolute inset-0 w-full h-full object-fill select-none pointer-events-none block"
+          />
+          <Image
+            src="/mobile%20view%20night%20mode.webp"
+            alt="Byzid Apparels multi-story garment manufacturing facility at night"
+            width={1088}
+            height={1952}
+            priority
+            unoptimized
+            sizes="100vw"
+            className="hero-desktop-img-night absolute inset-0 w-full h-full object-fill select-none pointer-events-none block"
           />
           <div className="absolute top-0 left-0 right-0 h-[18%] bg-gradient-to-b from-[#0b1120]/55 via-[#0b1120]/18 to-transparent pointer-events-none" />
           <div className="absolute bottom-0 left-0 right-0 h-[39%] hero-mobile-gradient pointer-events-none" />
@@ -42,7 +52,7 @@ export const HeroSlide: React.FC<SlideProps> = () => {
       {/* Desktop Full-Bleed Architectural Photograph with Clean Horizontal Horizon */}
       <div
         data-hero-desktop-stage
-        className="hidden md:block relative z-10 w-full aspect-[1915/821] overflow-hidden"
+        className="hidden md:block relative z-10 w-full aspect-[2352/1008] overflow-hidden"
       >
         <div className="hero-desktop-edge-clean relative w-full h-full overflow-hidden pointer-events-none">
           <div
@@ -50,14 +60,24 @@ export const HeroSlide: React.FC<SlideProps> = () => {
             className="absolute inset-0 pointer-events-none will-change-transform"
           >
             <Image
-              src="/baplprofile.webp"
-              alt="Byzid Apparels factory building and export container logistics"
-              width={1915}
-              height={821}
+              src="/pc%20view%20day%20mode%20hero.webp"
+              alt="Byzid Apparels factory building and export container logistics in daylight"
+              width={2352}
+              height={1008}
               priority
               unoptimized
               sizes="100vw"
-              className="w-full h-full object-fill select-none pointer-events-none block"
+              className="hero-desktop-img-day absolute inset-0 w-full h-full object-fill select-none pointer-events-none block"
+            />
+            <Image
+              src="/pc%20view%20night%20mode%20hero.webp"
+              alt="Byzid Apparels factory building and export container logistics at night"
+              width={2352}
+              height={992}
+              priority
+              unoptimized
+              sizes="100vw"
+              className="hero-desktop-img-night absolute inset-0 w-full h-full object-fill select-none pointer-events-none block"
             />
 
             {/* Localized Right Atmospheric Cinema Vignette (Preserves Clean Sky, Building & Truck Clarity) */}

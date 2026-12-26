@@ -128,8 +128,25 @@ export const ProductLightbox: React.FC<{
     return () => dialog.removeEventListener("click", onClick);
   }, []);
 
+  // Freeze background scrolling completely while modal is open (blocks Lenis, wheel, touch, keys)
   useEffect(() => {
     if (activeIndex === null) return;
+
+    const blockWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const blockTouchMove = (e: TouchEvent) => {
+      // Still allow touch dragging inside the stage when zoomed
+      const target = e.target as Node | null;
+      if (isZoomed && stageRef.current && target && stageRef.current.contains(target)) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft" && activeIndex > 0) {
         e.preventDefault();
@@ -141,11 +158,29 @@ export const ProductLightbox: React.FC<{
         setIsZoomed(true);
       } else if (e.key === "-") {
         setIsZoomed(false);
+      } else if (
+        e.key === "ArrowUp" ||
+        e.key === "ArrowDown" ||
+        e.key === "PageUp" ||
+        e.key === "PageDown" ||
+        e.key === "Home" ||
+        e.key === "End" ||
+        e.key === " "
+      ) {
+        e.preventDefault();
       }
     };
+
+    window.addEventListener("wheel", blockWheel, { passive: false, capture: true });
+    window.addEventListener("touchmove", blockTouchMove, { passive: false, capture: true });
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, items.length, onNavigate]);
+
+    return () => {
+      window.removeEventListener("wheel", blockWheel, { capture: true });
+      window.removeEventListener("touchmove", blockTouchMove, { capture: true });
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeIndex, items.length, isZoomed, onNavigate]);
 
   const updateOrigin = (clientX: number, clientY: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -161,6 +196,7 @@ export const ProductLightbox: React.FC<{
   return (
     <dialog
       ref={dialogRef}
+      data-lenis-prevent
       {...({ closedby: "any" } as Record<string, string>)}
       aria-label={currentItem ? `${currentItem.title} preview` : "Garment preview"}
       onClose={onClose}
@@ -172,109 +208,134 @@ export const ProductLightbox: React.FC<{
       {currentItem && (
         <div
           ref={contentRef}
-          className="relative w-full max-w-2xl px-4 py-6 sm:px-6 flex flex-col items-center gap-3.5 mobile-scale-in"
+          className="relative w-full max-w-3xl px-4 py-6 sm:px-6 flex flex-col items-center gap-4 mobile-scale-in"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="w-full flex items-center justify-between gap-3 px-0.5">
-            <div className="min-w-0 flex items-center gap-2.5">
-              <span className="accent-tint px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0">
-                {currentItem.categoryLabel}
-              </span>
-              <span className="ink-primary text-sm md:text-base font-semibold truncate">
-                {currentItem.title}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                aria-label={isZoomed ? "Zoom out" : "Zoom in to inspect texture"}
-                aria-pressed={isZoomed}
-                onClick={() => setIsZoomed((prev) => !prev)}
-                className="tonal-well w-9 h-9 rounded-full flex items-center justify-center ink-primary border-0 active:scale-95 transition-transform cursor-pointer"
-              >
-                {isZoomed ? (
-                  <ZoomOut className="w-4 h-4" strokeWidth={1.6} />
-                ) : (
-                  <ZoomIn className="w-4 h-4" strokeWidth={1.6} />
-                )}
-              </button>
-              <button
-                type="button"
-                aria-label="Close preview"
-                onClick={() => dialogRef.current?.close()}
-                className="tonal-well w-9 h-9 rounded-full flex items-center justify-center ink-primary border-0 active:scale-95 transition-transform cursor-pointer"
-              >
-                <X className="w-4 h-4" strokeWidth={1.7} />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={stageRef}
-            onClick={(e) => {
-              if (!isZoomed) {
-                updateOrigin(e.clientX, e.clientY);
-                setIsZoomed(true);
-              } else {
-                setIsZoomed(false);
-              }
-            }}
-            onMouseMove={(e) => {
-              if (isZoomed) updateOrigin(e.clientX, e.clientY);
-            }}
-            className={`catalog-studio-card relative w-full h-[62dvh] max-h-[640px] rounded-2xl md:rounded-3xl overflow-hidden flex items-center justify-center p-4 sm:p-6 select-none ${
-              isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
-            }`}
+          {/* Close button kept in top-right position */}
+          <button
+            type="button"
+            aria-label="Close preview"
+            onClick={() => dialogRef.current?.close()}
+            className="absolute top-6 right-4 sm:right-6 z-30 tonal-well w-9 h-9 rounded-full flex items-center justify-center ink-primary border-0 active:scale-95 transition-transform cursor-pointer"
           >
-            <img
-              ref={imgRef}
-              src={currentItem.src}
-              alt={currentItem.title}
-              width={currentItem.width}
-              height={currentItem.height}
-              decoding="async"
-              draggable={false}
-              onLoad={() => setImgLoaded(true)}
-              style={{
-                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-                transform: isZoomed ? "scale(2.15)" : "scale(1)",
-              }}
-              className={`max-w-full max-h-full w-auto h-auto object-contain will-change-transform ${
-                isZoomed ? "transition-none" : "transition-[transform,opacity] duration-300"
-              } ${imgLoaded ? "opacity-100" : "opacity-0"}`}
-            />
+            <X className="w-4 h-4" strokeWidth={1.7} />
+          </button>
+
+          {/* Centered Header: Category Badge on top, Product Name underneath */}
+          <div className="w-full px-12 flex flex-col items-center text-center gap-1.5">
+            <span className="accent-tint px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap">
+              {currentItem.categoryLabel}
+            </span>
+            <span className="ink-primary text-sm md:text-base font-semibold leading-snug max-w-full truncate">
+              {currentItem.title}
+            </span>
           </div>
 
-          <div className="w-full flex items-center justify-between gap-4 px-0.5">
+          {/* Single Photo Frame with Simple Left / Right Side Arrows */}
+          <div className="relative w-full flex items-center justify-center gap-2 sm:gap-5">
+            <button
+              type="button"
+              aria-label="Previous garment"
+              disabled={!canPrev}
+              onClick={() => canPrev && onNavigate((activeIndex ?? 0) - 1)}
+              className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ink-primary bg-transparent border-0 hover:opacity-70 disabled:opacity-20 active:scale-90 transition-all cursor-pointer"
+            >
+              <ChevronLeft className="w-6 h-6" strokeWidth={1.7} />
+            </button>
+
+            <div className="flex-1 min-w-0 min-h-[38dvh] sm:min-h-[44dvh] max-h-[68dvh] flex items-center justify-center">
+              <div
+                ref={stageRef}
+                onClick={(e) => {
+                  if (!isZoomed) {
+                    updateOrigin(e.clientX, e.clientY);
+                    setIsZoomed(true);
+                  } else {
+                    setIsZoomed(false);
+                  }
+                }}
+                onPointerMove={(e) => {
+                  if (!isZoomed) return;
+                  if (e.pointerType === "mouse" || e.buttons > 0) {
+                    updateOrigin(e.clientX, e.clientY);
+                  }
+                }}
+                onTouchMove={(e) => {
+                  if (!isZoomed || e.touches.length === 0) return;
+                  const t = e.touches[0];
+                  updateOrigin(t.clientX, t.clientY);
+                }}
+                style={{
+                  aspectRatio: `${currentItem.width} / ${currentItem.height}`,
+                  width: `min(74vw, 680px, calc(66dvh * ${(
+                    currentItem.width / currentItem.height
+                  ).toFixed(4)}))`,
+                  maxHeight: "66dvh",
+                  touchAction: isZoomed ? "none" : "auto",
+                }}
+                className={`catalog-studio-card relative rounded-2xl md:rounded-3xl overflow-hidden flex items-center justify-center p-3 sm:p-4 select-none transition-[width,aspect-ratio] duration-300 ease-out ${
+                  isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+                }`}
+              >
+                {/* Zoom button inside frame top-right corner */}
+                <button
+                  type="button"
+                  aria-label={isZoomed ? "Zoom out" : "Zoom in to inspect texture"}
+                  aria-pressed={isZoomed}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsZoomed((prev) => {
+                      if (!prev) setZoomOrigin({ x: 50, y: 50 });
+                      return !prev;
+                    });
+                  }}
+                  className="absolute top-3 right-3 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#f5f4f0]/90 text-[#121417] backdrop-blur-sm flex items-center justify-center border-0 active:scale-95 transition-transform cursor-pointer"
+                >
+                  {isZoomed ? (
+                    <ZoomOut className="w-4 h-4" strokeWidth={1.65} />
+                  ) : (
+                    <ZoomIn className="w-4 h-4" strokeWidth={1.65} />
+                  )}
+                </button>
+
+                <img
+                  ref={imgRef}
+                  src={currentItem.src}
+                  alt={currentItem.title}
+                  width={currentItem.width}
+                  height={currentItem.height}
+                  decoding="async"
+                  draggable={false}
+                  onLoad={() => setImgLoaded(true)}
+                  style={{
+                    transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                    transform: isZoomed ? "scale(2.4)" : "scale(1)",
+                  }}
+                  className={`w-full h-full object-contain pointer-events-none will-change-transform ${
+                    isZoomed
+                      ? "transition-none"
+                      : "transition-[transform,opacity] duration-300"
+                  } ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next garment"
+              disabled={!canNext}
+              onClick={() => canNext && onNavigate((activeIndex ?? 0) + 1)}
+              className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ink-primary bg-transparent border-0 hover:opacity-70 disabled:opacity-20 active:scale-90 transition-all cursor-pointer"
+            >
+              <ChevronRight className="w-6 h-6" strokeWidth={1.7} />
+            </button>
+          </div>
+
+          {/* Centered Counter Below Frame */}
+          <div className="w-full flex items-center justify-center">
             <span className="ink-muted text-xs font-medium tabular-nums">
               {String((activeIndex ?? 0) + 1).padStart(2, "0")} /{" "}
               {String(items.length).padStart(2, "0")}
-            </span>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                aria-label="Previous garment"
-                disabled={!canPrev}
-                onClick={() => canPrev && onNavigate((activeIndex ?? 0) - 1)}
-                className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center ink-primary border-0 active:scale-95 transition-all cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" strokeWidth={1.6} />
-              </button>
-              <button
-                type="button"
-                aria-label="Next garment"
-                disabled={!canNext}
-                onClick={() => canNext && onNavigate((activeIndex ?? 0) + 1)}
-                className="tonal-well w-10 h-10 rounded-full disabled:opacity-30 flex items-center justify-center ink-primary border-0 active:scale-95 transition-all cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" strokeWidth={1.6} />
-              </button>
-            </div>
-
-            <span className="hidden sm:inline ink-muted text-[11px] font-medium whitespace-nowrap">
-              {isZoomed ? "Move to inspect texture" : "Click image to zoom"}
             </span>
           </div>
         </div>

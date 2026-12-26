@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   PRODUCT_CATEGORIES,
   PRODUCTS_BY_CATEGORY,
@@ -25,6 +25,168 @@ const BENTO_SPANS: Record<SpecificCatId, string> = {
   kids: "col-span-4 row-span-1",
   sleepwear: "col-span-2 row-span-1",
   underwear: "col-span-2 row-span-1",
+};
+
+/**
+ * Scrolltide-inspired centered spotlight carousel for mobile Bento accordions:
+ * - Active hero card crisp in center (scale 1, opacity 1)
+ * - Adjacent previous/next cards peeking symmetrically at smaller scale & softer opacity
+ * - Swipe left/right, tap left/right chevron, or tap a peeking side card to advance
+ * - Tap the centered card to open the full-resolution texture loupe lightbox
+ * - Zero product names under images, zero dots, zero borders
+ */
+const MobileSpotlightGallery: React.FC<{
+  items: ProductItem[];
+  aspectClass: string;
+  stageHeightClass: string;
+  onInspect: (item: ProductItem, scopeItems: ProductItem[]) => void;
+}> = ({ items, aspectClass, stageHeightClass, onInspect }) => {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [dragPx, setDragPx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startXRef = useRef<number | null>(null);
+  const movedRef = useRef(false);
+
+  const count = items.length;
+  const safeIdx = Math.min(activeIdx, count - 1);
+
+  const goTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(count - 1, next));
+    setActiveIdx(clamped);
+    setDragPx(0);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    startXRef.current = e.clientX;
+    movedRef.current = false;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (startXRef.current === null) return;
+    const dx = e.clientX - startXRef.current;
+    if (Math.abs(dx) > 6) movedRef.current = true;
+    setDragPx(dx);
+  };
+
+  const handlePointerEnd = () => {
+    if (startXRef.current === null) return;
+    if (dragPx < -44 && safeIdx < count - 1) {
+      setActiveIdx(safeIdx + 1);
+    } else if (dragPx > 44 && safeIdx > 0) {
+      setActiveIdx(safeIdx - 1);
+    }
+    setDragPx(0);
+    setIsDragging(false);
+    startXRef.current = null;
+  };
+
+  return (
+    <div className="flex flex-col gap-3 w-full">
+      {/* Carousel Stage */}
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        className={`relative w-full ${stageHeightClass} overflow-hidden select-none touch-pan-y flex items-center justify-center`}
+      >
+        {items.map((item, idx) => {
+          const offset = idx - safeIdx;
+          if (Math.abs(offset) > 2) return null;
+
+          const isCenter = offset === 0;
+          const isAdjacent = Math.abs(offset) === 1;
+
+          // Symmetrical peek positioning matching Scrolltide gallery rhythm
+          const basePercent =
+            offset === 0 ? 0 : offset === -1 ? -80 : offset === 1 ? 80 : offset * 145;
+          const scale = isCenter ? 1 : isAdjacent ? 0.68 : 0.56;
+          const opacity = isCenter ? 1 : isAdjacent ? 0.52 : 0;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={isCenter ? `Inspect ${item.title}` : `Show ${item.title}`}
+              onClick={() => {
+                if (movedRef.current) return;
+                if (isCenter) onInspect(item, items);
+                else goTo(idx);
+              }}
+              style={{
+                left: "50%",
+                transform: `translate3d(calc(-50% + ${basePercent}% + ${dragPx * (isCenter ? 0.9 : 0.55)}px), -50%, 0) scale(${scale})`,
+                opacity,
+                zIndex: isCenter ? 20 : isAdjacent ? 10 : 1,
+                pointerEvents: Math.abs(offset) <= 1 ? "auto" : "none",
+                transition: isDragging
+                  ? "none"
+                  : "transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease",
+              }}
+              className={`absolute top-1/2 w-[66%] max-w-[270px] ${aspectClass} max-h-full catalog-studio-card rounded-2xl overflow-hidden flex items-center justify-center p-4 border-0 cursor-pointer will-change-transform`}
+            >
+              <StudioImage
+                item={item}
+                priority={Math.abs(offset) <= 1}
+                className="max-w-full max-h-full w-auto h-auto object-contain pointer-events-none"
+              />
+            </button>
+          );
+        })}
+
+        {/* Inner Edge Left / Right Chevrons (Scrolltide Style, Zero Borders) */}
+        {safeIdx > 0 && (
+          <button
+            type="button"
+            aria-label="Previous garment"
+            onClick={(e) => {
+              e.stopPropagation();
+              goTo(safeIdx - 1);
+            }}
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full tonal-card tonal-floating-hud flex items-center justify-center ink-primary border-0 active:scale-90 transition-transform cursor-pointer opacity-90"
+          >
+            <ChevronLeft className="w-4 h-4" strokeWidth={1.9} />
+          </button>
+        )}
+
+        {safeIdx < count - 1 && (
+          <button
+            type="button"
+            aria-label="Next garment"
+            onClick={(e) => {
+              e.stopPropagation();
+              goTo(safeIdx + 1);
+            }}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full tonal-card tonal-floating-hud flex items-center justify-center ink-primary border-0 active:scale-90 transition-transform cursor-pointer opacity-90"
+          >
+            <ChevronRight className="w-4 h-4" strokeWidth={1.9} />
+          </button>
+        )}
+      </div>
+
+      {/* Interactive Dash / Dot Pagination (Explicitly Requested) */}
+      <div className="flex items-center justify-center gap-1.5 px-4 pt-0.5">
+        {items.map((item, idx) => {
+          const isActive = idx === safeIdx;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={`Go to garment ${idx + 1} of ${count}`}
+              aria-current={isActive ? "true" : undefined}
+              onClick={() => goTo(idx)}
+              className={`h-1.5 rounded-full border-0 cursor-pointer transition-all duration-300 ease-out p-0 ${
+                isActive
+                  ? "w-5 accent-bg"
+                  : "w-1.5 progress-track-clear opacity-75 hover:opacity-100"
+              }`}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
 };
 
 export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
@@ -113,32 +275,22 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
 
               {isExpanded && (
                 <div className="pb-4 pt-1 flex flex-col gap-3">
-                  <div className="px-4 ink-secondary text-xs">
+                  <div className="px-4 ink-secondary text-xs text-center">
                     {cat.description}
                   </div>
-                  <div className="flex gap-3 overflow-x-auto px-4 pb-1 snap-x snap-proximity">
-                    {items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => onInspect(item, items)}
-                        style={{ scrollSnapAlign: "start" }}
-                        className="flex-none w-[46vw] max-w-[195px] flex flex-col gap-1.5 text-left cursor-pointer border-0 bg-transparent p-0"
-                      >
-                        <div
-                          className={`catalog-studio-card relative w-full ${cat.cardAspectClass} rounded-2xl overflow-hidden flex items-center justify-center p-3`}
-                        >
-                          <StudioImage
-                            item={item}
-                            className="max-w-full max-h-full w-auto h-auto object-contain"
-                          />
-                        </div>
-                        <span className="ink-primary text-[11px] font-medium truncate px-0.5">
-                          {item.title}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <MobileSpotlightGallery
+                    key={cat.id}
+                    items={items}
+                    aspectClass={cat.cardAspectClass}
+                    stageHeightClass={
+                      cat.id === "shorts"
+                        ? "h-[52vw] min-h-[195px] max-h-[240px]"
+                        : cat.id === "dresses" || cat.id === "joggers"
+                        ? "h-[76vw] min-h-[285px] max-h-[345px]"
+                        : "h-[64vw] min-h-[245px] max-h-[300px]"
+                    }
+                    onInspect={onInspect}
+                  />
                 </div>
               )}
             </div>

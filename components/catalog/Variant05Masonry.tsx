@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { LayoutGrid, X } from "lucide-react";
 import {
   PRODUCT_CATEGORIES,
@@ -17,9 +17,29 @@ interface VariantProps {
 
 export const Variant05Masonry: React.FC<VariantProps> = ({ onInspect }) => {
   const isMobile = useViewportIsMobile();
+  const desktopGridRef = useRef<HTMLDivElement>(null);
   const [selectedCat, setSelectedCat] = useState<ProductCategoryId>("tops");
-  const [density, setDensity] = useState<"airy" | "dense">("airy");
+  const [density, setDensity] = useState<"airy" | "dense">("dense");
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const handleDesktopSelectCat = (catId: ProductCategoryId) => {
+    const el = desktopGridRef.current;
+    const wasScrolledDown = el ? el.getBoundingClientRect().top < 40 : false;
+    setSelectedCat(catId);
+
+    if (wasScrolledDown && el) {
+      // Wait one frame for the shorter filtered grid to commit, then pin cleanly
+      // at the top of the lookbook grid so browser/Lenis never jumps into the next section.
+      requestAnimationFrame(() => {
+        const targetY =
+          window.scrollY + el.getBoundingClientRect().top - 96;
+        window.scrollTo({
+          top: Math.max(0, targetY),
+          behavior: "instant" as ScrollBehavior,
+        });
+      });
+    }
+  };
 
   const items = useMemo(() => {
     if (selectedCat === "all") return PRODUCT_ITEMS;
@@ -227,13 +247,17 @@ export const Variant05Masonry: React.FC<VariantProps> = ({ onInspect }) => {
       : "columns-3 lg:columns-4 gap-4";
 
   return (
-    <div className="grid grid-cols-12 gap-8 lg:gap-10 items-start w-full">
-      {/* Left Sticky Category Rail */}
-      <aside className="col-span-3 xl:col-span-2 sticky top-20 flex flex-col gap-5">
+    <div
+      ref={desktopGridRef}
+      style={{ overflowAnchor: "none" }}
+      className="grid grid-cols-12 gap-8 lg:gap-10 items-start w-full scroll-mt-24"
+    >
+      {/* Left Sticky Category Rail — pinned until the Lookbook section ends */}
+      <aside className="col-span-3 xl:col-span-2 sticky top-24 self-start z-20 flex flex-col gap-5">
         <div className="flex flex-col gap-1">
           <button
             type="button"
-            onClick={() => setSelectedCat("all")}
+            onClick={() => handleDesktopSelectCat("all")}
             className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold cursor-pointer border-0 transition-all ${
               selectedCat === "all"
                 ? "accent-bg shadow-md"
@@ -250,7 +274,7 @@ export const Variant05Masonry: React.FC<VariantProps> = ({ onInspect }) => {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setSelectedCat(cat.id)}
+                onClick={() => handleDesktopSelectCat(cat.id)}
                 className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium cursor-pointer border-0 transition-all ${
                   active
                     ? "accent-bg shadow-md"
@@ -289,8 +313,9 @@ export const Variant05Masonry: React.FC<VariantProps> = ({ onInspect }) => {
           <button
             key={item.id}
             type="button"
+            aria-label={`Inspect ${item.title}`}
             onClick={() => onInspect(item, items)}
-            className={`group break-inside-avoid w-full flex flex-col gap-2 text-left cursor-pointer border-0 bg-transparent p-0 ${
+            className={`group break-inside-avoid w-full block cursor-pointer border-0 bg-transparent p-0 ${
               density === "airy" ? "mb-6" : "mb-4"
             }`}
           >
@@ -299,16 +324,6 @@ export const Variant05Masonry: React.FC<VariantProps> = ({ onInspect }) => {
                 item={item}
                 className="w-full h-auto object-contain group-hover:scale-[1.03] transition-transform duration-500"
               />
-            </div>
-            <div className="flex items-baseline justify-between gap-2 px-1">
-              <span className="ink-primary text-xs font-medium truncate">
-                {item.title}
-              </span>
-              <span className="ink-muted text-[10px] tabular-nums shrink-0">
-                {selectedCat === "all"
-                  ? item.categoryLabel
-                  : String(item.indexInCategory).padStart(2, "0")}
-              </span>
             </div>
           </button>
         ))}
