@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bapl-theme');var m=t==='night'?'night':'day';var r=document.documentElement;r.setAttribute('data-theme',m);r.classList.remove('light','dark','day-mode','night-mode');r.classList.add(m==='night'?'dark':'light',m==='night'?'night-mode':'day-mode');}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var h=new Date().getHours();var auto=(h>=18||h<5)?'night':'day';var saved=localStorage.getItem('bapl-theme');var savedPeriod=localStorage.getItem('bapl-theme-period');var m=(saved==='day'||saved==='night')&&savedPeriod===auto?saved:auto;if(savedPeriod&&savedPeriod!==auto){localStorage.removeItem('bapl-theme');localStorage.removeItem('bapl-theme-period');}var r=document.documentElement;r.setAttribute('data-theme',m);r.classList.remove('light','dark','day-mode','night-mode');r.classList.add(m==='night'?'dark':'light',m==='night'?'night-mode':'day-mode');}catch(e){}})();`;
 
 export default function RootLayout({
   children,

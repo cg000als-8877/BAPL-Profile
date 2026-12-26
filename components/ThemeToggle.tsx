@@ -3,6 +3,29 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Sun, Moon } from "lucide-react";
 
+function getRegionalAutoTheme(): "night" | "day" {
+  const hour = new Date().getHours();
+  return hour >= 18 || hour < 5 ? "night" : "day";
+}
+
+function resolveInitialTheme(): "night" | "day" {
+  const auto = getRegionalAutoTheme();
+  try {
+    const saved = localStorage.getItem("bapl-theme");
+    const savedPeriod = localStorage.getItem("bapl-theme-period");
+    if ((saved === "day" || saved === "night") && savedPeriod === auto) {
+      return saved;
+    }
+    if (savedPeriod && savedPeriod !== auto) {
+      localStorage.removeItem("bapl-theme");
+      localStorage.removeItem("bapl-theme-period");
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return auto;
+}
+
 export const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<"night" | "day">("day");
   const [mounted, setMounted] = useState(false);
@@ -53,6 +76,7 @@ export const ThemeToggle: React.FC = () => {
       const nextTheme = prevTheme === "night" ? "day" : "night";
       try {
         localStorage.setItem("bapl-theme", nextTheme);
+        localStorage.setItem("bapl-theme-period", getRegionalAutoTheme());
       } catch {
         // ignore
       }
@@ -63,17 +87,29 @@ export const ThemeToggle: React.FC = () => {
 
   useEffect(() => {
     setMounted(true);
-    let initialTheme: "night" | "day" = "day";
-    try {
-      const saved = localStorage.getItem("bapl-theme") as "night" | "day" | null;
-      if (saved === "day" || saved === "night") {
-        initialTheme = saved;
-      }
-    } catch {
-      // ignore
-    }
+    const initialTheme = resolveInitialTheme();
     setTheme(initialTheme);
     applyTheme(initialTheme);
+
+    // Re-check every minute so open tabs auto-switch right at 6:00 PM / 5:00 AM local time
+    const clockInterval = window.setInterval(() => {
+      const auto = getRegionalAutoTheme();
+      try {
+        const savedPeriod = localStorage.getItem("bapl-theme-period");
+        if (savedPeriod === auto) return;
+        if (savedPeriod) {
+          localStorage.removeItem("bapl-theme");
+          localStorage.removeItem("bapl-theme-period");
+        }
+      } catch {
+        // ignore
+      }
+      setTheme((prev) => {
+        if (prev === auto) return prev;
+        applyTheme(auto);
+        return auto;
+      });
+    }, 60_000);
 
     // Initial position: Bottom-right corner (16-20px from screen edges)
     const initPos = {
@@ -100,7 +136,10 @@ export const ThemeToggle: React.FC = () => {
     };
 
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      window.clearInterval(clockInterval);
+      window.removeEventListener("resize", handleResize);
+    };
   }, [applyTheme]);
 
   // Touch handlers

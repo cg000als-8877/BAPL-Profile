@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   PRODUCT_CATEGORIES,
@@ -39,20 +39,41 @@ const MobileSpotlightGallery: React.FC<{
   items: ProductItem[];
   aspectClass: string;
   stageHeightClass: string;
+  isExpanded: boolean;
   onInspect: (item: ProductItem, scopeItems: ProductItem[]) => void;
-}> = ({ items, aspectClass, stageHeightClass, onInspect }) => {
-  const [activeIdx, setActiveIdx] = useState(0);
+}> = ({ items, aspectClass, stageHeightClass, isExpanded, onInspect }) => {
+  // Monotonic step index guarantees true forward/backward infinite looping with zero rewind glitch
+  const [step, setStep] = useState(0);
   const [dragPx, setDragPx] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const startXRef = useRef<number | null>(null);
   const movedRef = useRef(false);
 
   const count = items.length;
-  const safeIdx = Math.min(activeIdx, count - 1);
+  const mod = (n: number) => ((n % count) + count) % count;
+  const activeIdx = mod(step);
 
-  const goTo = (next: number) => {
-    const clamped = Math.max(0, Math.min(count - 1, next));
-    setActiveIdx(clamped);
+  // Auto-advance every 2s while this mobile accordion is open and user isn't dragging
+  useEffect(() => {
+    if (!isExpanded || count <= 1 || isDragging) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setStep((prev) => prev + 1);
+    }, 2000);
+
+    return () => window.clearInterval(timer);
+  }, [isExpanded, count, isDragging, step]);
+
+  const jumpToItem = (targetIdx: number) => {
+    let diff = mod(targetIdx - activeIdx);
+    if (diff > count / 2) diff -= count;
+    setStep((prev) => prev + diff);
     setDragPx(0);
   };
 
@@ -71,19 +92,25 @@ const MobileSpotlightGallery: React.FC<{
 
   const handlePointerEnd = () => {
     if (startXRef.current === null) return;
-    if (dragPx < -44 && safeIdx < count - 1) {
-      setActiveIdx(safeIdx + 1);
-    } else if (dragPx > 44 && safeIdx > 0) {
-      setActiveIdx(safeIdx - 1);
+    if (dragPx < -44) {
+      setStep((prev) => prev + 1);
+    } else if (dragPx > 44) {
+      setStep((prev) => prev - 1);
     }
     setDragPx(0);
     setIsDragging(false);
     startXRef.current = null;
   };
 
+  const visibleSlots = [-2, -1, 0, 1, 2].map((offset) => ({
+    slotKey: step + offset,
+    offset,
+    item: items[mod(step + offset)],
+  }));
+
   return (
     <div className="flex flex-col gap-3 w-full">
-      {/* Carousel Stage */}
+      {/* Infinite-Loop Carousel Stage */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -91,10 +118,7 @@ const MobileSpotlightGallery: React.FC<{
         onPointerCancel={handlePointerEnd}
         className={`relative w-full ${stageHeightClass} overflow-hidden select-none touch-pan-y flex items-center justify-center`}
       >
-        {items.map((item, idx) => {
-          const offset = idx - safeIdx;
-          if (Math.abs(offset) > 2) return null;
-
+        {visibleSlots.map(({ slotKey, offset, item }) => {
           const isCenter = offset === 0;
           const isAdjacent = Math.abs(offset) === 1;
 
@@ -106,13 +130,13 @@ const MobileSpotlightGallery: React.FC<{
 
           return (
             <button
-              key={item.id}
+              key={slotKey}
               type="button"
               aria-label={isCenter ? `Inspect ${item.title}` : `Show ${item.title}`}
               onClick={() => {
                 if (movedRef.current) return;
                 if (isCenter) onInspect(item, items);
-                else goTo(idx);
+                else setStep((prev) => prev + offset);
               }}
               style={{
                 left: "50%",
@@ -135,47 +159,43 @@ const MobileSpotlightGallery: React.FC<{
           );
         })}
 
-        {/* Inner Edge Left / Right Chevrons (Scrolltide Style, Zero Borders) */}
-        {safeIdx > 0 && (
-          <button
-            type="button"
-            aria-label="Previous garment"
-            onClick={(e) => {
-              e.stopPropagation();
-              goTo(safeIdx - 1);
-            }}
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full tonal-card tonal-floating-hud flex items-center justify-center ink-primary border-0 active:scale-90 transition-transform cursor-pointer opacity-90"
-          >
-            <ChevronLeft className="w-4 h-4" strokeWidth={1.9} />
-          </button>
-        )}
+        {/* Inner Edge Left / Right Chevrons (Always Active for Infinite Loop) */}
+        <button
+          type="button"
+          aria-label="Previous garment"
+          onClick={(e) => {
+            e.stopPropagation();
+            setStep((prev) => prev - 1);
+          }}
+          className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full tonal-card tonal-floating-hud flex items-center justify-center ink-primary border-0 active:scale-90 transition-transform cursor-pointer opacity-90"
+        >
+          <ChevronLeft className="w-4 h-4" strokeWidth={1.9} />
+        </button>
 
-        {safeIdx < count - 1 && (
-          <button
-            type="button"
-            aria-label="Next garment"
-            onClick={(e) => {
-              e.stopPropagation();
-              goTo(safeIdx + 1);
-            }}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full tonal-card tonal-floating-hud flex items-center justify-center ink-primary border-0 active:scale-90 transition-transform cursor-pointer opacity-90"
-          >
-            <ChevronRight className="w-4 h-4" strokeWidth={1.9} />
-          </button>
-        )}
+        <button
+          type="button"
+          aria-label="Next garment"
+          onClick={(e) => {
+            e.stopPropagation();
+            setStep((prev) => prev + 1);
+          }}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full tonal-card tonal-floating-hud flex items-center justify-center ink-primary border-0 active:scale-90 transition-transform cursor-pointer opacity-90"
+        >
+          <ChevronRight className="w-4 h-4" strokeWidth={1.9} />
+        </button>
       </div>
 
       {/* Interactive Dash / Dot Pagination (Explicitly Requested) */}
       <div className="flex items-center justify-center gap-1.5 px-4 pt-0.5">
         {items.map((item, idx) => {
-          const isActive = idx === safeIdx;
+          const isActive = idx === activeIdx;
           return (
             <button
               key={item.id}
               type="button"
               aria-label={`Go to garment ${idx + 1} of ${count}`}
               aria-current={isActive ? "true" : undefined}
-              onClick={() => goTo(idx)}
+              onClick={() => jumpToItem(idx)}
               className={`h-1.5 rounded-full border-0 cursor-pointer transition-all duration-300 ease-out p-0 ${
                 isActive
                   ? "w-5 accent-bg"
@@ -301,6 +321,7 @@ export const Variant03Bento: React.FC<VariantProps> = ({ onInspect }) => {
                     <MobileSpotlightGallery
                       key={cat.id}
                       items={items}
+                      isExpanded={isExpanded}
                       aspectClass={cat.cardAspectClass}
                       stageHeightClass={
                         cat.id === "shorts"
