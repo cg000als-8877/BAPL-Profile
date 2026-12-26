@@ -20,6 +20,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 2. Git & Version Control Policy
 - **NO AUTO COMMIT / NO AUTO PUSH**: Never run `git commit` or `git push` automatically. Always leave all code modifications in the local working tree for the user to review and commit manually.
 
-## 3. Build & Verification Policy
-- **NO UNREQUESTED CHECKS OR REBUILDS**: Do NOT run `tsc`, `npm run build`, test suites, browser verification passes, or kill/restart `next dev` after edits unless the user **explicitly** requests them.
-- **INSTANT HMR WORKFLOW**: Leave the running dev server (`http://localhost:3001`) active so edits hot-reload immediately for the user to inspect. Write clean, type-safe code directly so extra verification passes are unnecessary.
+## 3. Build & Verification Policy (STRICT)
+- **NO TESTING OR VERIFICATION**: Do NOT run `tsc`, `npm run build`, `npm run lint`, test suites, browser verification passes, screenshots, visual checks, curl/port checks, or kill/restart `next dev` unless the user **explicitly** asks. Build cleanly and stop immediately so you don't waste time or tokens.
+- **INSTANT HMR WORKFLOW**: Leave the running dev server (`http://localhost:3001`) active so edits hot-reload immediately for the user to inspect. Write clean, type-safe code directly from first principles.
