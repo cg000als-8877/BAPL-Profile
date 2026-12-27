@@ -77,13 +77,21 @@
     height: auto;
     min-height: 100%;
     min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
     background-color: var(--surface-day-canvas);
     color: var(--ink-day-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: auto;
+  }
+
+  html {
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
+  body {
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -249,7 +257,7 @@
   flex-direction: column;
   width: 100%;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: visible;
 }
 

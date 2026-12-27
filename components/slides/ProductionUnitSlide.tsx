@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { AspectWrapper } from "../AspectWrapper";
 import { TiltSurface } from "../TiltSurface";
+import {
+  DustBuildingHandle,
+  DustBuildingStage,
+} from "../DustBuildingStage";
 import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { MobileCounter } from "../MobileCounter";
 import { Phone } from "lucide-react";
@@ -42,6 +45,7 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
   const tiltStageRef = useRef<HTMLDivElement>(null);
   const buildingTiltRef = useRef<HTMLDivElement>(null);
   const buildingShadowRef = useRef<HTMLDivElement>(null);
+  const dustBuildingRef = useRef<DustBuildingHandle>(null);
   const badgesColumnRef = useRef<HTMLDivElement>(null);
 
   useMobileReveal(containerRef);
@@ -129,6 +133,7 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
     let curRy = 0;
     let isTickerActive = false;
     let cachedRect: DOMRect | null = null;
+    let pressStart: { x: number; y: number; time: number } | null = null;
 
     const refreshRect = () => {
       cachedRect = stage.getBoundingClientRect();
@@ -172,13 +177,30 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
       refreshRect();
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      refreshRect();
+      pressStart = { x: e.clientX, y: e.clientY, time: performance.now() };
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       updateTargetFromPoint(e.clientX, e.clientY, false);
     };
 
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !pressStart) return;
+      const moved = Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y);
+      const elapsed = performance.now() - pressStart.time;
+      pressStart = null;
+      if (moved < 10 && elapsed < 380) {
+        dustBuildingRef.current?.trigger(e.clientX, e.clientY);
+      }
+    };
+
     const resetTilt = () => {
       cachedRect = null;
+      pressStart = null;
       targetRx = 0;
       targetRy = 0;
       if (curRx !== 0 || curRy !== 0) {
@@ -189,7 +211,9 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         refreshRect();
-        updateTargetFromPoint(e.touches[0].clientX, e.touches[0].clientY, true);
+        const t = e.touches[0];
+        pressStart = { x: t.clientX, y: t.clientY, time: performance.now() };
+        updateTargetFromPoint(t.clientX, t.clientY, true);
       }
     };
 
@@ -197,6 +221,18 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
       if (e.touches.length > 0) {
         updateTargetFromPoint(e.touches[0].clientX, e.touches[0].clientY, true);
       }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (pressStart && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        const moved = Math.hypot(t.clientX - pressStart.x, t.clientY - pressStart.y);
+        const elapsed = performance.now() - pressStart.time;
+        if (moved < 14 && elapsed < 380) {
+          dustBuildingRef.current?.trigger(t.clientX, t.clientY);
+        }
+      }
+      resetTilt();
     };
 
     const tick = (_t: number, dtMs: number) => {
@@ -234,20 +270,24 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
     };
 
     stage.addEventListener("pointerenter", onPointerEnter, { passive: true });
+    stage.addEventListener("pointerdown", onPointerDown, { passive: true });
     stage.addEventListener("pointermove", onPointerMove, { passive: true });
+    stage.addEventListener("pointerup", onPointerUp, { passive: true });
     stage.addEventListener("pointerleave", resetTilt);
     stage.addEventListener("touchstart", onTouchStart, { passive: true });
     stage.addEventListener("touchmove", onTouchMove, { passive: true });
-    stage.addEventListener("touchend", resetTilt, { passive: true });
+    stage.addEventListener("touchend", onTouchEnd, { passive: true });
     stage.addEventListener("touchcancel", resetTilt, { passive: true });
 
     return () => {
       stage.removeEventListener("pointerenter", onPointerEnter);
+      stage.removeEventListener("pointerdown", onPointerDown);
       stage.removeEventListener("pointermove", onPointerMove);
+      stage.removeEventListener("pointerup", onPointerUp);
       stage.removeEventListener("pointerleave", resetTilt);
       stage.removeEventListener("touchstart", onTouchStart);
       stage.removeEventListener("touchmove", onTouchMove);
-      stage.removeEventListener("touchend", resetTilt);
+      stage.removeEventListener("touchend", onTouchEnd);
       stage.removeEventListener("touchcancel", resetTilt);
       stopTicker();
       tiltEl.style.transform = "";
@@ -303,14 +343,9 @@ export const ProductionUnitSlide: React.FC<SlideProps> = () => {
                 ref={buildingTiltRef}
                 className="relative w-full h-full will-change-transform"
               >
-                <Image
-                  src="/018877.webp"
-                  alt="Byzid Apparels multi-story manufacturing facility"
-                  fill
-                  priority
-                  unoptimized
-                  sizes="(max-width: 768px) 94vw, 58vw"
-                  className="object-contain object-center pointer-events-none select-none"
+                <DustBuildingStage
+                  ref={dustBuildingRef}
+                  shadowRef={buildingShadowRef}
                 />
               </div>
             </div>

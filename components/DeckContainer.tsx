@@ -17,7 +17,6 @@ import { ContactSlide } from "./slides/ContactSlide";
 import { ThemeToggle } from "./ThemeToggle";
 import { DesktopCursor } from "./DesktopCursor";
 import { useDesktopAnimations } from "@/hooks/useDesktopAnimations";
-import { useMobileReveal } from "@/hooks/useMobileReveal";
 import { ArrowUp, FileDown } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -39,58 +38,36 @@ const DESKTOP_NAV_ITEMS = [
 
 /**
  * Dual-layer C1-continuous periodic SVG waves gliding gently in opposite directions
- * behind the Horizon footer wordmark on both mobile and desktop.
+ * over the Horizon footer wordmark on both mobile and desktop (pure CSS compositor,
+ * zero React state updates during scroll).
  */
-const HorizonWaves: React.FC<{ heightClass: string }> = ({ heightClass }) => {
-  const waveBoxRef = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(true);
-
-  useEffect(() => {
-    const el = waveBoxRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setPaused(false);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setPaused(!entries.some((e) => e.isIntersecting));
-      },
-      { rootMargin: "250px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={waveBoxRef}
-      data-marquee-paused={paused ? "true" : "false"}
-      aria-hidden="true"
-      className={`absolute inset-x-0 bottom-0 w-full ${heightClass} z-20 overflow-hidden pointer-events-none`}
+const HorizonWaves: React.FC<{ heightClass: string }> = ({ heightClass }) => (
+  <div
+    aria-hidden="true"
+    className={`absolute inset-x-0 bottom-0 w-full ${heightClass} z-20 overflow-hidden pointer-events-none`}
+  >
+    <svg
+      viewBox="0 0 2880 180"
+      preserveAspectRatio="none"
+      className="horizon-wave-anim-back absolute inset-y-0 left-0 w-[200%] h-full block"
     >
-      <svg
-        viewBox="0 0 2880 180"
-        preserveAspectRatio="none"
-        className="horizon-wave-anim-back absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
-      >
-        <path
-          className="horizon-wave-back"
-          d="M 0 68 C 240 26, 480 118, 720 74 C 960 30, 1200 110, 1440 68 C 1680 26, 1920 118, 2160 74 C 2400 30, 2640 110, 2880 68 L 2880 180 L 0 180 Z"
-        />
-      </svg>
-      <svg
-        viewBox="0 0 2880 180"
-        preserveAspectRatio="none"
-        className="horizon-wave-anim-front absolute inset-y-0 left-0 w-[200%] h-full block will-change-transform"
-      >
-        <path
-          className="horizon-wave-front"
-          d="M 0 102 C 240 136, 480 60, 720 98 C 960 136, 1200 68, 1440 102 C 1680 136, 1920 60, 2160 98 C 2400 136, 2640 68, 2880 102 L 2880 180 L 0 180 Z"
-        />
-      </svg>
-    </div>
-  );
-};
+      <path
+        className="horizon-wave-back"
+        d="M 0 68 C 240 26, 480 118, 720 74 C 960 30, 1200 110, 1440 68 C 1680 26, 1920 118, 2160 74 C 2400 30, 2640 110, 2880 68 L 2880 180 L 0 180 Z"
+      />
+    </svg>
+    <svg
+      viewBox="0 0 2880 180"
+      preserveAspectRatio="none"
+      className="horizon-wave-anim-front absolute inset-y-0 left-0 w-[200%] h-full block"
+    >
+      <path
+        className="horizon-wave-front"
+        d="M 0 102 C 240 136, 480 60, 720 98 C 960 136, 1200 68, 1440 102 C 1680 136, 1920 60, 2160 98 C 2400 136, 2640 68, 2880 102 L 2880 180 L 0 180 Z"
+      />
+    </svg>
+  </div>
+);
 
 /**
  * Compact footer developer credit centered cleanly over the dark Horizon wave base.
@@ -123,115 +100,33 @@ const WORDMARK_LETTERS = [
 ];
 
 /**
- * Architectural Horizon wordmark emerging from behind the layered SVG waves
- * every time the footer enters the viewport on both mobile and desktop.
+ * Architectural Horizon wordmark — always visible immediately with zero lag
+ * and zero risk of getting stuck hidden behind the wave edge on mobile or PC.
  */
-const HorizonWordmark: React.FC<{ className: string }> = ({ className }) => {
-  const wordmarkRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = wordmarkRef.current;
-    if (!el || typeof window === "undefined") return;
-
-    const chars = Array.from(
-      el.querySelectorAll<HTMLElement>("[data-horizon-char]")
-    );
-    if (!chars.length) return;
-
-    const mm = gsap.matchMedia();
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      let riseTween: gsap.core.Tween | null = null;
-
-      const resetHidden = () => {
-        gsap.set(chars, {
-          yPercent: 118,
-          autoAlpha: 0,
-          scaleY: 1.08,
-          transformOrigin: "50% 100%",
-        });
-      };
-
-      resetHidden();
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              riseTween?.kill();
-              riseTween = gsap.fromTo(
-                chars,
-                {
-                  yPercent: 118,
-                  autoAlpha: 0,
-                  scaleY: 1.08,
-                  transformOrigin: "50% 100%",
-                },
-                {
-                  yPercent: 0,
-                  autoAlpha: 1,
-                  scaleY: 1,
-                  duration: 1.05,
-                  stagger: 0.028,
-                  ease: "expo.out",
-                  overwrite: "auto",
-                }
-              );
-            } else if (entry.intersectionRatio === 0) {
-              riseTween?.kill();
-              riseTween = null;
-              resetHidden();
-            }
-          });
-        },
-        { threshold: [0, 0.12] }
-      );
-
-      observer.observe(el);
-
-      return () => {
-        observer.disconnect();
-        riseTween?.kill();
-        gsap.set(chars, {
-          clearProps: "transform,opacity,visibility,transformOrigin",
-        });
-      };
-    });
-
-    return () => mm.revert();
-  }, []);
-
-  return (
-    <div ref={wordmarkRef} aria-hidden="true" className={className}>
-      {WORDMARK_LETTERS.map((char, idx) =>
-        char === " " ? (
-          <span key={`space-${idx}`} className="inline-block w-[0.24em]">
-            &nbsp;
-          </span>
-        ) : (
-          <span
-            key={`${char}-${idx}`}
-            data-horizon-char
-            className="inline-block will-change-transform"
-          >
-            {char}
-          </span>
-        )
-      )}
-    </div>
-  );
-};
+const HorizonWordmark: React.FC<{ className: string }> = ({ className }) => (
+  <div aria-hidden="true" className={className}>
+    {WORDMARK_LETTERS.map((char, idx) =>
+      char === " " ? (
+        <span key={`space-${idx}`} className="inline-block w-[0.24em]">
+          &nbsp;
+        </span>
+      ) : (
+        <span key={`${char}-${idx}`} className="inline-block">
+          {char}
+        </span>
+      )
+    )}
+  </div>
+);
 
 export const DeckContainer: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showStickyNav, setShowStickyNav] = useState(false);
   const containerRef = useRef<HTMLElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
 
   useDesktopAnimations(containerRef);
-  useMobileReveal(footerRef);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -358,7 +253,7 @@ export const DeckContainer: React.FC = () => {
   }, []);
 
   return (
-    <main ref={containerRef} className="snap-container relative overflow-x-hidden">
+    <main ref={containerRef} className="snap-container relative">
       {/* Desktop-Only Floating Minimal Sticky Header on Scroll (Zero Borders, Zero Dots) */}
       <nav
         aria-label="Floating section navigation"
@@ -511,11 +406,8 @@ export const DeckContainer: React.FC = () => {
       </section>
 
       {/* Mobile Horizon Wordmark Footer (Zero Card, Seamless Canvas-to-Oxford Horizon) */}
-      <footer
-        ref={footerRef}
-        className="horizon-footer block md:hidden w-full pt-10 relative z-10 select-none overflow-hidden"
-      >
-        <div data-reveal className="px-6 flex flex-col gap-6">
+      <footer className="horizon-footer block md:hidden w-full pt-10 relative z-10 select-none overflow-hidden">
+        <div className="px-6 flex flex-col gap-6">
           {/* Top Bar: Brand Identity + Back to Top */}
           <div className="flex items-start justify-between gap-4">
             <div>
