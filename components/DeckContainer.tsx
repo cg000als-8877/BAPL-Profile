@@ -283,8 +283,8 @@ export const DeckContainer: React.FC = () => {
         })}
 
         <a
-          href="/Byzid%20Profile.pdf"
-          download="Byzid Profile.pdf"
+          href="/Byzid%20Apparels%20Pvt%20Ltd%20Profile.pdf"
+          download="Byzid Apparels Pvt Ltd Profile.pdf"
           target="_blank"
           rel="noopener noreferrer"
           className="tonal-well px-3 py-1.5 rounded-full text-xs font-medium ink-primary inline-flex items-center gap-1.5 ml-1 hover:opacity-85 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
@@ -481,8 +481,8 @@ export const DeckContainer: React.FC = () => {
                   +880-02334451856
                 </a>
                 <a
-                  href="/Byzid%20Profile.pdf"
-                  download="Byzid Profile.pdf"
+                  href="/Byzid%20Apparels%20Pvt%20Ltd%20Profile.pdf"
+                  download="Byzid Apparels Pvt Ltd Profile.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="tonal-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold accent-text mt-2.5 w-fit hover:opacity-85 active:scale-95 transition-all whitespace-nowrap"
@@ -533,8 +533,8 @@ export const DeckContainer: React.FC = () => {
               </div>
 
               <a
-                href="/Byzid%20Profile.pdf"
-                download="Byzid Profile.pdf"
+                href="/Byzid%20Apparels%20Pvt%20Ltd%20Profile.pdf"
+                download="Byzid Apparels Pvt Ltd Profile.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="tonal-card inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold accent-text active:scale-95 transition-transform cursor-pointer whitespace-nowrap"
